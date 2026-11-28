@@ -10,6 +10,15 @@ use PHPUnit\Framework\TestCase;
 /**
  * `hc_mu()`.
  */
+/**
+ * Ruta del registro de correo de prueba.
+ *
+ * @return string
+ */
+function convoca_mailcatcher_log_file() {
+	return sys_get_temp_dir() . '/hc-mailcatcher/convoca.log';
+}
+
 final class MuPluginsTest extends TestCase {
 
 	/**
@@ -28,6 +37,12 @@ final class MuPluginsTest extends TestCase {
 		$GLOBALS['hc_test'] = null;
 		hc_test_store();
 		@mkdir( WPMU_PLUGIN_DIR, 0777, true );
+		@mkdir( sys_get_temp_dir() . '/hc-mailcatcher', 0777, true );
+		if ( ! defined( 'CONVOCA_MAILGUN_KEY' ) ) {
+			define( 'CONVOCA_MAILGUN_KEY', 'clave-de-prueba' );
+			define( 'CONVOCA_MAILGUN_DOMAIN', 'mg.example.test' );
+			define( 'CONVOCA_MAILGUN_FROM', 'hola' );
+		}
 		foreach ( (array) glob( WPMU_PLUGIN_DIR . '/*.php' ) as $f ) {
 			unlink( (string) $f );
 		}
@@ -62,6 +77,28 @@ final class MuPluginsTest extends TestCase {
 		$salida = (string) ob_get_clean();
 		$this->assertStringContainsString( '[FAIL] Mu-plugins :: Sintaxis de los MU activos', $salida );
 		$this->assertStringContainsString( 'roto.php', $salida );
+	}
+
+	/**
+	 * CSP, correo, Mailgun y licencias: presencia y capacidad, sin valores.
+	 */
+	public function test_los_servicios_del_sitio_se_miden(): void {
+		file_put_contents( WPMU_PLUGIN_DIR . '/convoca-csp-report.php', "<?php" );
+		file_put_contents( WPMU_PLUGIN_DIR . '/convoca-mailgun.php', "<?php" );
+		$GLOBALS['hc_test']['respuesta_post'] = array( 'response' => array( 'code' => 204 ), 'body' => '' );
+		add_filter( 'convoca_license_create_api_token', function () { return 'token'; } );
+		add_action( 'woocommerce_email_order_details', function () {} );
+
+		ob_start();
+		hc_mu();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[PASS] Mu-plugins :: Endpoint CSP responde', $salida );
+		$this->assertStringContainsString( '[PASS] Mu-plugins :: Registro de correo fuera del webroot', $salida );
+		$this->assertStringContainsString( '[PASS] Mu-plugins :: Constantes de Mailgun completas', $salida );
+		$this->assertStringContainsString( '[PASS] Mu-plugins :: Token de licencia no vacío', $salida );
+		$this->assertStringContainsString( '[PASS] Mu-plugins :: Bloque de licencia en el correo', $salida );
+		$this->assertStringNotContainsString( 'clave-de-prueba', $salida, 'no se imprime la clave' );
 	}
 
 	/**

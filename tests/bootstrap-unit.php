@@ -93,6 +93,50 @@ if ( ! function_exists( 'add_filter' ) ) {
 	}
 }
 
+if ( ! function_exists( 'add_action' ) ) {
+	/**
+	 * Registra una acción de prueba.
+	 *
+	 * @param string   $hook Hook.
+	 * @param callable $callback Callback.
+	 * @param int      $prio Prioridad.
+	 * @param int      $args Argumentos.
+	 * @return bool
+	 */
+	function add_action( $hook, $callback, $prio = 10, $args = 1 ) {
+		hc_test_store();
+		unset( $prio, $args );
+		$GLOBALS['hc_test']['acciones'][ $hook ] = $callback;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'has_filter' ) ) {
+	/**
+	 * Si hay filtro.
+	 *
+	 * @param string $hook Hook.
+	 * @return bool
+	 */
+	function has_filter( $hook ) {
+		hc_test_store();
+		return ! empty( $GLOBALS['hc_test']['filtros'][ $hook ] );
+	}
+}
+
+if ( ! function_exists( 'has_action' ) ) {
+	/**
+	 * Si hay acción.
+	 *
+	 * @param string $hook Hook.
+	 * @return bool
+	 */
+	function has_action( $hook ) {
+		hc_test_store();
+		return ! empty( $GLOBALS['hc_test']['acciones'][ $hook ] );
+	}
+}
+
 if ( ! function_exists( 'apply_filters' ) ) {
 	/**
 	 * Aplica los filtros enganchados.
