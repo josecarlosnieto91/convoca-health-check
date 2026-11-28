@@ -11,12 +11,12 @@ hooks, REST endpoints, shortcodes) requiere actualizar el baseline
 
 | Recurso | Cantidad |
 |---------|----------|
-| Hooks | 250 |
-| REST endpoints | 59 |
+| Hooks | 272 |
+| REST endpoints | 60 |
 | Shortcodes | 29 |
-| Meta keys | 258 |
-| Opciones | 88 |
-| **Total elementos API** | **338** (hooks+REST+shortcodes) |
+| Meta keys | 285 |
+| Opciones | 93 |
+| **Total elementos API** | **361** (hooks+REST+shortcodes) |
 
 > Estos números **se comprueban**: `scripts/check-api-doc.py` los compara con el inventario real y el
 > job `api-freeze` del CI cae si no cuadran. Antes no los miraba nadie, y el documento llegó a declarar
