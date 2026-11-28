@@ -62,6 +62,8 @@
     "hooks": [
       "convoca_admin_appearance_url",
       "convoca_can_credit_hours",
+      "convoca_cifrado_clave",
+      "convoca_common_meta_publicas",
       "convoca_common_webhook_sslverify",
       "convoca_continue_access_codes",
       "convoca_core_aterrizar_en_panel",
@@ -81,6 +83,7 @@
       "convoca_gateway_payment_completed",
       "convoca_gateway_payment_failed",
       "convoca_inscripcion_pendiente_pago",
+      "convoca_intentos_purgar",
       "convoca_license_api_url",
       "convoca_license_validate",
       "convoca_log_cleanup",
@@ -115,8 +118,11 @@
       "convoca_site_stats",
       "convoca_social_links",
       "convoca_system_checks",
+      "convoca_utils_record_fired",
       "convoca_voluntario_aprobado",
       "convoca_voluntario_pendiente",
+      "convoca_webhook_async",
+      "convoca_webhook_dispatch",
       "convoca_webhook_retry",
       "convoca_webhook_retry_backoff",
       "convoca_weekly_event",
@@ -136,6 +142,24 @@
       "convoca_can_credit_hours": {
         "files": [
           "includes/Hour_Ledger.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_cifrado_clave": {
+        "files": [
+          "includes/Cifrado.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_common_meta_publicas": {
+        "files": [
+          "includes/Blocks_Common.php"
         ],
         "listens": false,
         "fires": true,
@@ -314,6 +338,15 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_intentos_purgar": {
+        "files": [
+          "includes/Intentos.php"
+        ],
+        "listens": true,
+        "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_license_api_url": {
         "files": [
           "includes/License_Manager.php"
@@ -424,6 +457,7 @@
       },
       "convoca_members_created": {
         "files": [
+          "includes/Notifications.php",
           "includes/Webhook_Manager.php"
         ],
         "listens": true,
@@ -621,6 +655,15 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_utils_record_fired": {
+        "files": [
+          "includes/Utils.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_voluntario_aprobado": {
         "files": [
           "includes/Notifications.php"
@@ -633,6 +676,24 @@
       "convoca_voluntario_pendiente": {
         "files": [
           "includes/Notifications.php"
+        ],
+        "listens": true,
+        "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_webhook_async": {
+        "files": [
+          "includes/Webhook_Manager.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_webhook_dispatch": {
+        "files": [
+          "includes/Webhook_Manager.php"
         ],
         "listens": true,
         "fires": false,
@@ -702,15 +763,22 @@
       "convoca_after_horas_voluntario_actualizadas",
       "convoca_asistencia_cambiada",
       "convoca_enroll_activity_reminder",
+      "convoca_enroll_adjuntar_ics",
       "convoca_enroll_aportacion_label",
       "convoca_enroll_asistencia_cambiada",
+      "convoca_enroll_caducidad_horas",
       "convoca_enroll_cleanup_orphan_codes",
       "convoca_enroll_daily_maintenance",
+      "convoca_enroll_dns_control",
       "convoca_enroll_eval_reminder",
+      "convoca_enroll_exigir_dominio_email",
+      "convoca_enroll_expirar_pendientes",
       "convoca_enroll_feedback",
       "convoca_enroll_form_en_ficha",
       "convoca_enroll_form_repetido",
       "convoca_enroll_ganchos_heredados",
+      "convoca_enroll_gbp_account",
+      "convoca_enroll_gbp_location",
       "convoca_enroll_google_photos_share",
       "convoca_enroll_inscripcion_cancelada",
       "convoca_enroll_inscripcion_confirmada",
@@ -722,6 +790,7 @@
       "convoca_enroll_reminder_1hora",
       "convoca_enroll_reminder_24h",
       "convoca_enroll_reminder_7dias",
+      "convoca_enroll_ventana_checkin",
       "convoca_evaluacion_completada",
       "convoca_gateway_payment_completed",
       "convoca_gateway_payment_failed",
@@ -765,6 +834,15 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_enroll_adjuntar_ics": {
+        "files": [
+          "includes/Utils.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_enroll_aportacion_label": {
         "files": [
           "includes/Utils.php"
@@ -776,11 +854,20 @@
       },
       "convoca_enroll_asistencia_cambiada": {
         "files": [
-          "includes/Volunteer_Hour_Tracker.php",
           "includes/Webhook_Dispatcher.php",
+          "includes/Volunteer_Hour_Tracker.php",
           "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_enroll_caducidad_horas": {
+        "files": [
+          "includes/Caducidad.php"
+        ],
+        "listens": false,
         "fires": true,
         "deprecated": false,
         "replaced_by": ""
@@ -803,12 +890,39 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_enroll_dns_control": {
+        "files": [
+          "includes/Motor_Inscripcion.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_enroll_eval_reminder": {
         "files": [
           "includes/Eval_Reminder_Cron.php"
         ],
         "listens": true,
         "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_enroll_exigir_dominio_email": {
+        "files": [
+          "includes/Motor_Inscripcion.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_enroll_expirar_pendientes": {
+        "files": [
+          "includes/Caducidad.php"
+        ],
+        "listens": true,
+        "fires": true,
         "deprecated": false,
         "replaced_by": ""
       },
@@ -848,6 +962,24 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_enroll_gbp_account": {
+        "files": [
+          "social/class-social-oauth.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_enroll_gbp_location": {
+        "files": [
+          "social/class-social-oauth.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_enroll_google_photos_share": {
         "files": [
           "includes/Email_Automation.php"
@@ -861,7 +993,7 @@
         "files": [
           "includes/Webhook_Dispatcher.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -872,7 +1004,7 @@
         "files": [
           "includes/Webhook_Dispatcher.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -883,7 +1015,7 @@
         "files": [
           "includes/Webhook_Dispatcher.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -894,7 +1026,7 @@
         "files": [
           "includes/Webhook_Dispatcher.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -952,6 +1084,15 @@
         ],
         "listens": true,
         "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_enroll_ventana_checkin": {
+        "files": [
+          "includes/Checkin.php"
+        ],
+        "listens": false,
+        "fires": true,
         "deprecated": false,
         "replaced_by": ""
       },
@@ -1115,7 +1256,9 @@
       "convoca_gateway_pending_reminder",
       "convoca_gateway_receipt_payer_name",
       "convoca_gateway_redsys_allowed_ips",
+      "convoca_gateway_refund_result",
       "convoca_gateway_resend_email",
+      "convoca_gateway_settings_locked",
       "convoca_gateway_site_ips",
       "convoca_gateway_valid_origins",
       "convoca_gateway_volver_url",
@@ -1129,8 +1272,8 @@
     "hooks_detail": {
       "convoca_gateway_bank_entity": {
         "files": [
-          "includes/Payment_Handler.php",
-          "includes/Admin_Settings.php"
+          "includes/Admin_Settings.php",
+          "includes/Payment_Handler.php"
         ],
         "listens": false,
         "fires": true,
@@ -1150,8 +1293,8 @@
       "convoca_gateway_payment_completed": {
         "files": [
           "convoca-gateway.php",
-          "includes/Email_Notifications.php",
-          "includes/Admin_Payments.php"
+          "includes/Pago_Cobros.php",
+          "includes/Email_Notifications.php"
         ],
         "listens": true,
         "fires": true,
@@ -1160,6 +1303,7 @@
       },
       "convoca_gateway_payment_failed": {
         "files": [
+          "includes/Pago_Cobros.php",
           "includes/Email_Notifications.php",
           "includes/Payment_Handler.php"
         ],
@@ -1170,9 +1314,10 @@
       },
       "convoca_gateway_payment_refunded": {
         "files": [
-          "includes/Admin_Payments.php"
+          "includes/Refunds.php",
+          "includes/Dashboard_Widget.php"
         ],
-        "listens": false,
+        "listens": true,
         "fires": true,
         "deprecated": false,
         "replaced_by": ""
@@ -1205,9 +1350,27 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_gateway_refund_result": {
+        "files": [
+          "includes/Refunds.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_gateway_resend_email": {
         "files": [
           "includes/Admin_Payments.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_gateway_settings_locked": {
+        "files": [
+          "includes/Admin_Settings.php"
         ],
         "listens": false,
         "fires": true,
@@ -1225,7 +1388,7 @@
       },
       "convoca_gateway_valid_origins": {
         "files": [
-          "includes/Payment_Handler.php"
+          "includes/Pago_Cobros.php"
         ],
         "listens": false,
         "fires": true,
@@ -1252,16 +1415,18 @@
       },
       "convoca_payment_completed": {
         "files": [
+          "includes/Pago_Cobros.php",
           "includes/Admin_Payments.php",
           "includes/Payment_Handler.php"
         ],
-        "listens": false,
+        "listens": true,
         "fires": false,
         "deprecated": true,
         "replaced_by": "convoca_gateway_payment_completed"
       },
       "convoca_payment_failed": {
         "files": [
+          "includes/Pago_Cobros.php",
           "includes/Payment_Handler.php"
         ],
         "listens": false,
@@ -1311,7 +1476,9 @@
       "convoca_alta_sin_js_email",
       "convoca_alta_sin_js_telefono",
       "convoca_can_credit_hours",
+      "convoca_cursos_para_socio",
       "convoca_daily_event",
+      "convoca_datos_socio",
       "convoca_documento_horas",
       "convoca_email_bienvenida",
       "convoca_email_cambiado",
@@ -1341,6 +1508,7 @@
       "convoca_members_created",
       "convoca_members_cuota_pagada",
       "convoca_members_dias_aviso_caducidad",
+      "convoca_members_dni_descifrado",
       "convoca_members_documento_url",
       "convoca_members_email_bienvenida",
       "convoca_members_email_cambiado",
@@ -1357,6 +1525,7 @@
       "convoca_members_email_voluntariado_cita",
       "convoca_members_email_voluntariado_desvinculacion",
       "convoca_members_email_voluntariado_horas_pendientes",
+      "convoca_members_enviar_bienvenida",
       "convoca_members_estado_changed",
       "convoca_members_hora_aprobada",
       "convoca_members_hora_rechazada",
@@ -1370,7 +1539,9 @@
       "convoca_members_payment_reminder_sent",
       "convoca_members_phone_verificado",
       "convoca_members_plans",
+      "convoca_members_precio_renovacion",
       "convoca_members_reactivado",
+      "convoca_members_reintentar_pago",
       "convoca_members_renewal_reminder_sent",
       "convoca_members_sensitive_meta",
       "convoca_members_unsubscribe_request",
@@ -1424,12 +1595,30 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_cursos_para_socio": {
+        "files": [
+          "public/class-mi-area.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_daily_event": {
         "files": [
           "includes/Cron_Manager.php"
         ],
         "listens": true,
         "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_datos_socio": {
+        "files": [
+          "includes/Datos_Socio.php"
+        ],
+        "listens": true,
+        "fires": true,
         "deprecated": false,
         "replaced_by": ""
       },
@@ -1571,8 +1760,7 @@
       },
       "convoca_member_created": {
         "files": [
-          "admin/class-admin-import-csv.php",
-          "public/class-form-handler.php"
+          "admin/class-admin-import-csv.php"
         ],
         "listens": false,
         "fires": true,
@@ -1696,6 +1884,15 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_members_dni_descifrado": {
+        "files": [
+          "includes/Datos_Socio.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_members_documento_url": {
         "files": [
           "includes/Identidad.php"
@@ -1707,8 +1904,8 @@
       },
       "convoca_members_email_bienvenida": {
         "files": [
-          "includes/Estados.php",
-          "includes/Email_Manager.php"
+          "includes/Email_Manager.php",
+          "includes/Estados.php"
         ],
         "listens": true,
         "fires": true,
@@ -1756,8 +1953,8 @@
       },
       "convoca_members_email_recordatorio_pago": {
         "files": [
-          "includes/Estados.php",
-          "includes/Email_Manager.php"
+          "includes/Email_Manager.php",
+          "includes/Estados.php"
         ],
         "listens": true,
         "fires": true,
@@ -1813,8 +2010,8 @@
       },
       "convoca_members_email_voluntariado_baja_solicitada": {
         "files": [
-          "includes/Email_Manager.php",
-          "includes/Circuito_Voluntariado.php"
+          "includes/Circuito_Voluntariado.php",
+          "includes/Email_Manager.php"
         ],
         "listens": true,
         "fires": true,
@@ -1823,8 +2020,8 @@
       },
       "convoca_members_email_voluntariado_cita": {
         "files": [
-          "includes/Email_Manager.php",
-          "includes/Circuito_Voluntariado.php"
+          "includes/Circuito_Voluntariado.php",
+          "includes/Email_Manager.php"
         ],
         "listens": true,
         "fires": true,
@@ -1833,8 +2030,8 @@
       },
       "convoca_members_email_voluntariado_desvinculacion": {
         "files": [
-          "includes/Email_Manager.php",
-          "includes/Circuito_Voluntariado.php"
+          "includes/Circuito_Voluntariado.php",
+          "includes/Email_Manager.php"
         ],
         "listens": true,
         "fires": true,
@@ -1845,6 +2042,16 @@
         "files": [
           "includes/Hours_Manager.php",
           "includes/Email_Manager.php"
+        ],
+        "listens": true,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_members_enviar_bienvenida": {
+        "files": [
+          "admin/class-admin-import-csv.php",
+          "includes/Estados.php"
         ],
         "listens": true,
         "fires": true,
@@ -1863,8 +2070,8 @@
       "convoca_members_hora_aprobada": {
         "files": [
           "admin/class-admin-horas.php",
-          "includes/Hours_Manager.php",
-          "includes/Voluntariado_Manager.php"
+          "includes/Certificate_Generator.php",
+          "includes/Hours_Manager.php"
         ],
         "listens": true,
         "fires": true,
@@ -1971,12 +2178,30 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_members_precio_renovacion": {
+        "files": [
+          "includes/CPT_Miembro.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_members_reactivado": {
         "files": [
           "includes/Process_Member.php"
         ],
         "listens": false,
         "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_members_reintentar_pago": {
+        "files": [
+          "includes/Payment_Listener.php"
+        ],
+        "listens": true,
+        "fires": false,
         "deprecated": false,
         "replaced_by": ""
       },
@@ -2154,8 +2379,8 @@
       "convoca_voluntario_aprobado": {
         "files": [
           "convoca-members.php",
-          "includes/PDF_Document.php",
-          "includes/Admin_Voluntariado.php"
+          "includes/Admin_Voluntariado.php",
+          "includes/PDF_Document.php"
         ],
         "listens": true,
         "fires": true,
@@ -2164,8 +2389,8 @@
       },
       "convoca_voluntario_aprobado_attachments": {
         "files": [
-          "includes/PDF_Document.php",
-          "includes/Admin_Voluntariado.php"
+          "includes/Admin_Voluntariado.php",
+          "includes/PDF_Document.php"
         ],
         "listens": true,
         "fires": true,
@@ -2214,6 +2439,7 @@
       "convoca-members/v1 /me/datos GET",
       "convoca-members/v1 /me/horas GET",
       "convoca-members/v1 /me/inscripciones GET",
+      "convoca-members/v1 /me/logout GET",
       "convoca-members/v1 /me/pagos GET",
       "convoca-members/v1 /me/privacidad GET",
       "convoca-members/v1 /me/profile GET",
@@ -2610,7 +2836,7 @@
       },
       "convoca_theme_cta_label": {
         "files": [
-          "functions.php"
+          "inc/idioma.php"
         ],
         "listens": false,
         "fires": true,
@@ -2628,7 +2854,7 @@
       },
       "convoca_theme_cta_url": {
         "files": [
-          "functions.php"
+          "inc/idioma.php"
         ],
         "listens": false,
         "fires": true,
@@ -2664,7 +2890,7 @@
       },
       "convoca_theme_link_labels": {
         "files": [
-          "functions.php"
+          "inc/idioma.php"
         ],
         "listens": false,
         "fires": true,
@@ -2682,7 +2908,7 @@
       },
       "convoca_theme_site_links": {
         "files": [
-          "functions.php"
+          "inc/idioma.php"
         ],
         "listens": false,
         "fires": true,
