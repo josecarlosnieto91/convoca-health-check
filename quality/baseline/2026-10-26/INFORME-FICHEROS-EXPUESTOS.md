@@ -36,4 +36,4 @@ nginx servía cualquier fichero del docroot con extensión desconocida. Se creó
 
 - `enroll#52` y el CORS de `assistant#23`, ajenos a esto.
 - Los `.bak` del directorio `api/` ya no existen; el resto de temporales se revisó en Andromeda (demo) y
-  Orion (Lugg, biodevas): **0 ficheros sensibles** en sus docroots.
+  servidores de las instalaciones (A y B): **0 ficheros sensibles** en sus docroots.

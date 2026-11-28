@@ -54,7 +54,7 @@ probar** (hay código, no hay prueba funcional mía), **no lo encuentro** (defec
 
 ## Decisiones de producto (27/10)
 
-- **Bizum**: probado en producción en Lugg y funcionaba. Se queda anunciado.
+- **Bizum**: probado en producción en una instalación y funcionaba. Se queda anunciado.
 - **Check-in sin cobertura**: hay que probar la PWA sin red y, según salga, ajustar el texto.
 - **Licencia = 1 sitio**: el staging del mismo sitio no consume licencia.
 - **Precio PRO**: 99 €/año, IVA incluido, renovación manual. Al caducar se paran las actualizaciones;

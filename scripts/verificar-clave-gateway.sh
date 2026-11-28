@@ -32,9 +32,9 @@ medida() { if [ "$2" = "0" ]; then printf "  [ok]    %-52s %s\n" "$1" "$3"; else
 clave() { wp_remoto "eval-file /tmp/$1" | grep -i "Clave secreta utilizable"; }
 
 limpiar() {
-	ssh -o ConnectTimeout=10 "$SITIO_HOST" "rm -f /tmp/convoca-sonda-gateway.php /tmp/convoca-gateway-ajustes.json /tmp/convoca-bateria.php" 2>/dev/null
+	ssh -o ConnectTimeout=10 "$SITIO_HOST" "rm -f /tmp/convoca-sonda-gateway.php /tmp/convoca-bateria.php; rm -rf /tmp/convoca-sonda-*" 2>/dev/null
 }
-trap limpiar EXIT
+trap limpiar EXIT INT TERM
 
 # Los dos ficheros tienen que llegar. Si no, los pasos se convierten en nada y el guion cantaría un
 # PASS falso: es el fallo con el que tropieza cualquiera que toque esto (me pasó dos veces).

@@ -1,0 +1,1308 @@
+{
+    "version": "3.0.0",
+    "package": "phpmd",
+    "timestamp": "2026-11-13T01:08:54+00:00",
+    "files": [
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-facebook.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-facebook.php",
+            "violations": [
+                {
+                    "beginLine": 38,
+                    "endLine": 113,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Facebook",
+                    "method": "publish",
+                    "description": "The method publish() has 76 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 129,
+                    "endLine": 208,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Facebook",
+                    "method": "publish_instagram",
+                    "description": "The method publish_instagram() has a Cyclomatic Complexity of 11. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 129,
+                    "endLine": 208,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Facebook",
+                    "method": "publish_instagram",
+                    "description": "The method publish_instagram() has an NPath complexity of 256. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 129,
+                    "endLine": 208,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Facebook",
+                    "method": "publish_instagram",
+                    "description": "The method publish_instagram() has 80 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 273,
+                    "endLine": 325,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Facebook",
+                    "method": "instagram_state",
+                    "description": "The method instagram_state() has 53 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 327,
+                    "endLine": 379,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Facebook",
+                    "method": "verify_connection",
+                    "description": "The method verify_connection() has 53 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-googlemybusiness.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-googlemybusiness.php",
+            "violations": [
+                {
+                    "beginLine": 36,
+                    "endLine": 102,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Googlemybusiness",
+                    "method": "publish",
+                    "description": "The method publish() has 67 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 135,
+                    "endLine": 195,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Googlemybusiness",
+                    "method": "verify_connection",
+                    "description": "The method verify_connection() has 61 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-linkedin.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-linkedin.php",
+            "violations": [
+                {
+                    "beginLine": 36,
+                    "endLine": 107,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Linkedin",
+                    "method": "publish",
+                    "description": "The method publish() has 72 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-mastodon.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-mastodon.php",
+            "violations": [
+                {
+                    "beginLine": 36,
+                    "endLine": 126,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Mastodon",
+                    "method": "publish",
+                    "description": "The method publish() has a Cyclomatic Complexity of 13. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 36,
+                    "endLine": 126,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Mastodon",
+                    "method": "publish",
+                    "description": "The method publish() has an NPath complexity of 288. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 36,
+                    "endLine": 126,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Mastodon",
+                    "method": "publish",
+                    "description": "The method publish() has 91 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-telegram.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-telegram.php",
+            "violations": [
+                {
+                    "beginLine": 36,
+                    "endLine": 110,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Telegram",
+                    "method": "publish",
+                    "description": "The method publish() has 75 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-tiktok.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-tiktok.php",
+            "violations": [
+                {
+                    "beginLine": 36,
+                    "endLine": 98,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Tiktok",
+                    "method": "publish",
+                    "description": "The method publish() has 63 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 131,
+                    "endLine": 214,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Tiktok",
+                    "method": "verify_connection",
+                    "description": "The method verify_connection() has a Cyclomatic Complexity of 19. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 131,
+                    "endLine": 214,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Tiktok",
+                    "method": "verify_connection",
+                    "description": "The method verify_connection() has an NPath complexity of 5184. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 131,
+                    "endLine": 214,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Tiktok",
+                    "method": "verify_connection",
+                    "description": "The method verify_connection() has 84 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-twitter.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-twitter.php",
+            "violations": [
+                {
+                    "beginLine": 37,
+                    "endLine": 103,
+                    "package": "ConvocaPublisher\\Channels",
+                    "function": null,
+                    "class": "Twitter",
+                    "method": "publish",
+                    "description": "The method publish() has 67 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-admin.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-admin.php",
+            "violations": [
+                {
+                    "beginLine": 22,
+                    "endLine": 1143,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": null,
+                    "description": "The class Admin has 1122 lines of code. Current threshold is 1000. Avoid really long classes.",
+                    "rule": "ExcessiveClassLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessiveclasslength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 22,
+                    "endLine": 1143,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": null,
+                    "description": "The class Admin has 46 non-getter- and setter-methods. Consider refactoring Admin to keep number of methods at 25 or less.",
+                    "rule": "TooManyMethods",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#toomanymethods",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 79,
+                    "endLine": 215,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "register_settings",
+                    "description": "The method register_settings() has 137 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 389,
+                    "endLine": 465,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "render_page",
+                    "description": "The method render_page() has a Cyclomatic Complexity of 16. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 389,
+                    "endLine": 465,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "render_page",
+                    "description": "The method render_page() has an NPath complexity of 960. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 389,
+                    "endLine": 465,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "render_page",
+                    "description": "The method render_page() has 77 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 574,
+                    "endLine": 673,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "render_test_tab",
+                    "description": "The method render_test_tab() has a Cyclomatic Complexity of 16. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 574,
+                    "endLine": 673,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "render_test_tab",
+                    "description": "The method render_test_tab() has an NPath complexity of 1664. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 574,
+                    "endLine": 673,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "render_test_tab",
+                    "description": "The method render_test_tab() has 100 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 854,
+                    "endLine": 913,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "handle_save_account",
+                    "description": "The method handle_save_account() has a Cyclomatic Complexity of 13. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 854,
+                    "endLine": 913,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "handle_save_account",
+                    "description": "The method handle_save_account() has an NPath complexity of 1024. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 854,
+                    "endLine": 913,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Admin",
+                    "method": "handle_save_account",
+                    "description": "The method handle_save_account() has 60 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-dashboard.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-dashboard.php",
+            "violations": [
+                {
+                    "beginLine": 101,
+                    "endLine": 172,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Dashboard",
+                    "method": "render",
+                    "description": "The method render() has 72 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-manejador-cola.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-manejador-cola.php",
+            "violations": [
+                {
+                    "beginLine": 105,
+                    "endLine": 155,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Manejador_Cola",
+                    "method": "forzar_atrasados",
+                    "description": "The method forzar_atrasados() has 51 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-metabox.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-metabox.php",
+            "violations": [
+                {
+                    "beginLine": 34,
+                    "endLine": 84,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Metabox",
+                    "method": "enqueue",
+                    "description": "The method enqueue() has 51 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 97,
+                    "endLine": 165,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Metabox",
+                    "method": "render",
+                    "description": "The method render() has a Cyclomatic Complexity of 16. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 97,
+                    "endLine": 165,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Metabox",
+                    "method": "render",
+                    "description": "The method render() has an NPath complexity of 1856. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 97,
+                    "endLine": 165,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Metabox",
+                    "method": "render",
+                    "description": "The method render() has 69 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 223,
+                    "endLine": 261,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Metabox",
+                    "method": "save",
+                    "description": "The method save() has a Cyclomatic Complexity of 12. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 223,
+                    "endLine": 261,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Metabox",
+                    "method": "save",
+                    "description": "The method save() has an NPath complexity of 648. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-notifications.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-notifications.php",
+            "violations": [
+                {
+                    "beginLine": 34,
+                    "endLine": 93,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Notifications",
+                    "method": "ask_for_help",
+                    "description": "The method ask_for_help() has 60 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 118,
+                    "endLine": 192,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Notifications",
+                    "method": "show_alerts",
+                    "description": "The method show_alerts() has a Cyclomatic Complexity of 12. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 118,
+                    "endLine": 192,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Notifications",
+                    "method": "show_alerts",
+                    "description": "The method show_alerts() has an NPath complexity of 540. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 118,
+                    "endLine": 192,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Notifications",
+                    "method": "show_alerts",
+                    "description": "The method show_alerts() has 75 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-preflight.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-preflight.php",
+            "violations": [
+                {
+                    "beginLine": 37,
+                    "endLine": 120,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Preflight",
+                    "method": "validate",
+                    "description": "The method validate() has a Cyclomatic Complexity of 25. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 37,
+                    "endLine": 120,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Preflight",
+                    "method": "validate",
+                    "description": "The method validate() has an NPath complexity of 224640. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 37,
+                    "endLine": 120,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Preflight",
+                    "method": "validate",
+                    "description": "The method validate() has 84 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-profile-store.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-profile-store.php",
+            "violations": [
+                {
+                    "beginLine": 135,
+                    "endLine": 154,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Profile_Store",
+                    "method": "create",
+                    "description": "The method create has 5 parameters. Consider reducing the number of parameters to 4 or less.",
+                    "rule": "ExcessiveParameterList",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessiveparameterlist",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-publisher.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-publisher.php",
+            "violations": [
+                {
+                    "beginLine": 66,
+                    "endLine": 98,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "on_publish_post",
+                    "description": "The method on_publish_post() has an NPath complexity of 384. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 214,
+                    "endLine": 357,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "publish_to_accounts",
+                    "description": "The method publish_to_accounts() has a Cyclomatic Complexity of 19. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 214,
+                    "endLine": 357,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "publish_to_accounts",
+                    "description": "The method publish_to_accounts() has an NPath complexity of 55872. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 214,
+                    "endLine": 357,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "publish_to_accounts",
+                    "description": "The method publish_to_accounts() has 144 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 214,
+                    "endLine": 357,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "publish_to_accounts",
+                    "description": "The method publish_to_accounts has 5 parameters. Consider reducing the number of parameters to 4 or less.",
+                    "rule": "ExcessiveParameterList",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessiveparameterlist",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 511,
+                    "endLine": 534,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "build_channel_message",
+                    "description": "The method build_channel_message has 5 parameters. Consider reducing the number of parameters to 4 or less.",
+                    "rule": "ExcessiveParameterList",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessiveparameterlist",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 548,
+                    "endLine": 624,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "render_template",
+                    "description": "The method render_template() has 77 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 548,
+                    "endLine": 624,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Publisher",
+                    "method": "render_template",
+                    "description": "The method render_template has 5 parameters. Consider reducing the number of parameters to 4 or less.",
+                    "rule": "ExcessiveParameterList",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessiveparameterlist",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-rest.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-rest.php",
+            "violations": [
+                {
+                    "beginLine": 30,
+                    "endLine": 80,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Rest",
+                    "method": "register_routes",
+                    "description": "The method register_routes() has 51 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 155,
+                    "endLine": 252,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Rest",
+                    "method": "publish_post",
+                    "description": "The method publish_post() has a Cyclomatic Complexity of 15. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 155,
+                    "endLine": 252,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Rest",
+                    "method": "publish_post",
+                    "description": "The method publish_post() has an NPath complexity of 300. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 155,
+                    "endLine": 252,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Rest",
+                    "method": "publish_post",
+                    "description": "The method publish_post() has 98 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-retry.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-retry.php",
+            "violations": [
+                {
+                    "beginLine": 160,
+                    "endLine": 177,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Retry",
+                    "method": "enqueue",
+                    "description": "The method enqueue has 5 parameters. Consider reducing the number of parameters to 4 or less.",
+                    "rule": "ExcessiveParameterList",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessiveparameterlist",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 264,
+                    "endLine": 332,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Retry",
+                    "method": "approve",
+                    "description": "The method approve() has 69 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 365,
+                    "endLine": 457,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Retry",
+                    "method": "process_queue",
+                    "description": "The method process_queue() has 93 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-scheduler.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-scheduler.php",
+            "violations": [
+                {
+                    "beginLine": 69,
+                    "endLine": 150,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Scheduler",
+                    "method": "publish_scheduled",
+                    "description": "The method publish_scheduled() has a Cyclomatic Complexity of 14. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 69,
+                    "endLine": 150,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Scheduler",
+                    "method": "publish_scheduled",
+                    "description": "The method publish_scheduled() has an NPath complexity of 1536. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 69,
+                    "endLine": 150,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Scheduler",
+                    "method": "publish_scheduled",
+                    "description": "The method publish_scheduled() has 82 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-ajustes.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-ajustes.php",
+            "violations": [
+                {
+                    "beginLine": 22,
+                    "endLine": 208,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Ajustes",
+                    "method": "render",
+                    "description": "The method render() has a Cyclomatic Complexity of 12. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 22,
+                    "endLine": 208,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Ajustes",
+                    "method": "render",
+                    "description": "The method render() has an NPath complexity of 324. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 22,
+                    "endLine": 208,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Ajustes",
+                    "method": "render",
+                    "description": "The method render() has 187 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-canales.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-canales.php",
+            "violations": [
+                {
+                    "beginLine": 21,
+                    "endLine": 196,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "render_channels_tab",
+                    "description": "The method render_channels_tab() has a Cyclomatic Complexity of 14. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 21,
+                    "endLine": 196,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "render_channels_tab",
+                    "description": "The method render_channels_tab() has an NPath complexity of 510. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 21,
+                    "endLine": 196,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "render_channels_tab",
+                    "description": "The method render_channels_tab() has 176 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 202,
+                    "endLine": 384,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "render_channel_screen",
+                    "description": "The method render_channel_screen() has a Cyclomatic Complexity of 25. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 202,
+                    "endLine": 384,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "render_channel_screen",
+                    "description": "The method render_channel_screen() has an NPath complexity of 2088960. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 202,
+                    "endLine": 384,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "render_channel_screen",
+                    "description": "The method render_channel_screen() has 183 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 395,
+                    "endLine": 473,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "channel_status",
+                    "description": "The method channel_status() has a Cyclomatic Complexity of 20. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 395,
+                    "endLine": 473,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "channel_status",
+                    "description": "The method channel_status() has an NPath complexity of 13440. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 395,
+                    "endLine": 473,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Canales",
+                    "method": "channel_status",
+                    "description": "The method channel_status() has 79 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-cola.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-cola.php",
+            "violations": [
+                {
+                    "beginLine": 26,
+                    "endLine": 122,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Cola",
+                    "method": "tab",
+                    "description": "The method tab() has an NPath complexity of 512. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 26,
+                    "endLine": 122,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Cola",
+                    "method": "tab",
+                    "description": "The method tab() has 97 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 129,
+                    "endLine": 182,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Cola",
+                    "method": "render_queue_table",
+                    "description": "The method render_queue_table() has 54 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 184,
+                    "endLine": 235,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Cola",
+                    "method": "render_queue_list",
+                    "description": "The method render_queue_list() has 52 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 412,
+                    "endLine": 429,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Cola",
+                    "method": "queue_url",
+                    "description": "The method queue_url has 5 parameters. Consider reducing the number of parameters to 4 or less.",
+                    "rule": "ExcessiveParameterList",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessiveparameterlist",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-guia.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-guia.php",
+            "violations": [
+                {
+                    "beginLine": 25,
+                    "endLine": 239,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Guia",
+                    "method": "render",
+                    "description": "The method render() has 215 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-plantillas.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-plantillas.php",
+            "violations": [
+                {
+                    "beginLine": 21,
+                    "endLine": 101,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Plantillas",
+                    "method": "render",
+                    "description": "The method render() has 81 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        },
+        {
+            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-registro.php",
+            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-vista-registro.php",
+            "violations": [
+                {
+                    "beginLine": 22,
+                    "endLine": 212,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Registro",
+                    "method": "log_page",
+                    "description": "The method log_page() has a Cyclomatic Complexity of 30. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 22,
+                    "endLine": 212,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Registro",
+                    "method": "log_page",
+                    "description": "The method log_page() has an NPath complexity of 8012544. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 22,
+                    "endLine": 212,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Registro",
+                    "method": "log_page",
+                    "description": "The method log_page() has 191 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 215,
+                    "endLine": 332,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Registro",
+                    "method": "moderacion",
+                    "description": "The method moderacion() has a Cyclomatic Complexity of 18. The configured cyclomatic complexity threshold is 10.",
+                    "rule": "CyclomaticComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#cyclomaticcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 215,
+                    "endLine": 332,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Registro",
+                    "method": "moderacion",
+                    "description": "The method moderacion() has an NPath complexity of 3300. The configured NPath complexity threshold is 200.",
+                    "rule": "NPathComplexity",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#npathcomplexity",
+                    "priority": 3
+                },
+                {
+                    "beginLine": 215,
+                    "endLine": 332,
+                    "package": "ConvocaPublisher",
+                    "function": null,
+                    "class": "Vista_Registro",
+                    "method": "moderacion",
+                    "description": "The method moderacion() has 118 lines of code. Current threshold is set to 50. Avoid really long methods.",
+                    "rule": "ExcessiveMethodLength",
+                    "ruleSet": "Code Size Rules",
+                    "externalInfoUrl": "https:\/\/phpmd.org\/rules\/codesize.html#excessivemethodlength",
+                    "priority": 3
+                }
+            ]
+        }
+    ]
+}

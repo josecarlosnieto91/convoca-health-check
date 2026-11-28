@@ -18,6 +18,8 @@ set -uo pipefail
 
 WP_PATH="${WP_PATH:-}"
 SSH_TARGET=""
+FORMAT="text"
+SAFE=0
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$SCRIPT_DIR/../health-check.php"
 
@@ -26,15 +28,24 @@ for arg in "$@"; do
     --path=*) WP_PATH="${arg#*=}" ;;
     --ssh=*) SSH_TARGET="${arg#*=}" ;;
     --format=*) FORMAT="${arg#*=}" ;;
+    --local) SSH_TARGET="" ;;
+    --safe) SAFE=1 ;;
     *) echo "Argumento desconocido: $arg" >&2; exit 2 ;;
   esac
 done
 
+case "$FORMAT" in
+  text|json) ;;
+  *) echo "Formato desconocido: $FORMAT (usa text o json)" >&2; exit 2 ;;
+esac
+
 WP_ARGS=""
 [ -n "$WP_PATH" ] && WP_ARGS="--path=$WP_PATH"
+ENTORNO=""
+[ "$SAFE" = "1" ] && ENTORNO="CONVOCA_HC_SAFE=1"
 
 run_local() {
-  wp eval-file "$SCRIPT" $WP_ARGS
+  env $ENTORNO wp eval-file "$SCRIPT" $WP_ARGS
 }
 
 run_ssh() {
@@ -47,13 +58,15 @@ run_ssh() {
   scp -q -r "$SCRIPT_DIR/../lib/." "$SSH_TARGET:$REMOTO/lib/" || return 2
   # Esperar a que scp termine antes de wp (fish en Andromeda)
   sleep 2
-  ssh "$SSH_TARGET" "sudo -n wp eval-file $REMOTO/health-check.php --allow-root $WP_ARGS 2>&1"
+  ssh "$SSH_TARGET" "env $ENTORNO sudo -n wp eval-file $REMOTO/health-check.php --allow-root $WP_ARGS 2>&1"
   local SALIDA=$?
   ssh "$SSH_TARGET" "rm -rf $REMOTO" 2>/dev/null
   return $SALIDA
 }
 
-echo "== Convoca Health Check =="
+if [ "$FORMAT" = "text" ]; then
+  echo "== Convoca Health Check =="
+fi
 
 if [ -n "$SSH_TARGET" ]; then
   OUTPUT="$(run_ssh)"
@@ -62,5 +75,20 @@ else
 fi
 STATUS=$?
 
-echo "$OUTPUT"
+if [ "$FORMAT" = "json" ]; then
+  printf '%s' "$OUTPUT" | php -r '
+    $in = stream_get_contents( STDIN );
+    $checks = array();
+    $cuenta = array( "PASS" => 0, "WARN" => 0, "SKIP" => 0, "FAIL" => 0 );
+    foreach ( preg_split( "/\R/", (string) $in ) as $linea ) {
+        if ( preg_match( "/^\s*\[(PASS|WARN|SKIP|FAIL)\]\s+([^:]+) :: (.+?)(?:\s+\((.*)\))?$/u", $linea, $m ) ) {
+            $checks[] = array( "status" => $m[1], "component" => trim( $m[2] ), "name" => trim( $m[3] ), "detail" => $m[4] ?? "" );
+            $cuenta[ $m[1] ]++;
+        }
+    }
+    echo json_encode( array( "checks" => $checks, "counts" => $cuenta ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), "\n";
+  '
+else
+  echo "$OUTPUT"
+fi
 exit "$STATUS"

@@ -356,6 +356,6 @@
 | `convoca_theme_event_region` | dispara | functions.php |
 | `convoca_theme_footer_replacements` | dispara | functions.php |
 | `convoca_theme_link_labels` | dispara | inc/idioma.php |
-| `convoca_theme_lugg_url` | dispara | functions.php |
+| `convoca_theme_centro_url` | dispara | functions.php |
 | `convoca_theme_site_links` | dispara | inc/idioma.php |
 | `convoca_theme_volunteer_email` | dispara | functions.php |

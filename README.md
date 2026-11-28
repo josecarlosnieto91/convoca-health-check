@@ -33,8 +33,8 @@ depender de auditorías manuales.
   [PASS] Integraciones :: Members←Gateway activa membresía (estado=activo cuota=activa)
   [PASS] Integraciones :: Enroll←Gateway confirma inscripción (estado=confirmada)
 ============================================
-  RESUMEN: 88 PASS / 0 FAIL / 1 WARN
-  Coverage: 100%  (5.3s)
+  RESUMEN: <N> PASS / <N> FAIL / <N> WARN  (5.3s)
+  (no se declara «cobertura»: la batería no mide líneas; cuenta puntos de comprobación)
 ============================================
 ```
 
@@ -44,17 +44,24 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 
 | Componente | Checks | Valida |
 |---|---|---|
-| Core | 11 | archivos admin, rate limiter, locks, REST protegido |
-| Members | 13 | CPTs, shortcodes, REST, estados, alta/edición/renovación/baja |
+| Core | 10 | archivos admin, rate limiter, REST protegido |
+| Members | 11 | CPTs, shortcodes, REST, estados, alta/edición/renovación/baja |
 | Enroll | 14 | CPTs, shortcodes, REST, cron, JSON-LD, poster, actividad+inscripción |
 | Gateway | 12 | credenciales, clave enc:, shortcodes, webhook, páginas OK/KO, validaciones |
-| Shifts | 9 | CPT, taxonomía, shortcodes, REST, CRUD |
-| Publisher | 7 | canales, prefijo coherente, tabla retry, REST, async |
+| Shifts | 7 | CPT, taxonomía, shortcodes, REST, CRUD |
+| Publisher | 8 | canales, prefijo coherente, tabla retry, REST, async |
 | Assistant | 9 | shortcode, CPTs, taxonomías, search funcional, índice, rebuild |
-| Theme | 6 | tema activo, patterns, theme.json, dark-mode, home |
-| Integraciones | 3 | namespaces REST, Members←Gateway, Enroll←Gateway |
+| Theme | 8 | tema activo, patterns, theme.json, dark-mode, home |
+| Integraciones | 6 | namespaces REST, Members←Gateway, Enroll←Gateway |
+| Acceso al panel | 4 | usuarios, roles, capacidades, acceso directo |
+| Contratos | 3 | hooks declarados, oyentes y nombres retirados |
+| Migraciones | 2 | versión de esquema y migraciones pendientes |
+| Higiene | 2 | listas de clientes y datos de prueba |
+| Seguridad | 1 | correo bloqueado en modo safe |
 
-**Total: 88 checks** — ejecutados en ~5s sin dejar residuos (los datos de prueba se limpian).
+**Total: 97 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
+`health-check.php`. Algunas son condicionales: la salida real puede ejecutar menos y lo dice en su
+resumen. No se publica un porcentaje de cobertura porque la batería no mide líneas de código.
 
 ## CI
 

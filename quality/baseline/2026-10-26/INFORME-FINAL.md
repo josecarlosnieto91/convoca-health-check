@@ -76,7 +76,7 @@ decisión de producto en dos puntos (`publisher#14`: la web dice 8 redes y el c�
 
 ## Riesgos abiertos
 
-- **F4 comercial**: el circuito de compra por Redsys se validó en producción en **Lugg** (confirmado por JC el
+- **F4 comercial**: el circuito de compra por Redsys se validó en producción en una instalación (confirmado por JC el
   27/10). En esta máquina no se reprodujo: compra TEST, emisión, desbloqueo PRO, actualización y revocación
   siguen sin ejecución local, y así queda escrito.
 - **Releases**: alineados el 27/10. `license-generator` v1.0.2 (15 KB, ZIP del propio tag) y tema v2.9.42

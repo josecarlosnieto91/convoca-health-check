@@ -218,7 +218,8 @@ final class ObservabilidadTest extends TestCase {
 	public function test_las_licencias_se_informan(): void {
 		\Convoca\Core\License_Manager::$estado   = 'Activa hasta 2027-01-01';
 		\Convoca\Core\License_Manager::$licencia = array(
-			'clave'   => 'ABC-123',
+			'clave'   => 'ABC-123-SECRETA',
+			'email'   => 'titular@example.test',
 			'valida'  => true,
 			'detalle' => array( 'no', 'se', 'pinta' ),
 		);
@@ -229,7 +230,9 @@ final class ObservabilidadTest extends TestCase {
 
 		$this->assertSame( 0, $problemas, 'una licencia se informa, no es un problema' );
 		$this->assertStringContainsString( 'Estado: Activa hasta 2027-01-01', $salida );
-		$this->assertStringContainsString( 'clave: ABC-123', $salida );
+		$this->assertStringContainsString( 'clave: ABC-…', $salida );
+		$this->assertStringNotContainsString( 'SECRETA', $salida, 'la clave completa no se muestra' );
+		$this->assertStringNotContainsString( 'titular@example.test', $salida, 'el correo no se muestra' );
 		$this->assertStringContainsString( 'valida: true', $salida, 'un booleano se lee como tal, no como «1»' );
 		$this->assertStringNotContainsString( 'detalle', $salida, 'los valores compuestos no se vuelcan' );
 	}
