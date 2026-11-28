@@ -9,7 +9,7 @@
 
 | Recurso | Cantidad |
 |---------|----------|
-| Hooks | 250 |
+| Hooks | 272 |
 | Shortcodes | 29 |
 
 ## Shortcodes
@@ -48,12 +48,14 @@
 
 ## Hooks por plugin
 
-### convoca-core (62 hooks)
+### convoca-core (68 hooks)
 
 | Hook | Tipo | Origen |
 |------|------|--------|
 | `convoca_admin_appearance_url` | dispara | includes/admin-appearance.php |
 | `convoca_can_credit_hours` | dispara | includes/Hour_Ledger.php |
+| `convoca_cifrado_clave` | dispara | includes/Cifrado.php |
+| `convoca_common_meta_publicas` | dispara | includes/Blocks_Common.php |
 | `convoca_common_webhook_sslverify` | dispara | includes/Webhook_Manager.php |
 | `convoca_continue_access_codes` | escucha | convoca-core.php |
 | `convoca_core_aterrizar_en_panel` | dispara | includes/Admin_Entrada.php |
@@ -71,8 +73,9 @@
 | `convoca_enroll_inscripcion_nueva` | escucha | includes/Webhook_Manager.php |
 | `convoca_event_meta_legacy_keys` | dispara | includes/event-meta.php |
 | `convoca_gateway_payment_completed` | escucha | includes/Webhook_Manager.php |
-| `convoca_gateway_payment_failed` | escucha | includes/Webhook_Manager.php, includes/Notifications.php |
+| `convoca_gateway_payment_failed` | escucha | includes/Notifications.php, includes/Webhook_Manager.php |
 | `convoca_inscripcion_pendiente_pago` | escucha | includes/Notifications.php |
+| `convoca_intentos_purgar` | escucha | includes/Intentos.php |
 | `convoca_license_api_url` | dispara | includes/License_Manager.php |
 | `convoca_license_validate` | escucha | includes/License_Manager.php |
 | `convoca_log_cleanup` | escucha | convoca-core.php |
@@ -85,11 +88,11 @@
 | `convoca_member_plans` | dispara | includes/Admin_Setup_Wizard.php |
 | `convoca_member_priority` | dispara | includes/Member_Identity.php |
 | `convoca_member_states` | dispara | includes/admin-appearance.php |
-| `convoca_members_created` | escucha | includes/Webhook_Manager.php |
+| `convoca_members_created` | escucha | includes/Notifications.php, includes/Webhook_Manager.php |
 | `convoca_members_estado_changed` | escucha | includes/Webhook_Manager.php |
 | `convoca_members_hora_aprobada` | escucha | includes/Webhook_Manager.php |
 | `convoca_members_hora_rechazada` | escucha | includes/Webhook_Manager.php |
-| `convoca_members_hours_submitted` | escucha | includes/Webhook_Manager.php, includes/Notifications.php |
+| `convoca_members_hours_submitted` | escucha | includes/Notifications.php, includes/Webhook_Manager.php |
 | `convoca_members_membership_expired` | escucha | includes/Webhook_Manager.php |
 | `convoca_members_payment_reminder_sent` | escucha | includes/Webhook_Manager.php |
 | `convoca_members_unsubscribe_request` | escucha | includes/Notifications.php |
@@ -107,22 +110,27 @@
 | `convoca_site_stats` | dispara | includes/front-shortcodes.php |
 | `convoca_social_links` | dispara | includes/front-shortcodes.php |
 | `convoca_system_checks` | dispara | includes/System_Checks.php |
+| `convoca_utils_record_fired` | dispara | includes/Utils.php |
 | `convoca_voluntario_aprobado` | escucha | includes/Notifications.php |
 | `convoca_voluntario_pendiente` | escucha | includes/Notifications.php |
+| `convoca_webhook_async` | dispara | includes/Webhook_Manager.php |
+| `convoca_webhook_dispatch` | escucha | includes/Webhook_Manager.php |
 | `convoca_webhook_retry` | escucha | includes/Webhook_Manager.php |
 | `convoca_webhook_retry_backoff` | dispara | includes/Webhook_Manager.php |
 | `convoca_weekly_event` | escucha | includes/Memory_Report.php |
 | `convoca_wizard_legacy_shortcodes` | dispara | includes/Admin_Setup_Wizard.php |
 | `convoca_wizard_system_pages` | dispara | includes/Admin_Setup_Wizard.php |
 
-### convoca-members (87 hooks)
+### convoca-members (93 hooks)
 
 | Hook | Tipo | Origen |
 |------|------|--------|
 | `convoca_alta_sin_js_email` | dispara | templates/form-alta.php |
 | `convoca_alta_sin_js_telefono` | dispara | templates/form-alta.php |
 | `convoca_can_credit_hours` | escucha | includes/Integracion_Contratos.php |
+| `convoca_cursos_para_socio` | dispara | public/class-mi-area.php |
 | `convoca_daily_event` | escucha | includes/Cron_Manager.php |
+| `convoca_datos_socio` | dispara y escucha | includes/Datos_Socio.php |
 | `convoca_documento_horas` | dispara | includes/Texto_PDF.php |
 | `convoca_email_bienvenida` | dispara (retirado) | includes/Estados.php |
 | `convoca_email_cambiado` | dispara (retirado) | includes/Rest_API.php, public/class-mi-area.php |
@@ -138,7 +146,7 @@
 | `convoca_gateway_payment_completed` | escucha | includes/Payment_Listener.php |
 | `convoca_gateway_payment_failed` | escucha | includes/Payment_Listener.php |
 | `convoca_hours_submitted` | dispara (retirado) | includes/Rest_API.php |
-| `convoca_member_created` | dispara | admin/class-admin-import-csv.php, public/class-form-handler.php |
+| `convoca_member_created` | dispara | admin/class-admin-import-csv.php |
 | `convoca_member_identity` | escucha | includes/Integracion_Contratos.php |
 | `convoca_member_objetivo_completado` | dispara (retirado) | includes/Voluntariado_Manager.php |
 | `convoca_member_plans` | escucha | convoca-members.php |
@@ -152,24 +160,26 @@
 | `convoca_members_created` | dispara | includes/Process_Member.php |
 | `convoca_members_cuota_pagada` | dispara | includes/Payment_Listener.php |
 | `convoca_members_dias_aviso_caducidad` | dispara | includes/CPT_Documento.php |
+| `convoca_members_dni_descifrado` | dispara | includes/Datos_Socio.php |
 | `convoca_members_documento_url` | dispara | includes/Identidad.php |
-| `convoca_members_email_bienvenida` | dispara y escucha | includes/Estados.php, includes/Email_Manager.php |
+| `convoca_members_email_bienvenida` | dispara y escucha | includes/Email_Manager.php, includes/Estados.php |
 | `convoca_members_email_cambiado` | dispara | includes/Rest_API.php, public/class-mi-area.php |
-| `convoca_members_email_confirm` | dispara y escucha | includes/Rest_API.php, includes/Email_Manager.php |
+| `convoca_members_email_confirm` | dispara y escucha | includes/Email_Manager.php, includes/Rest_API.php |
 | `convoca_members_email_credenciales` | escucha | includes/Email_Manager.php |
 | `convoca_members_email_objetivo_voluntariado` | dispara y escucha | includes/Voluntariado_Manager.php, includes/Email_Manager.php |
-| `convoca_members_email_recordatorio_pago` | dispara y escucha | includes/Estados.php, includes/Email_Manager.php |
+| `convoca_members_email_recordatorio_pago` | dispara y escucha | includes/Email_Manager.php, includes/Estados.php |
 | `convoca_members_email_renovacion` | escucha | includes/Email_Manager.php |
 | `convoca_members_email_renovacion_automatica` | escucha | includes/Email_Manager.php |
 | `convoca_members_email_renovacion_completada` | escucha | includes/Email_Manager.php |
-| `convoca_members_email_solicitud` | dispara y escucha | includes/Process_Member.php, includes/Email_Manager.php |
-| `convoca_members_email_verify_phone` | dispara y escucha | includes/Rest_API.php, includes/Email_Manager.php |
-| `convoca_members_email_voluntariado_baja_solicitada` | dispara y escucha | includes/Email_Manager.php, includes/Circuito_Voluntariado.php |
-| `convoca_members_email_voluntariado_cita` | dispara y escucha | includes/Email_Manager.php, includes/Circuito_Voluntariado.php |
-| `convoca_members_email_voluntariado_desvinculacion` | dispara y escucha | includes/Email_Manager.php, includes/Circuito_Voluntariado.php |
+| `convoca_members_email_solicitud` | dispara y escucha | includes/Email_Manager.php, includes/Process_Member.php |
+| `convoca_members_email_verify_phone` | dispara y escucha | includes/Email_Manager.php, includes/Rest_API.php |
+| `convoca_members_email_voluntariado_baja_solicitada` | dispara y escucha | includes/Circuito_Voluntariado.php, includes/Email_Manager.php |
+| `convoca_members_email_voluntariado_cita` | dispara y escucha | includes/Circuito_Voluntariado.php, includes/Email_Manager.php |
+| `convoca_members_email_voluntariado_desvinculacion` | dispara y escucha | includes/Circuito_Voluntariado.php, includes/Email_Manager.php |
 | `convoca_members_email_voluntariado_horas_pendientes` | dispara y escucha | includes/Hours_Manager.php, includes/Email_Manager.php |
+| `convoca_members_enviar_bienvenida` | dispara y escucha | admin/class-admin-import-csv.php, includes/Estados.php |
 | `convoca_members_estado_changed` | dispara y escucha | includes/Estados.php |
-| `convoca_members_hora_aprobada` | dispara y escucha | admin/class-admin-horas.php, includes/Hours_Manager.php, includes/Voluntariado_Manager.php |
+| `convoca_members_hora_aprobada` | dispara y escucha | admin/class-admin-horas.php, includes/Certificate_Generator.php, includes/Hours_Manager.php |
 | `convoca_members_hora_rechazada` | dispara | admin/class-admin-horas.php, includes/Hours_Manager.php |
 | `convoca_members_horas_objetivo_defecto` | dispara | includes/Voluntariado_Manager.php |
 | `convoca_members_hours_submitted` | dispara | includes/Rest_API.php |
@@ -181,7 +191,9 @@
 | `convoca_members_payment_reminder_sent` | dispara | includes/Cron_Manager.php |
 | `convoca_members_phone_verificado` | dispara | public/class-mi-area.php |
 | `convoca_members_plans` | dispara | includes/CPT_Miembro.php |
+| `convoca_members_precio_renovacion` | dispara | includes/CPT_Miembro.php |
 | `convoca_members_reactivado` | dispara | includes/Process_Member.php |
+| `convoca_members_reintentar_pago` | escucha | includes/Payment_Listener.php |
 | `convoca_members_renewal_reminder_sent` | dispara | includes/Cron_Manager.php |
 | `convoca_members_sensitive_meta` | dispara | includes/Audit_Logger.php |
 | `convoca_members_unsubscribe_request` | dispara | includes/Rest_API.php |
@@ -201,39 +213,47 @@
 | `convoca_voluntariado_desvinculado` | dispara y escucha | includes/Circuito_Voluntariado.php |
 | `convoca_voluntariado_sin_js_email` | dispara | templates/form-voluntariado.php |
 | `convoca_voluntariado_sin_js_telefono` | dispara | templates/form-voluntariado.php |
-| `convoca_voluntario_aprobado` | dispara y escucha | convoca-members.php, includes/PDF_Document.php, includes/Admin_Voluntariado.php |
-| `convoca_voluntario_aprobado_attachments` | dispara y escucha | includes/PDF_Document.php, includes/Admin_Voluntariado.php |
+| `convoca_voluntario_aprobado` | dispara y escucha | convoca-members.php, includes/Admin_Voluntariado.php, includes/PDF_Document.php |
+| `convoca_voluntario_aprobado_attachments` | dispara y escucha | includes/Admin_Voluntariado.php, includes/PDF_Document.php |
 | `convoca_voluntario_pendiente` | dispara | public/class-form-voluntariado.php |
 | `convoca_voluntario_revocado` | dispara | includes/Admin_Voluntariado.php |
 | `convoca_weekly_event` | escucha | includes/Cron_Manager.php |
 
-### convoca-enroll (37 hooks)
+### convoca-enroll (45 hooks)
 
 | Hook | Tipo | Origen |
 |------|------|--------|
 | `convoca_after_horas_voluntario_actualizadas` | dispara | includes/Volunteer_Hour_Tracker.php |
 | `convoca_asistencia_cambiada` | dispara (retirado) | includes/Motor_Inscripcion.php |
 | `convoca_enroll_activity_reminder` | escucha | includes/Activity_Reminder_Cron.php |
+| `convoca_enroll_adjuntar_ics` | dispara | includes/Utils.php |
 | `convoca_enroll_aportacion_label` | dispara | includes/Utils.php |
-| `convoca_enroll_asistencia_cambiada` | dispara y escucha | includes/Volunteer_Hour_Tracker.php, includes/Webhook_Dispatcher.php, includes/Motor_Inscripcion.php |
+| `convoca_enroll_asistencia_cambiada` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Volunteer_Hour_Tracker.php, includes/Motor_Inscripcion.php |
+| `convoca_enroll_caducidad_horas` | dispara | includes/Caducidad.php |
 | `convoca_enroll_cleanup_orphan_codes` | escucha | convoca-enroll.php |
 | `convoca_enroll_daily_maintenance` | escucha | includes/Maintenance.php |
+| `convoca_enroll_dns_control` | dispara | includes/Motor_Inscripcion.php |
 | `convoca_enroll_eval_reminder` | escucha | includes/Eval_Reminder_Cron.php |
+| `convoca_enroll_exigir_dominio_email` | dispara | includes/Motor_Inscripcion.php |
+| `convoca_enroll_expirar_pendientes` | dispara y escucha | includes/Caducidad.php |
 | `convoca_enroll_feedback` | escucha | includes/Email_Automation.php |
 | `convoca_enroll_form_en_ficha` | dispara | includes/CPT_Actividad.php |
 | `convoca_enroll_form_repetido` | dispara | includes/CPT_Actividad.php |
 | `convoca_enroll_ganchos_heredados` | dispara y escucha | includes/Migrator.php |
+| `convoca_enroll_gbp_account` | dispara | social/class-social-oauth.php |
+| `convoca_enroll_gbp_location` | dispara | social/class-social-oauth.php |
 | `convoca_enroll_google_photos_share` | escucha | includes/Email_Automation.php |
-| `convoca_enroll_inscripcion_cancelada` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Email_Automation.php |
-| `convoca_enroll_inscripcion_confirmada` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Email_Automation.php |
-| `convoca_enroll_inscripcion_nueva` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Email_Automation.php |
-| `convoca_enroll_inscripcion_promovida` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Email_Automation.php |
+| `convoca_enroll_inscripcion_cancelada` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Motor_Inscripcion.php |
+| `convoca_enroll_inscripcion_confirmada` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Motor_Inscripcion.php |
+| `convoca_enroll_inscripcion_nueva` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Motor_Inscripcion.php |
+| `convoca_enroll_inscripcion_promovida` | dispara y escucha | includes/Webhook_Dispatcher.php, includes/Google_Sheets.php, includes/Motor_Inscripcion.php |
 | `convoca_enroll_late_cancel_admin_email` | dispara | includes/Motor_Inscripcion.php |
 | `convoca_enroll_process_email_queue` | escucha | includes/Email_Queue.php |
 | `convoca_enroll_process_webhook_queue` | escucha | includes/Webhook_Dispatcher.php |
 | `convoca_enroll_reminder_1hora` | escucha | includes/Email_Automation.php |
 | `convoca_enroll_reminder_24h` | escucha | includes/Email_Automation.php |
 | `convoca_enroll_reminder_7dias` | escucha | includes/Email_Automation.php |
+| `convoca_enroll_ventana_checkin` | dispara | includes/Checkin.php |
 | `convoca_evaluacion_completada` | dispara | public/class-formulario-evaluacion.php |
 | `convoca_gateway_payment_completed` | escucha | includes/Payment_Listener.php |
 | `convoca_gateway_payment_failed` | escucha | includes/Payment_Listener.php |
@@ -249,25 +269,27 @@
 | `convoca_social_token_healthcheck` | escucha | social/class-social-healthcheck.php |
 | `convoca_system_checks` | escucha | convoca-enroll.php |
 
-### convoca-gateway (18 hooks)
+### convoca-gateway (20 hooks)
 
 | Hook | Tipo | Origen |
 |------|------|--------|
-| `convoca_gateway_bank_entity` | dispara | includes/Payment_Handler.php, includes/Admin_Settings.php |
+| `convoca_gateway_bank_entity` | dispara | includes/Admin_Settings.php, includes/Payment_Handler.php |
 | `convoca_gateway_expiry_notice` | dispara y escucha | convoca-gateway.php, includes/Link_Expiry.php |
-| `convoca_gateway_payment_completed` | dispara y escucha | convoca-gateway.php, includes/Admin_Payments.php, includes/Email_Notifications.php |
-| `convoca_gateway_payment_failed` | dispara y escucha | includes/Email_Notifications.php, includes/Payment_Handler.php |
-| `convoca_gateway_payment_refunded` | dispara | includes/Admin_Payments.php |
+| `convoca_gateway_payment_completed` | dispara y escucha | convoca-gateway.php, includes/Pago_Cobros.php, includes/Email_Notifications.php |
+| `convoca_gateway_payment_failed` | dispara y escucha | includes/Pago_Cobros.php, includes/Email_Notifications.php, includes/Payment_Handler.php |
+| `convoca_gateway_payment_refunded` | dispara y escucha | includes/Refunds.php, includes/Dashboard_Widget.php |
 | `convoca_gateway_pending_reminder` | dispara y escucha | convoca-gateway.php, includes/Email_Notifications.php |
 | `convoca_gateway_receipt_payer_name` | dispara | includes/Receipt_View.php |
 | `convoca_gateway_redsys_allowed_ips` | dispara | includes/Payment_Handler.php |
+| `convoca_gateway_refund_result` | dispara | includes/Refunds.php |
 | `convoca_gateway_resend_email` | dispara | includes/Admin_Payments.php |
+| `convoca_gateway_settings_locked` | dispara | includes/Admin_Settings.php |
 | `convoca_gateway_site_ips` | dispara | includes/Payment_Handler.php |
-| `convoca_gateway_valid_origins` | dispara | includes/Payment_Handler.php |
+| `convoca_gateway_valid_origins` | dispara | includes/Pago_Cobros.php |
 | `convoca_gateway_volver_url` | dispara | includes/Payment_Handler.php |
 | `convoca_payment_backend` | escucha | includes/Payments_Backend.php |
-| `convoca_payment_completed` | dispara (retirado) | includes/Admin_Payments.php, includes/Payment_Handler.php |
-| `convoca_payment_failed` | dispara (retirado) | includes/Payment_Handler.php |
+| `convoca_payment_completed` | escucha (retirado) | includes/Pago_Cobros.php, includes/Admin_Payments.php, includes/Payment_Handler.php |
+| `convoca_payment_failed` | dispara (retirado) | includes/Pago_Cobros.php, includes/Payment_Handler.php |
 | `convoca_payment_reader` | escucha | includes/Payments_Backend.php |
 | `convoca_payment_receipt` | escucha | includes/Payments_Backend.php |
 | `convoca_system_checks` | escucha | convoca-gateway.php |
@@ -327,13 +349,13 @@
 | `convoca_theme_community_url` | dispara | functions.php |
 | `convoca_theme_copyright_extra` | dispara | functions.php |
 | `convoca_theme_cta_heading` | dispara | functions.php |
-| `convoca_theme_cta_label` | dispara | functions.php |
+| `convoca_theme_cta_label` | dispara | inc/idioma.php |
 | `convoca_theme_cta_text` | dispara | functions.php |
-| `convoca_theme_cta_url` | dispara | functions.php |
+| `convoca_theme_cta_url` | dispara | inc/idioma.php |
 | `convoca_theme_event_country` | dispara | functions.php |
 | `convoca_theme_event_region` | dispara | functions.php |
 | `convoca_theme_footer_replacements` | dispara | functions.php |
-| `convoca_theme_link_labels` | dispara | functions.php |
+| `convoca_theme_link_labels` | dispara | inc/idioma.php |
 | `convoca_theme_lugg_url` | dispara | functions.php |
-| `convoca_theme_site_links` | dispara | functions.php |
+| `convoca_theme_site_links` | dispara | inc/idioma.php |
 | `convoca_theme_volunteer_email` | dispara | functions.php |

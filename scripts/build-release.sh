@@ -75,7 +75,6 @@ rm -f \
     CODE_OF_CONDUCT* \
     SECURITY* \
     SUPPORT* \
-    LICENSE \
     composer.lock \
     phpstan.neon* \
     phpstan-baseline.neon* \
@@ -102,6 +101,12 @@ cd "$WORK"
 ZIP_PATH="$OUT_ABS/$NAME.zip"
 rm -f "$ZIP_PATH"
 zip -rq "$ZIP_PATH" "$NAME"
+
+# La GPL exige que el ZIP distribuido lleve el texto de la licencia.
+if ! unzip -Z1 "$ZIP_PATH" | grep -qx "$NAME/LICENSE"; then
+    echo "ERROR: el ZIP no contiene LICENSE" >&2
+    exit 1
+fi
 
 # ── 5. Verificar tamaño < 10 MB ─────────────────────────────────────────
 SIZE_BYTES="$(stat -c%s "$ZIP_PATH")"

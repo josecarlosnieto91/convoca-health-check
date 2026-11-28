@@ -270,6 +270,22 @@ paths:
           description: Sin permisos
         '404':
           description: No encontrado
+  /convoca-members/v1/me/logout:
+    get:
+      tags: [convoca-members/v1]
+      summary: "GET /convoca-members/v1/me/logout"
+      description: "Endpoint del plugin convoca-members (fuente: includes/Rest_API.php)."
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: No autenticado
+        '403':
+          description: Sin permisos
+        '404':
+          description: No encontrado
   /convoca-members/v1/me/pagos:
     get:
       tags: [convoca-members/v1]
