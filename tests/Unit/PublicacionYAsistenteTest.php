@@ -303,6 +303,7 @@ final class PublicacionYAsistenteTest extends TestCase {
 	 */
 	public function test_un_tema_de_tercero_no_da_fail_del_tema(): void {
 		$GLOBALS['hc_test']['tema']           = 'Sculpt';
+		$GLOBALS['hc_test']['slug_tema']       = 'sculpt';
 		$GLOBALS['hc_test']['respuesta_http'] = array( 'response' => array( 'code' => 200 ), 'body' => '<!DOCTYPE html><html>' );
 
 		ob_start();
@@ -327,6 +328,31 @@ final class PublicacionYAsistenteTest extends TestCase {
 		$this->assertStringContainsString( '[PASS] Theme :: Tema activo Convoca', $salida );
 		$this->assertStringContainsString( '[PASS] Theme :: Dark mode toggle en header', $salida );
 		$this->assertStringContainsString( '[PASS] Theme :: Block patterns', $salida );
+		$this->assertSame( 0, $GLOBALS['hc_fail'] );
+	}
+
+	/**
+	 * `convoca-brand` es clásico: se miden sus plantillas, no parts/ ni patterns/.
+	 */
+	public function test_el_tema_clasico_no_pide_piezas_de_bloques(): void {
+		$dir = \WP_CONTENT_DIR . '/themes/convoca-brand';
+		@mkdir( $dir, 0777, true );
+		foreach ( array( 'style.css', 'header.php', 'footer.php', 'functions.php' ) as $f ) {
+			file_put_contents( $dir . '/' . $f, '' );
+		}
+		$GLOBALS['hc_test']['tema']         = 'Convoca Brand';
+		$GLOBALS['hc_test']['slug_tema']    = 'convoca-brand';
+		$GLOBALS['hc_test']['tema_bloques'] = false;
+		$GLOBALS['hc_test']['dir_tema']     = $dir;
+		$GLOBALS['hc_test']['respuesta_http'] = array( 'response' => array( 'code' => 200 ), 'body' => '<!DOCTYPE html>' );
+
+		ob_start();
+		hc_theme_component();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[PASS] Theme :: Tema activo Convoca (clasico)', $salida );
+		$this->assertStringContainsString( '[PASS] Theme :: Tema clasico: header.php', $salida );
+		$this->assertStringNotContainsString( 'Block patterns', $salida, 'un clásico no tiene patterns' );
 		$this->assertSame( 0, $GLOBALS['hc_fail'] );
 	}
 

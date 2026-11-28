@@ -681,6 +681,34 @@ if ( ! function_exists( 'wp_get_theme' ) ) {
 	}
 }
 
+if ( ! defined( 'WPMU_PLUGIN_DIR' ) ) {
+	define( 'WPMU_PLUGIN_DIR', '/tmp/wp/wp-content/mu-plugins' );
+}
+
+if ( ! function_exists( 'get_template' ) ) {
+	/**
+	 * Slug del tema activo.
+	 *
+	 * @return string
+	 */
+	function get_template() {
+		hc_test_store();
+		return (string) ( $GLOBALS['hc_test']['slug_tema'] ?? 'convoca' );
+	}
+}
+
+if ( ! function_exists( 'wp_is_block_theme' ) ) {
+	/**
+	 * Si el tema activo es de bloques.
+	 *
+	 * @return bool
+	 */
+	function wp_is_block_theme() {
+		hc_test_store();
+		return (bool) ( $GLOBALS['hc_test']['tema_bloques'] ?? true );
+	}
+}
+
 if ( ! function_exists( 'get_stylesheet_directory' ) ) {
 	/**
 	 * Directorio del tema activo.

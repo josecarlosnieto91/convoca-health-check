@@ -51,7 +51,8 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 | Shifts | 7 | CPT, taxonomía, shortcodes, REST, CRUD |
 | Publisher | 8 | canales, prefijo coherente, tabla retry, REST, async |
 | Assistant | 9 | shortcode, CPTs, taxonomías, search funcional, índice, rebuild |
-| Theme | 8 | tema activo, patterns, theme.json, dark-mode, home |
+| Theme | 11 | FSE: patterns, theme.json, dark-mode; clásico: plantillas y home |
+| Mu-plugins | 8 | sintaxis, CSP, registro de correo, Mailgun, licencias |
 | Integraciones | 6 | namespaces REST, Members←Gateway, Enroll←Gateway |
 | Acceso al panel | 4 | usuarios, roles, capacidades, acceso directo |
 | Contratos | 3 | hooks declarados, oyentes y nombres retirados |
@@ -59,9 +60,16 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 | Higiene | 2 | listas de clientes y datos de prueba |
 | Seguridad | 1 | correo bloqueado en modo safe |
 
-**Total: 97 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
+**Total: 108 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
 `health-check.php`. Algunas son condicionales: la salida real puede ejecutar menos y lo dice en su
 resumen. No se publica un porcentaje de cobertura porque la batería no mide líneas de código.
+
+## Empaquetado
+
+Una sola fuente: `convoca-release/pack-plugin.py`, con `.distignore` y lista dura de
+artefactos prohibidos. El workflow descarga ese empaquetador, genera el ZIP, lo pasa por
+`scripts/validate-release-zip.py` y solo entonces lo publica. Cada release adjunta un
+`.commit` por plugin para saber de qué SHA salió.
 
 ## CI
 

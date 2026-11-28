@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Valida un ZIP de release antes de publicarlo.
+
+Rechaza artefactos de sesión, pruebas, configuración local y ficheros que nadie
+más puede leer. También exige LICENSE. Sale 1 y no deja pasar el paquete.
+"""
+import sys
+import zipfile
+
+PROHIBIDOS = {
+    "auth.json", "storageState.json", ".fixture.json", "playwright-report",
+    "test-results", ".phpunit.result.cache", "__pycache__", ".env", ".env.local",
+    "wp-tests-config.php", ".git", ".github", "tests", "node_modules",
+}
+OBLIGATORIOS = {"LICENSE"}
+
+
+def main(ruta: str) -> int:
+    try:
+        with zipfile.ZipFile(ruta) as zf:
+            infos = zf.infolist()
+    except (OSError, zipfile.BadZipFile) as exc:
+        print(f"ERROR: no se pudo abrir {ruta}: {exc}", file=sys.stderr)
+        return 1
+
+    nombres = [i.filename for i in infos]
+    colados = sorted(n for n in nombres
+                     if any(parte in PROHIBIDOS for parte in n.split("/")[1:]))
+    ilegibles = sorted(i.filename for i in infos
+                       if not i.is_dir() and not ((i.external_attr >> 16) & 0o044))
+    base = {n.split("/")[-1] for n in nombres}
+    faltan = sorted(OBLIGATORIOS - base)
+
+    if colados:
+        print("ERROR: el ZIP lleva artefactos de desarrollo:", file=sys.stderr)
+        for n in colados[:10]:
+            print(f"  {n}", file=sys.stderr)
+    if ilegibles:
+        print("ERROR: el ZIP lleva ficheros sin permiso de lectura:", file=sys.stderr)
+        for n in ilegibles[:10]:
+            print(f"  {n}", file=sys.stderr)
+    if faltan:
+        print(f"ERROR: falta {', '.join(faltan)} en el ZIP", file=sys.stderr)
+    if colados or ilegibles or faltan:
+        return 1
+
+    print(f"OK: {ruta} ({len(nombres)} entradas, sin artefactos de desarrollo)")
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        print("Uso: validate-release-zip.py <zip>", file=sys.stderr)
+        sys.exit(2)
+    sys.exit(main(sys.argv[1]))
