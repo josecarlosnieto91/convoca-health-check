@@ -93,6 +93,50 @@ if ( ! function_exists( 'add_filter' ) ) {
 	}
 }
 
+if ( ! function_exists( 'add_action' ) ) {
+	/**
+	 * Registra una acción de prueba.
+	 *
+	 * @param string   $hook Hook.
+	 * @param callable $callback Callback.
+	 * @param int      $prio Prioridad.
+	 * @param int      $args Argumentos.
+	 * @return bool
+	 */
+	function add_action( $hook, $callback, $prio = 10, $args = 1 ) {
+		hc_test_store();
+		unset( $prio, $args );
+		$GLOBALS['hc_test']['acciones'][ $hook ] = $callback;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'has_filter' ) ) {
+	/**
+	 * Si hay filtro.
+	 *
+	 * @param string $hook Hook.
+	 * @return bool
+	 */
+	function has_filter( $hook ) {
+		hc_test_store();
+		return ! empty( $GLOBALS['hc_test']['filtros'][ $hook ] );
+	}
+}
+
+if ( ! function_exists( 'has_action' ) ) {
+	/**
+	 * Si hay acción.
+	 *
+	 * @param string $hook Hook.
+	 * @return bool
+	 */
+	function has_action( $hook ) {
+		hc_test_store();
+		return ! empty( $GLOBALS['hc_test']['acciones'][ $hook ] );
+	}
+}
+
 if ( ! function_exists( 'apply_filters' ) ) {
 	/**
 	 * Aplica los filtros enganchados.
@@ -678,6 +722,34 @@ if ( ! function_exists( 'wp_get_theme' ) ) {
 				return 'Name' === $campo ? $this->nombre : '';
 			}
 		};
+	}
+}
+
+if ( ! defined( 'WPMU_PLUGIN_DIR' ) ) {
+	define( 'WPMU_PLUGIN_DIR', '/tmp/wp/wp-content/mu-plugins' );
+}
+
+if ( ! function_exists( 'get_template' ) ) {
+	/**
+	 * Slug del tema activo.
+	 *
+	 * @return string
+	 */
+	function get_template() {
+		hc_test_store();
+		return (string) ( $GLOBALS['hc_test']['slug_tema'] ?? 'convoca' );
+	}
+}
+
+if ( ! function_exists( 'wp_is_block_theme' ) ) {
+	/**
+	 * Si el tema activo es de bloques.
+	 *
+	 * @return bool
+	 */
+	function wp_is_block_theme() {
+		hc_test_store();
+		return (bool) ( $GLOBALS['hc_test']['tema_bloques'] ?? true );
 	}
 }
 

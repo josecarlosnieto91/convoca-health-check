@@ -654,7 +654,8 @@ function hc_assistant() {
 // lo que hay que demostrar ahí es la independencia del tema (N3.21), no la marca.
 function hc_theme_component() {
     $theme = wp_get_theme();
-    $es_convoca = stripos($theme->get('Name'), 'convoca') !== false;
+    $slug  = function_exists('get_template') ? (string) get_template() : '';
+    $es_convoca = 0 === strpos($slug, 'convoca');
     if (!$es_convoca) {
         hc_section('Convoca Theme');
         hc_skip('Theme', 'Tema activo no es Convoca: checks del tema no aplican', $theme->get('Name'));
@@ -666,13 +667,32 @@ function hc_theme_component() {
         hc_out('Theme', 'Home 200 + HTML (tema de tercero)', $code === 200 && strpos($body, '<!DOCTYPE') !== false, "tema={$theme->get('Name')} HTTP $code");
         return;
     }
-    hc_theme();
+    if (function_exists('wp_is_block_theme') && wp_is_block_theme()) {
+        hc_theme();
+        return;
+    }
+    hc_theme_clasico();
+}
+
+/**
+ * Comprobaciones del tema clasico `convoca-brand`: no es FSE y no tiene parts/ ni patterns/.
+ */
+function hc_theme_clasico() {
+    hc_section('Convoca Theme (clasico)');
+    $dir = get_stylesheet_directory();
+    hc_out('Theme', 'Tema activo Convoca (clasico)', true, (string) get_template());
+    foreach (array('style.css', 'header.php', 'footer.php', 'functions.php') as $f) {
+        hc_out('Theme', "Tema clasico: {$f}", file_exists($dir . '/' . $f), $f);
+    }
+    $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => false]);
+    $body = wp_remote_retrieve_body($r);
+    hc_cfg('Theme', 'Home 200 + HTML', wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, 'HTTP ' . wp_remote_retrieve_response_code($r));
 }
 
 function hc_theme() {
     hc_section('Convoca Theme');
     $theme = wp_get_theme();
-    hc_cfg('Theme', 'Tema activo Convoca', stripos($theme->get('Name'), 'convoca') !== false, $theme->get('Name'));
+    hc_cfg('Theme', 'Tema activo Convoca', 0 === strpos((string) get_template(), 'convoca'), $theme->get('Name'));
     // El shortcode de dark mode se eliminó en la auditoría wp.org (convoca-theme 9019288):
     // los shortcodes son territorio de plugins. El toggle vive como bloque
     // wp:html con clase dark-mode-toggle en parts/header.html.
@@ -689,6 +709,66 @@ function hc_theme() {
     $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => false]);
     $body = wp_remote_retrieve_body($r);
     hc_cfg('Theme', 'Home 200 + HTML', wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, 'HTTP ' . wp_remote_retrieve_response_code($r));
+}
+
+/**
+ * Mu-plugins: la capa que no se puede desactivar desde el panel.
+ *
+ * No se imprimen valores: solo presencia y capacidad.
+ */
+function hc_mu() {
+    hc_section('Mu-plugins');
+    $dir = defined('WPMU_PLUGIN_DIR') ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
+    $files = is_dir($dir) ? glob($dir . '/*.php') : array();
+    if (empty($files)) {
+        hc_skip('Mu-plugins', 'Sin mu-plugins en este sitio', $dir);
+        return;
+    }
+
+    $rotos = array();
+    foreach ($files as $file) {
+        try {
+            token_get_all((string) file_get_contents($file), TOKEN_PARSE);
+        } catch (ParseError $e) {
+            $rotos[] = basename($file);
+        }
+    }
+    hc_out('Mu-plugins', 'Sintaxis de los MU activos', empty($rotos), $rotos ? implode(', ', $rotos) : count($files) . ' ficheros');
+
+    if (file_exists($dir . '/convoca-csp-report.php')) {
+        $r = wp_remote_post(home_url('/csp-report'), array(
+            'timeout' => 10, 'sslverify' => false,
+            'headers' => array('Content-Type' => 'application/csp-report'),
+            'body' => '{}',
+        ));
+        $code = wp_remote_retrieve_response_code($r);
+        hc_out('Mu-plugins', 'Endpoint CSP responde', in_array($code, array(200, 204), true), 'HTTP ' . $code);
+    }
+
+    if (function_exists('convoca_mailcatcher_log_file')) {
+        $log = (string) convoca_mailcatcher_log_file();
+        $logdir = dirname($log);
+        $fuera = 0 !== strpos((string) realpath($logdir), (string) realpath(ABSPATH));
+        $puede = is_dir($logdir) ? is_writable($logdir) : is_writable(dirname($logdir));
+        hc_out('Mu-plugins', 'Registro de correo fuera del webroot', $fuera, $fuera ? 'fuera' : 'DENTRO del webroot');
+        hc_out('Mu-plugins', 'Registro de correo escribible', $puede, $puede ? 'sí' : 'no');
+    }
+
+    if (file_exists($dir . '/convoca-mailgun.php')) {
+        $ok = defined('CONVOCA_MAILGUN_KEY') && '' !== (string) CONVOCA_MAILGUN_KEY
+            && defined('CONVOCA_MAILGUN_DOMAIN') && '' !== (string) CONVOCA_MAILGUN_DOMAIN
+            && defined('CONVOCA_MAILGUN_FROM') && '' !== (string) CONVOCA_MAILGUN_FROM;
+        hc_out('Mu-plugins', 'Constantes de Mailgun completas', $ok, $ok ? 'clave, dominio y remitente' : 'falta alguna constante');
+    }
+
+    if (function_exists('has_filter') && has_filter('convoca_license_create_api_token')) {
+        $token = (string) apply_filters('convoca_license_create_api_token', '');
+        hc_out('Mu-plugins', 'Token de licencia no vacío', '' !== $token, '' !== $token ? 'presente' : 'vacío');
+    }
+
+    if (function_exists('has_action') && has_action('woocommerce_email_order_details')) {
+        hc_out('Mu-plugins', 'Bloque de licencia en el correo', true, 'enganchado a WooCommerce');
+    }
 }
 
 // ── Contratos de hooks ──
@@ -1109,7 +1189,7 @@ if ( ! defined( 'CONVOCA_HC_LIBRARY' ) ) {
 	hc_component('Convoca Publisher', 'convoca-publisher', 'hc_publisher');
 	hc_component('Convoca Assistant', 'convoca-assistant', 'hc_assistant');
 	hc_theme_component();
-
+	hc_mu();
 
 	hc_component('Migraciones', 'convoca-core', 'hc_migrations');
 	hc_component('Higiene de código', 'convoca-core', 'hc_clean_code');

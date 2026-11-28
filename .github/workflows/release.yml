@@ -122,6 +122,12 @@ jobs:
           repository: josecarlosnieto91/convoca-health-check
           path: qa
 
+      - name: Checkout empaquetador canónico
+        uses: actions/checkout@v4
+        with:
+          repository: josecarlosnieto91/convoca-release
+          path: packager
+
       - name: Setup PHP + Composer
         uses: shivammathur/setup-php@v2
         with:
@@ -133,15 +139,19 @@ jobs:
           extensions: mbstring, intl, gd, iconv, zip
           tools: composer
 
-      - name: Ejecutar build-release
+      - name: Empaquetar con convoca-release
         run: |
-          bash qa/scripts/build-release.sh src dist
+          python3 packager/pack-plugin.py src --out-dir dist
+          f=$(ls dist/*-wporg.zip | head -1)
+          mv "$f" "dist/${{ matrix.repo }}.zip"
+          python3 qa/scripts/validate-release-zip.py "dist/${{ matrix.repo }}.zip"
+          printf '%s\n' "${{ github.sha }}" > "dist/${{ matrix.repo }}.commit"
 
       - name: Upload ZIP
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.repo }}
-          path: dist/${{ matrix.repo }}.zip
+          path: dist/*
           if-no-files-found: error
 
   svn-deploy:
@@ -226,8 +236,10 @@ jobs:
         run: |
           ls -la dist/
           gh release create "v${{ steps.version.outputs.VERSION }}" \
-            dist/*.zip \
+            dist/*.zip dist/*.commit \
             --repo josecarlosnieto91/convoca-health-check \
             --title "Convoca v${{ steps.version.outputs.VERSION }}" \
             --notes "Release generada por el pipeline de distribución.
-            Los ZIPs están listos para WordPress.org (< 10 MB)."
+            Empaquetado con convoca-release/pack-plugin.py y validado antes de publicar.
+            Cada ZIP lleva su .commit con el SHA del plugin; los ZIPs están listos para
+            WordPress.org (< 10 MB)."
