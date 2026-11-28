@@ -275,9 +275,45 @@ final class CodigoFuenteTest extends TestCase {
 	}
 
 	/**
+	 * El guardián se mira a sí mismo: docs/ entra en el barrido.
+	 */
+	public function test_el_guardian_escanea_su_propia_documentacion(): void {
+		$marca = 'cliente-prohibido';
+		$ruta  = dirname( __DIR__, 2 ) . '/docs/_higiene-test.md';
+		file_put_contents( $ruta, "texto con {$marca}\n" );
+		putenv( 'CONVOCA_HYGIENE_CLIENTES=' . $marca );
+		try {
+			ob_start();
+			hc_clean_code();
+			$salida = (string) ob_get_clean();
+		} finally {
+			unlink( $ruta );
+		}
+		$this->assertStringContainsString( '[FAIL] Higiene :: Sin cadenas de proyectos reales', $salida );
+		$this->assertStringContainsString( 'docs/_higiene-test.md', $salida );
+	}
+
+	/**
 	 * Sin lista de prohibidos no se vigila nada (y no se inventa).
 	 */
 	public function test_sin_lista_no_hay_hallazgos(): void {
+		putenv( 'CONVOCA_HYGIENE_CLIENTES=' );
+		putenv( 'CONVOCA_HYGIENE_CLIENTES_FILE=' );
+		$this->plugin( 'convoca-core/includes/Algo.php', "<?php\n\$x = 'cualquier-cosa';\n" );
+
+		ob_start();
+		hc_clean_code();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[SKIP] Higiene :: Sin cadenas de proyectos reales', $salida );
+		$this->assertStringContainsString( 'lista no configurada', $salida );
+	}
+
+	/**
+	 * Con lista y cero coincidencias sí es un PASS medido.
+	 */
+	public function test_con_lista_y_cero_coincidencias_es_pass(): void {
+		putenv( 'CONVOCA_HYGIENE_CLIENTES=cliente-prohibido' );
 		$this->plugin( 'convoca-core/includes/Algo.php', "<?php\n\$x = 'cualquier-cosa';\n" );
 
 		ob_start();

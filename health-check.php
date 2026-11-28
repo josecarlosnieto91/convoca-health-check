@@ -882,11 +882,18 @@ function hc_clean_code() {
     // CONVOCA_HYGIENE_CLIENTES_FILE, o higiene-clientes.txt del sitio.
     $prohibited = function_exists('hc_clientes_prohibidos') ? hc_clientes_prohibidos() : array();
 
+    if ( empty( $prohibited ) ) {
+        hc_skip( 'Higiene', 'Sin cadenas de proyectos reales', 'lista no configurada: no se ha buscado nada' );
+        return;
+    }
+
+    $raiz = __DIR__;
     $dirs = array('convoca-core', 'convoca-members', 'convoca-enroll', 'convoca-gateway',
-                  'convoca-shifts', 'convoca-publisher', 'convoca-assistant', 'convoca-theme');
+                  'convoca-shifts', 'convoca-publisher', 'convoca-assistant', 'convoca-theme',
+                  $raiz, dirname( $raiz ) . '/convoca-brand', dirname( $raiz ) . '/convoca-mu-plugins');
     $found = array();
     foreach ($dirs as $dir) {
-        $base = WP_PLUGIN_DIR . '/' . $dir;
+        $base = ( '/' === $dir[0] ) ? $dir : WP_PLUGIN_DIR . '/' . $dir;
         if (!is_dir($base)) {
             continue;
         }
@@ -902,7 +909,9 @@ function hc_clean_code() {
             $path = $file->getPathname();
             // build-dir es el resultado de compilar el tema: no es codigo fuente, se regenera.
             if (strpos($path, '/vendor/') !== false || strpos($path, '/node_modules/') !== false
-                || strpos($path, '/build-dir/') !== false || strpos($path, '__pycache__') !== false) {
+                || strpos($path, '/build-dir/') !== false || strpos($path, '__pycache__') !== false
+                || strpos($path, '/.git/') !== false || strpos($path, '/node_modules/') !== false
+                || strpos($path, '/tests/') !== false) {
                 continue;
             }
             // Los CHANGELOGs documentan el histórico real del proyecto

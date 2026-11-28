@@ -103,9 +103,19 @@ function hco_licencias(): int {
 
 	if ( is_array( $license ) ) {
 		foreach ( $license as $k => $v ) {
-			if ( ! is_array( $v ) && ! is_object( $v ) ) {
-				echo "  {$k}: " . ( is_bool( $v ) ? var_export( $v, true ) : esc_html( (string) $v ) ) . "\n";
+			if ( is_array( $v ) || is_object( $v ) ) {
+				continue;
 			}
+
+			$clave = strtolower( (string) $k );
+			if ( in_array( $clave, array( 'key', 'clave', 'license_key', 'licencia' ), true ) ) {
+				$texto = (string) $v;
+				$v     = '' === $texto ? '' : substr( $texto, 0, 4 ) . '…';
+			} elseif ( in_array( $clave, array( 'email', 'correo', 'titular_email' ), true ) ) {
+				$v = '***';
+			}
+
+			echo "  {$k}: " . ( is_bool( $v ) ? var_export( $v, true ) : esc_html( (string) $v ) ) . "\n";
 		}
 	}
 
