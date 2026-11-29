@@ -322,4 +322,23 @@ final class CodigoFuenteTest extends TestCase {
 
 		$this->assertStringContainsString( '[PASS] Higiene :: Sin cadenas de proyectos reales', $salida );
 	}
+
+	/**
+	 * La solicitud de baja se prueba desde un estado que la permite.
+	 *
+	 * `pendiente_pago` no puede pasar a `baja_solicitada`; el socio de prueba nace pendiente para
+	 * probar la renovación y hay que activarlo antes de la baja. Sin esto, la batería daba 409.
+	 */
+	public function test_la_baja_se_prueba_desde_activo(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichero local del repo.
+		$fuente = (string) file_get_contents( dirname( __DIR__, 2 ) . '/health-check.php' );
+
+		$activa = strpos( $fuente, "update_post_meta(\$member_id, '_convoca_estado_miembro', 'activo')" );
+		$baja   = strpos( $fuente, "unsubscribe_request" );
+
+		$this->assertNotFalse( $activa, 'el socio se activa antes de la baja' );
+		$this->assertNotFalse( $baja, 'se llama a la baja' );
+		$this->assertLessThan( $baja, $activa, 'la activación va antes de la solicitud de baja' );
+	}
+
 }
