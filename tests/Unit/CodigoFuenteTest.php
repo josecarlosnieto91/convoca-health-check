@@ -341,4 +341,15 @@ final class CodigoFuenteTest extends TestCase {
 		$this->assertLessThan( $baja, $activa, 'la activación va antes de la solicitud de baja' );
 	}
 
+
+	/**
+	 * La lista de términos no se escanea a sí misma.
+	 */
+	public function test_la_lista_de_higiene_no_se_escanea(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichero local del repo.
+		$fuente = (string) file_get_contents( dirname( __DIR__, 2 ) . '/health-check.php' );
+
+		$this->assertStringContainsString( "basename(\$path) === 'higiene-clientes.txt'", $fuente );
+	}
+
 }

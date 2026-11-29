@@ -1002,6 +1002,10 @@ function hc_clean_code() {
             if (basename($path) === 'CHANGELOG.md') {
                 continue;
             }
+            // La propia lista de términos no es código: si se escanea, se encuentra a sí misma.
+            if (basename($path) === 'higiene-clientes.txt') {
+                continue;
+            }
             $content = @file_get_contents($path);
             if ($content === false) {
                 continue;
