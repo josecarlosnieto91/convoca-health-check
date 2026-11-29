@@ -316,7 +316,10 @@ function hc_members() {
             wp_delete_post($data['pago_id'], true);
         }
 
-        // Baja
+        // Baja: la máquina de estados solo permite solicitarla desde activo o suspendido.
+        // El socio de prueba nace pendiente_pago para probar la renovación; para la baja se activa.
+        update_post_meta($member_id, '_convoca_estado_miembro', 'activo');
+
         $req = new \WP_REST_Request('POST', '/convoca-members/v1/me/unsubscribe');
         $resp = $api->unsubscribe_request($req);
         hc_out('Members', 'Solicitud de baja', $resp->get_status() === 200, 'HTTP ' . $resp->get_status());
