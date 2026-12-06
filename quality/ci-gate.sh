@@ -22,6 +22,11 @@ if [ ! -f "$BASE" ]; then
   BASE=/dev/null
 fi
 
+# Modo `fijar`: el que manda es el número del CI, y la base se escribe desde aquí.
+# Sin él (local, o una comprobación a mano) solo se compara.
+FIJAR="${CONVOCA_GATE_FIJAR:-0}"
+MEDIDOS="{}"
+
 check() { # nombre actual base
   local name="$1" cur="$2" base="$3"
   if [ "$cur" -gt "$base" ]; then
@@ -30,6 +35,9 @@ check() { # nombre actual base
   else
     say "   ok    $name: $cur (base $base)"
   fi
+  MEDIDOS="$(python3 -c "
+import json,sys
+d=json.loads(sys.argv[1]); d[sys.argv[2]]=int(sys.argv[3]); print(json.dumps(d))" "$MEDIDOS" "$name" "$cur")"
 }
 
 # 1) Dependencias de producción
@@ -101,5 +109,28 @@ if [ $FAIL -ne 0 ]; then
   say "== PUERTA EN ROJO: algún número sube respecto a la línea base."
   exit 1
 fi
+
+# La base se fija desde el CI: si nadie la ha subido, se escribe aquí el número **medido**, no el que
+# hubiera en el fichero. Así el ratchet no depende de lo que se mida en otra máquina (el mismo código
+# da 86 con PHP 8.5 y 89 con PHP 8.3, y eso convertía cada arreglo en una discusión con la métrica).
+if [ "$FIJAR" = "1" ] && [ -f "$BASE" ]; then
+  python3 - "$BASE" "$MEDIDOS" <<'PYFIJAR'
+import json, sys
+ruta, medidos = sys.argv[1], json.loads(sys.argv[2])
+datos = json.load(open(ruta))
+cambiado = []
+for clave, valor in medidos.items():
+    if clave in datos and datos[clave] != valor:
+        cambiado.append('%s: %s -> %s' % (clave, datos[clave], valor))
+        datos[clave] = valor
+if cambiado:
+    json.dump(datos, open(ruta, 'w'), ensure_ascii=False, indent=2)
+    open(ruta, 'a').write('\n')
+    print('   base actualizada: ' + ', '.join(cambiado))
+else:
+    print('   base ya estaba al día')
+PYFIJAR
+fi
+
 say "== PUERTA OK: nada sube respecto a la línea base."
 exit 0

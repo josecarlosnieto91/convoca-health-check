@@ -11,7 +11,10 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  # `write` porque este workflow **fija la base** con el número que mide el CI y lo commitea en main.
+  # Es la decisión del 06/12/2026: el número local no vale para comparar (el mismo código da 86 con
+  # PHP 8.5 y 89 con PHP 8.3), así que manda el del CI.
+  contents: write
 
 jobs:
   quality:
@@ -53,3 +56,25 @@ jobs:
         run: |
           set -euo pipefail
           bash /tmp/quality/quality/ci-gate.sh .
+
+      # El número que manda es el que mide este job. Si ha bajado, se escribe aquí: la base deja de
+      # depender de lo que se mida en una máquina de desarrollo.
+      - name: Fijar la base con el número del CI
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          QUALITY_RULES: /tmp/quality/quality
+          CONVOCA_GATE_FIJAR: '1'
+        run: |
+          set -euo pipefail
+          bash /tmp/quality/quality/ci-gate.sh .
+
+          if git diff --quiet -- .quality/baseline.json; then
+            echo "La base ya estaba al día."
+            exit 0
+          fi
+
+          git config user.name  "convoca-ci"
+          git config user.email "ci@getconvoca.app"
+          git add .quality/baseline.json
+          git commit -m "chore(calidad): base fijada por el CI [skip ci]"
+          git push
