@@ -11,10 +11,10 @@ on:
         default: ""
 
 permissions:
-  # `write` porque este workflow **fija la base** con el número que mide el CI y lo commitea en main.
-  # Es la decisión del 06/12/2026: el número local no vale para comparar (el mismo código da 86 con
-  # PHP 8.5 y 89 con PHP 8.3), así que manda el del CI.
-  contents: write
+  # `read` por defecto: un workflow **reutilizable** no puede pedir más de lo que le concede el
+  # llamador, y si pide `write` mientras el llamador declara `read`, el run falla al arrancar
+  # (`startup_failure`, sin jobs). El `write` se concede en el job `calidad` de cada repo llamador.
+  contents: read
 
 jobs:
   quality:
