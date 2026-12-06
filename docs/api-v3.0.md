@@ -14,8 +14,8 @@ hooks, REST endpoints, shortcodes) requiere actualizar el baseline
 | Hooks | 272 |
 | REST endpoints | 60 |
 | Shortcodes | 29 |
-| Meta keys | 286 |
-| Opciones | 93 |
+| Meta keys | 292 |
+| Opciones | 94 |
 | **Total elementos API** | **361** (hooks+REST+shortcodes) |
 
 > Estos números **se comprueban**: `scripts/check-api-doc.py` los compara con el inventario real y el
@@ -122,6 +122,7 @@ compara la tabla del documento con el inventario real y cae si no cuadra.
 | Corregido | tabla «Inventario congelado» (164→205 hooks, 243→284 elementos, 239→248 meta, 85→88 opciones) | docs/api-v3.0.md |
 | Añadido | filtro `convoca_email_from` en el núcleo (206→**206** hooks, 284→**285** elementos): el punto único para cambiar el remitente de todos los correos. Es aditivo y lo cazó el guardián de congelación al minuto | convoca-core 2.3.26 |
 | Añadido | meta `_convoca_last_regenerate_at` (285→**286** meta keys), el cerrojo de reenvío del enlace de pago (auditoría 2026-12, gateway#57) | convoca-gateway |
+| Añadido | 6 metas y 1 opción de la tanda de arreglos de la auditoría 2026-12: `_convoca_pendiente_desde` (enroll), `_convoca_charge_unknown` y `_convoca_email_sin_verificar` (gateway), `_convoca_incidencia_pago` (members), `_convoca_publisher_ig_post_id` y `_convoca_publisher_revisar_` (publisher), y `convoca_gateway_receipt_seq_` (opción del contador de recibos). 286→**292** meta keys, 93→**94** opciones | enroll, gateway, members, publisher |
 
 Los cuatro añadidos son **compatibles**: existían y se disparaban, solo faltaban en la lista.
 
