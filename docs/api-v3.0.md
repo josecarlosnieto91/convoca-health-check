@@ -14,7 +14,7 @@ hooks, REST endpoints, shortcodes) requiere actualizar el baseline
 | Hooks | 272 |
 | REST endpoints | 60 |
 | Shortcodes | 29 |
-| Meta keys | 285 |
+| Meta keys | 286 |
 | Opciones | 93 |
 | **Total elementos API** | **361** (hooks+REST+shortcodes) |
 
@@ -121,6 +121,7 @@ compara la tabla del documento con el inventario real y cae si no cuadra.
 | Retirado del inventario | `convoca_document_theme_` (era un prefijo, no un hook) | convoca-core |
 | Corregido | tabla «Inventario congelado» (164→205 hooks, 243→284 elementos, 239→248 meta, 85→88 opciones) | docs/api-v3.0.md |
 | Añadido | filtro `convoca_email_from` en el núcleo (206→**206** hooks, 284→**285** elementos): el punto único para cambiar el remitente de todos los correos. Es aditivo y lo cazó el guardián de congelación al minuto | convoca-core 2.3.26 |
+| Añadido | meta `_convoca_last_regenerate_at` (285→**286** meta keys), el cerrojo de reenvío del enlace de pago (auditoría 2026-12, gateway#57) | convoca-gateway |
 
 Los cuatro añadidos son **compatibles**: existían y se disparaban, solo faltaban en la lista.
 
