@@ -75,6 +75,14 @@ add_filter('pre_wp_mail', function ($null, $atts) {
     return true; // wp_mail devuelve true sin enviar
 }, 10, 2);
 
+// TLS de las llamadas HTTP internas. Se verifica POR DEFECTO: un certificado caducado o inválido
+// tiene que salir en rojo, no dar un falso verde (health-check#46). En local con certificado propio
+// se desactiva explícitamente con --insecure o CONVOCA_HC_INSECURE=1, y se dice en el resumen.
+function hc_tls_verify(): bool {
+    return ! (getenv('CONVOCA_HC_INSECURE') === '1'
+        || in_array('--insecure', $_SERVER['argv'] ?? [], true));
+}
+
 function hc_out($component, $name, $ok, $detail = '') {
     $status = $ok ? 'PASS' : 'FAIL';
     echo "  [$status] $component :: $name" . ($detail ? " ($detail)" : '') . "\n";
@@ -255,7 +263,7 @@ function hc_core() {
     }
 
     // REST admin/metrics protegido
-    $r = wp_remote_get(home_url('/wp-json/convoca/v1/admin/metrics'), ['timeout' => 10, 'sslverify' => false]);
+    $r = wp_remote_get(home_url('/wp-json/convoca/v1/admin/metrics'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     hc_cfg('Core', 'REST /admin/metrics protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
 }
 
@@ -275,7 +283,7 @@ function hc_members() {
     }
 
     // REST protegido
-    $r = wp_remote_get(home_url('/wp-json/convoca-members/v1/me'), ['timeout' => 10, 'sslverify' => false]);
+    $r = wp_remote_get(home_url('/wp-json/convoca-members/v1/me'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     hc_cfg('Members', 'REST /me protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
 
     // Estados válidos
@@ -288,6 +296,17 @@ function hc_members() {
     // Flujo: alta → edición → renovación (con plan correcto)
     if (hc_skip_side_effects('Members')) { return; }
     $member_id = wp_insert_post(['post_type' => 'miembro', 'post_status' => 'publish', 'post_title' => 'HC Member']);
+    if (is_wp_error($member_id) || !$member_id) {
+        hc_out('Members', 'Alta de socio', false, is_wp_error($member_id) ? $member_id->get_error_message() : 'wp_insert_post devolvió 0');
+        return;
+    }
+
+    $token   = '';
+    $pago_id = 0;
+
+    // El socio, su pago y la sesión de prueba se limpian en el finally, también si un flujo lanza
+    // una excepción a mitad (health-check#42).
+    try {
     update_post_meta($member_id, '_convoca_email', 'hc@example.com');
     update_post_meta($member_id, '_convoca_plan', 'bronze');
     update_post_meta($member_id, '_convoca_estado_miembro', 'pendiente_pago');
@@ -308,7 +327,7 @@ function hc_members() {
         $data = $resp->get_data();
         hc_out('Members', 'Renovación genera payment_url', $resp->get_status() === 200 && !empty($data['payment_url']), 'HTTP ' . $resp->get_status());
         if (!empty($data['pago_id'])) {
-            wp_delete_post($data['pago_id'], true);
+            $pago_id = (int) $data['pago_id'];
         }
 
         // Baja: la máquina de estados solo permite solicitarla desde activo o suspendido.
@@ -318,11 +337,16 @@ function hc_members() {
         $req = new \WP_REST_Request('POST', '/convoca-members/v1/me/unsubscribe');
         $resp = $api->unsubscribe_request($req);
         hc_out('Members', 'Solicitud de baja', $resp->get_status() === 200, 'HTTP ' . $resp->get_status());
-
-        delete_transient('convoca_member_session_' . $token);
+        }
+    } finally {
+        if ('' !== $token) {
+            delete_transient('convoca_member_session_' . $token);
+        }
+        if ($pago_id > 0) {
+            wp_delete_post($pago_id, true);
+        }
+        wp_delete_post($member_id, true);
     }
-
-    wp_delete_post($member_id, true);
 }
 
 function hc_enroll() {
@@ -341,7 +365,7 @@ function hc_enroll() {
     }
 
     // REST público
-    $r = wp_remote_get(home_url('/wp-json/convoca-enroll/v1/actividades'), ['timeout' => 10, 'sslverify' => false]);
+    $r = wp_remote_get(home_url('/wp-json/convoca-enroll/v1/actividades'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     hc_cfg('Enroll', 'REST /actividades público', wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r));
 
     // Motor inscripción
@@ -383,14 +407,14 @@ function hc_enroll() {
     // JSON-LD en página de actividad
     $url = get_permalink($act_id);
     if ($url) {
-        $html = wp_remote_get($url, ['timeout' => 10, 'sslverify' => false]);
+        $html = wp_remote_get($url, ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
         $body = wp_remote_retrieve_body($html);
         hc_cfg('Enroll', 'JSON-LD Event', strpos($body, 'application/ld+json') !== false, 'ld+json');
     }
 
     // Placeholders %% no deben aparecer
     if ($url) {
-        $html = wp_remote_get($url, ['timeout' => 10, 'sslverify' => false]);
+        $html = wp_remote_get($url, ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
         $body = wp_remote_retrieve_body($html);
         preg_match_all('/%%[A-Z_]+%%/', $body, $tokens);
         hc_out('Enroll', 'Sin placeholders %%', empty($tokens[0]), implode(',', array_unique($tokens[0])));
@@ -460,7 +484,7 @@ function hc_gateway() {
     }
 
     // Webhook real
-    $r = wp_remote_post(home_url('/wp-json/convoca-gateway/v1/notify'), ['timeout' => 10, 'sslverify' => false, 'body' => []]);
+    $r = wp_remote_post(home_url('/wp-json/convoca-gateway/v1/notify'), ['timeout' => 10, 'sslverify' => hc_tls_verify(), 'body' => []]);
     $code = wp_remote_retrieve_response_code($r);
     hc_out('Gateway', 'Webhook /notify existe', $code !== 404, "HTTP $code");
 
@@ -497,7 +521,7 @@ function hc_gateway() {
             hc_skip('Gateway', "Página de retorno [$sc]", 'el sitio no tiene página para este shortcode');
             continue;
         }
-        $r = wp_remote_get($url, ['timeout' => 10, 'sslverify' => false]);
+        $r = wp_remote_get($url, ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
         hc_cfg('Gateway', "Página de retorno [$sc]", wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r) . ' ' . $url);
     }
 
@@ -524,7 +548,7 @@ function hc_shifts() {
         hc_out('Shifts', "Shortcode $sc", in_array($sc, $scs), '');
     }
 
-    $r = wp_remote_get(home_url('/wp-json/convoca-shifts/v1/turnos'), ['timeout' => 10, 'sslverify' => false]);
+    $r = wp_remote_get(home_url('/wp-json/convoca-shifts/v1/turnos'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     hc_cfg('Shifts', 'REST /turnos', wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r));
 
     hc_out('Shifts', 'duplicar_semana', file_exists(WP_PLUGIN_DIR . '/convoca-shifts/includes/cpt-turno.php'), 'cpt-turno.php');
@@ -603,7 +627,7 @@ function hc_publisher() {
     hc_cfg('Publisher', 'Tabla retry_queue', $wpdb->get_var("SHOW TABLES LIKE '$table'") === $table, '');
 
     // REST protegido
-    $r = wp_remote_get(home_url('/wp-json/convoca-publisher/v1/status'), ['timeout' => 10, 'sslverify' => false]);
+    $r = wp_remote_get(home_url('/wp-json/convoca-publisher/v1/status'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     hc_cfg('Publisher', 'REST /status protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
 
     // Async al publicar (solo si auto_publish)
@@ -630,7 +654,7 @@ function hc_assistant() {
 
     // Búsqueda funcional
     $r = wp_remote_post(home_url('/wp-json/convoca/v1/assistant/search'), [
-        'timeout' => 15, 'sslverify' => false,
+        'timeout' => 15, 'sslverify' => hc_tls_verify(),
         'body' => json_encode(['query' => 'voluntariado horas']),
         'headers' => ['Content-Type' => 'application/json'],
     ]);
@@ -643,7 +667,7 @@ function hc_assistant() {
     hc_cfg('Assistant', 'Índice JSON', file_exists($upload['basedir'] . '/convoca-assistant/index.json'), 'index.json');
 
     // Rebuild protegido
-    $r = wp_remote_post(home_url('/wp-json/convoca/v1/assistant/rebuild-index'), ['timeout' => 10, 'sslverify' => false, 'body' => []]);
+    $r = wp_remote_post(home_url('/wp-json/convoca/v1/assistant/rebuild-index'), ['timeout' => 10, 'sslverify' => hc_tls_verify(), 'body' => []]);
     hc_cfg('Assistant', 'Rebuild protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
 }
 
@@ -659,7 +683,7 @@ function hc_theme_component() {
         hc_skip('Theme', 'Tema activo no es Convoca: checks del tema no aplican', $theme->get('Name'));
         // Lo que SÍ se puede medir en un sitio con tema de tercero: que el sitio
         // sirva y que el contenido de los plugins se pinte con ese tema.
-        $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => false]);
+        $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
         $code = wp_remote_retrieve_response_code($r);
         $body = (string) wp_remote_retrieve_body($r);
         hc_out('Theme', 'Home 200 + HTML (tema de tercero)', $code === 200 && strpos($body, '<!DOCTYPE') !== false, "tema={$theme->get('Name')} HTTP $code");
@@ -682,7 +706,7 @@ function hc_theme_clasico() {
     foreach (array('style.css', 'header.php', 'footer.php', 'functions.php') as $f) {
         hc_out('Theme', "Tema clasico: {$f}", file_exists($dir . '/' . $f), $f);
     }
-    $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => false]);
+    $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     $body = wp_remote_retrieve_body($r);
     hc_cfg('Theme', 'Home 200 + HTML', wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, 'HTTP ' . wp_remote_retrieve_response_code($r));
 }
@@ -704,7 +728,7 @@ function hc_theme() {
     hc_out('Theme', 'dark-mode.js', file_exists(get_stylesheet_directory() . '/assets/js/dark-mode.js'), '');
 
     // Home 200
-    $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => false]);
+    $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     $body = wp_remote_retrieve_body($r);
     hc_cfg('Theme', 'Home 200 + HTML', wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, 'HTTP ' . wp_remote_retrieve_response_code($r));
 }
@@ -735,7 +759,7 @@ function hc_mu() {
 
     if (file_exists($dir . '/convoca-csp-report.php')) {
         $r = wp_remote_post(home_url('/csp-report'), array(
-            'timeout' => 10, 'sslverify' => false,
+            'timeout' => 10, 'sslverify' => hc_tls_verify(),
             'headers' => array('Content-Type' => 'application/csp-report'),
             'body' => '{}',
         ));
@@ -1079,58 +1103,98 @@ function hc_integrations() {
 
     // Members → Gateway: pago activa membresía
     if ($handler) {
-        $member = wp_insert_post(['post_type' => 'miembro', 'post_status' => 'publish', 'post_title' => 'HC Int Member']);
-        update_post_meta($member, '_convoca_email', 'hc.int@example.com');
-        update_post_meta($member, '_convoca_plan', 'bronze');
-        update_post_meta($member, '_convoca_estado_miembro', 'pendiente_pago');
-        $result = $handler->create_payment(['origin' => 'members', 'origin_id' => $member, 'amount_cents' => 3000, 'concepto' => 'Cuota HC']);
-        if (!is_wp_error($result) && !empty($result['pago_id'])) {
-            $pago_id = $result['pago_id'];
-            // NO pre-setear _convoca_pago_id: el listener lo guarda al procesar
-            // (pre-setearlo causaría dedup falso: last_pago_id === pago_id)
-            \Convoca\Core\Utils::do_action('convoca_gateway_payment_completed', 'convoca_payment_completed', $pago_id, 'members', (int) $member, ['method' => 'tarjeta']);
-            $estado = get_post_meta($member, '_convoca_estado_miembro', true);
-            $cuota = get_post_meta($member, '_convoca_estado_cuota', true);
-            hc_out('Integraciones', 'Members←Gateway activa membresía', $estado === 'activo' && $cuota === 'activa', "estado=$estado cuota=$cuota");
-            wp_delete_post($pago_id, true);
-        } else {
-            hc_out('Integraciones', 'Members←Gateway activa membresía', false, is_wp_error($result) ? $result->get_error_message() : 'sin pago');
-        }
-        // El usuario de WordPress que se crea para este miembro de prueba NO se borraba: la
-        // bateria dejaba un `hc.int` en el sitio que estaba probando —una demo se llena de
-        // basura y en un sitio real seria una cuenta mas con acceso—. Se borra aqui, y solo
-        // si es el nuestro: se comprueba el correo antes de tocar nada.
-        $hc_user_id = (int) get_post_meta($member, '_convoca_user_id', true);
-        if ($hc_user_id > 0) {
-            $hc_user = get_userdata($hc_user_id);
-            if ($hc_user && 'hc.int@example.com' === $hc_user->user_email) {
-                if (!function_exists('wp_delete_user')) {
-                    require_once ABSPATH . 'wp-admin/includes/user.php';
+        // Si ya existía una cuenta con el correo de pruebas, no la creó este run: no se borra.
+        // (health-check#43: fiarse solo del correo se llevaba por delante una cuenta real.)
+        $email_prueba   = 'hc.int@example.com';
+        $usuario_previo = get_user_by('email', $email_prueba);
+
+        $member = 0;
+        $act    = 0;
+        $ins    = 0;
+        $pagos  = [];
+
+        // Todo lo que se crea aquí se borra en el finally, también si un flujo revienta a mitad
+        // (health-check#42): antes un fatal entre la creación y el delete dejaba miembros, pagos,
+        // actividades y una cuenta WP en el sitio.
+        try {
+            $member = wp_insert_post(['post_type' => 'miembro', 'post_status' => 'publish', 'post_title' => 'HC Int Member']);
+
+            if (is_wp_error($member) || !$member) {
+                hc_out('Integraciones', 'Members←Gateway activa membresía', false, 'no se pudo crear el miembro de prueba');
+                $member = 0;
+            } else {
+                update_post_meta($member, '_convoca_email', $email_prueba);
+                update_post_meta($member, '_convoca_plan', 'bronze');
+                update_post_meta($member, '_convoca_estado_miembro', 'pendiente_pago');
+                $result = $handler->create_payment(['origin' => 'members', 'origin_id' => $member, 'amount_cents' => 3000, 'concepto' => 'Cuota HC']);
+                if (!is_wp_error($result) && !empty($result['pago_id'])) {
+                    $pago_id = (int) $result['pago_id'];
+                    $pagos[] = $pago_id;
+                    // NO pre-setear _convoca_pago_id: el listener lo guarda al procesar
+                    // (pre-setearlo causaría dedup falso: last_pago_id === pago_id)
+                    \Convoca\Core\Utils::do_action('convoca_gateway_payment_completed', 'convoca_payment_completed', $pago_id, 'members', (int) $member, ['method' => 'tarjeta']);
+                    $estado = get_post_meta($member, '_convoca_estado_miembro', true);
+                    $cuota = get_post_meta($member, '_convoca_estado_cuota', true);
+                    hc_out('Integraciones', 'Members←Gateway activa membresía', $estado === 'activo' && $cuota === 'activa', "estado=$estado cuota=$cuota");
+                } else {
+                    hc_out('Integraciones', 'Members←Gateway activa membresía', false, is_wp_error($result) ? $result->get_error_message() : 'sin pago');
                 }
-                wp_delete_user($hc_user_id);
+            }
+
+            // Enroll → Gateway: pago confirma inscripción
+            $act = wp_insert_post(['post_type' => 'actividad', 'post_status' => 'publish', 'post_title' => 'HC Int Act']);
+
+            if (is_wp_error($act) || !$act) {
+                hc_out('Integraciones', 'Enroll←Gateway confirma inscripción', false, 'no se pudo crear la actividad de prueba');
+                $act = 0;
+            } else {
+                update_post_meta($act, '_convoca_plazas_totales', 10);
+                update_post_meta($act, '_convoca_plazas_disponibles', 10);
+                $ins = wp_insert_post(['post_type' => 'inscripcion', 'post_status' => 'publish', 'post_title' => 'HC Int Ins']);
+
+                if (is_wp_error($ins) || !$ins) {
+                    hc_out('Integraciones', 'Enroll←Gateway confirma inscripción', false, 'no se pudo crear la inscripción de prueba');
+                    $ins = 0;
+                } else {
+                    update_post_meta($ins, '_convoca_actividad_id', $act);
+                    update_post_meta($ins, '_convoca_estado', 'pendiente_pago');
+                    $result = $handler->create_payment(['origin' => 'enroll', 'origin_id' => $ins, 'amount_cents' => 500, 'concepto' => 'Insc HC']);
+                    if (!is_wp_error($result) && !empty($result['pago_id'])) {
+                        $pago_id = (int) $result['pago_id'];
+                        $pagos[] = $pago_id;
+                        \Convoca\Core\Utils::do_action('convoca_gateway_payment_completed', 'convoca_payment_completed', $pago_id, 'enroll', (int) $ins, ['method' => 'tarjeta']);
+                        $estado = get_post_meta($ins, '_convoca_estado', true);
+                        hc_out('Integraciones', 'Enroll←Gateway confirma inscripción', $estado === 'confirmada', "estado=$estado");
+                    } else {
+                        hc_out('Integraciones', 'Enroll←Gateway confirma inscripción', false, is_wp_error($result) ? $result->get_error_message() : 'sin pago');
+                    }
+                }
+            }
+        } finally {
+            foreach ($pagos as $pago_creado) {
+                wp_delete_post($pago_creado, true);
+            }
+            if ($ins > 0) {
+                wp_delete_post($ins, true);
+            }
+            if ($act > 0) {
+                wp_delete_post($act, true);
+            }
+            if ($member > 0) {
+                // La cuenta WP solo se borra si la creó este run y sigue siendo la del correo de pruebas.
+                $hc_user_id = (int) get_post_meta($member, '_convoca_user_id', true);
+                if (!$usuario_previo && $hc_user_id > 0) {
+                    $hc_user = get_userdata($hc_user_id);
+                    if ($hc_user && $email_prueba === $hc_user->user_email) {
+                        if (!function_exists('wp_delete_user')) {
+                            require_once ABSPATH . 'wp-admin/includes/user.php';
+                        }
+                        wp_delete_user($hc_user_id);
+                    }
+                }
+                wp_delete_post($member, true);
             }
         }
-        wp_delete_post($member, true);
-
-        // Enroll → Gateway: pago confirma inscripción
-        $act = wp_insert_post(['post_type' => 'actividad', 'post_status' => 'publish', 'post_title' => 'HC Int Act']);
-        update_post_meta($act, '_convoca_plazas_totales', 10);
-        update_post_meta($act, '_convoca_plazas_disponibles', 10);
-        $ins = wp_insert_post(['post_type' => 'inscripcion', 'post_status' => 'publish', 'post_title' => 'HC Int Ins']);
-        update_post_meta($ins, '_convoca_actividad_id', $act);
-        update_post_meta($ins, '_convoca_estado', 'pendiente_pago');
-        $result = $handler->create_payment(['origin' => 'enroll', 'origin_id' => $ins, 'amount_cents' => 500, 'concepto' => 'Insc HC']);
-        if (!is_wp_error($result) && !empty($result['pago_id'])) {
-            $pago_id = $result['pago_id'];
-            \Convoca\Core\Utils::do_action('convoca_gateway_payment_completed', 'convoca_payment_completed', $pago_id, 'enroll', (int) $ins, ['method' => 'tarjeta']);
-            $estado = get_post_meta($ins, '_convoca_estado', true);
-            hc_out('Integraciones', 'Enroll←Gateway confirma inscripción', $estado === 'confirmada', "estado=$estado");
-            wp_delete_post($pago_id, true);
-        } else {
-            hc_out('Integraciones', 'Enroll←Gateway confirma inscripción', false, is_wp_error($result) ? $result->get_error_message() : 'sin pago');
-        }
-        wp_delete_post($ins, true);
-        wp_delete_post($act, true);
     }
 }
 

@@ -231,6 +231,40 @@ final class IntegracionesYPanelTest extends TestCase {
 	}
 
 	/**
+	 * Una cuenta con el correo de prueba que YA existía antes del run tampoco se borra (health-check#43).
+	 *
+	 * Puede ser una ejecución anterior interrumpida o un alta real: el correo no prueba quién la creó.
+	 */
+	public function test_una_cuenta_previa_con_el_correo_de_prueba_no_se_borra(): void {
+		$GLOBALS['hc_test']['plugins_activos'] = array( 'convoca-core/convoca-core.php' );
+		$GLOBALS['hc_test']['rutas_rest']      = array( '/convoca/v1/x' );
+		$GLOBALS['hc_test']['meta_auto']['miembro'] = array( '_convoca_user_id' => 55 );
+		$GLOBALS['hc_test']['usuarios_wp'][55]      = array( 'ID' => 55, 'user_email' => 'hc.int@example.com' );
+		// Ya estaba en el sitio antes de empezar la batería.
+		$GLOBALS['hc_test']['usuarios_previos'][55] = array( 'ID' => 55, 'user_email' => 'hc.int@example.com' );
+
+		ob_start();
+		hc_integrations();
+		ob_end_clean();
+
+		$this->assertSame( array(), (array) $GLOBALS['hc_test']['usuarios_borrados'], 'la cuenta que ya existía no se toca' );
+	}
+
+	/**
+	 * Los flujos con efectos limpian también si revientan a mitad (health-check#42).
+	 *
+	 * Contrato de fuente: el miembro, la actividad, la inscripción, los pagos y la cuenta se borran en un
+	 * `finally`, no al final del camino feliz.
+	 */
+	public function test_los_flujos_limpian_en_un_finally(): void {
+		$fuente = (string) file_get_contents( dirname( __DIR__, 2 ) . '/health-check.php' );
+
+		$this->assertStringContainsString( '} finally {', $fuente, 'la limpieza va en un finally' );
+		$this->assertMatchesRegularExpression( '/finally \{\s*foreach \(\$pagos/s', $fuente, 'los pagos creados se borran en el finally' );
+		$this->assertStringContainsString( 'if (!$usuario_previo && $hc_user_id > 0)', $fuente, 'la cuenta solo se borra si la creó este run' );
+	}
+
+	/**
 	 * Un tipo de contenido con capacidad global como capacidad por entrada CONTAMINA el panel.
 	 *
 	 * Es el caso del 22-10-2026: `/wp-admin` respondía 403 a todo el mundo, administrador incluido.

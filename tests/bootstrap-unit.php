@@ -839,6 +839,30 @@ if ( ! function_exists( 'get_userdata' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_user_by' ) ) {
+	/**
+	 * Busca un usuario por correo entre los que YA existían antes del run.
+	 *
+	 * `usuarios_wp` son las cuentas creadas durante la prueba; `usuarios_previos` las que estaban en el
+	 * sitio antes. La batería solo puede borrar las primeras (health-check#43).
+	 *
+	 * @param string $field Campo.
+	 * @param mixed  $value Valor.
+	 * @return object|false
+	 */
+	function get_user_by( $field, $value ) {
+		if ( 'email' !== $field ) {
+			return false;
+		}
+		foreach ( (array) ( $GLOBALS['hc_test']['usuarios_previos'] ?? array() ) as $usuario ) {
+			if ( ( $usuario['user_email'] ?? '' ) === $value ) {
+				return (object) $usuario;
+			}
+		}
+		return false;
+	}
+}
+
 if ( ! function_exists( 'wp_delete_user' ) ) {
 	/**
 	 * Borra un usuario (se apunta cuál).

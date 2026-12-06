@@ -28,10 +28,15 @@ SONDA="$RAIZ/scripts/verificar-clave-gateway-sonda.php"
 FALLOS=0
 
 wp_remoto() { ssh -o ConnectTimeout=20 "$SITIO_HOST" "sudo -u $SITIO_USUARIO wp --path=$SITIO_RUTA $*" 2>&1; }
+# La sonda exige permiso explícito (rompe la clave a propósito): se le pasa en el comando remoto.
+sonda() { ssh -o ConnectTimeout=20 "$SITIO_HOST" "sudo -u $SITIO_USUARIO env CONVOCA_HC_SONDA=1 wp --path=$SITIO_RUTA eval-file /tmp/convoca-sonda-gateway.php $1" 2>&1; }
 medida() { if [ "$2" = "0" ]; then printf "  [ok]    %-52s %s\n" "$1" "$3"; else printf "  [FALLO] %-52s %s\n" "$1" "$3"; FALLOS=$((FALLOS + 1)); fi; }
 clave() { wp_remoto "eval-file /tmp/$1" | grep -i "Clave secreta utilizable"; }
 
 limpiar() {
+	# Si el proceso muere entre `romper` y `restaurar`, los pagos del sitio quedan bloqueados. La
+	# restauración va en el trap, no solo al final del camino feliz (health-check#45). Es idempotente.
+	ssh -o ConnectTimeout=10 "$SITIO_HOST" "sudo -u $SITIO_USUARIO env CONVOCA_HC_SONDA=1 wp --path=$SITIO_RUTA eval-file /tmp/convoca-sonda-gateway.php restaurar" >/dev/null 2>&1
 	ssh -o ConnectTimeout=10 "$SITIO_HOST" "rm -f /tmp/convoca-sonda-gateway.php /tmp/convoca-bateria.php; rm -rf /tmp/convoca-sonda-*" 2>/dev/null
 }
 trap limpiar EXIT INT TERM
@@ -48,12 +53,12 @@ echo "  $BUENA"
 echo "$BUENA" | grep -q '\[PASS\]' && medida "la clave buena da PASS" 0 "$(echo "$BUENA" | grep -oE 'longitud efectiva [0-9]+')" || medida "la clave buena da PASS" 1 "$BUENA"
 
 echo "== EL NEGATIVO: clave con forma «enc:» que no se puede descifrar =="
-wp_remoto "eval-file /tmp/convoca-sonda-gateway.php guardar" | sed 's/^/  /'
+sonda "guardar" | sed 's/^/  /'
 # El negativo solo vale si la clave CAMBIA de verdad: se compara con el largo que tenía antes, sin
 # umbrales inventados. Si no cambia, esto lo dice en vez de dar un verde. (Fallarlo fue mi tercer tropiezo.)
 largos() { wp_remoto "eval 'echo strlen((string) ( get_option(\"convoca_gateway_settings\")[\"secret_key\"] ?? \"\" ));'" | tr -d '[:space:]'; }
 LARGO_ANTES=$(largos)
-wp_remoto "eval-file /tmp/convoca-sonda-gateway.php romper" | sed 's/^/  /'
+sonda "romper" | sed 's/^/  /'
 LARGO_ROTO=$(largos)
 echo "  // la clave pasa de $LARGO_ANTES a $LARGO_ROTO caracteres"
 if [ -n "$LARGO_ROTO" ] && [ "$LARGO_ROTO" != "$LARGO_ANTES" ]; then
@@ -65,8 +70,8 @@ else
 fi
 
 echo "== Restauración y repetición =="
-wp_remoto "eval-file /tmp/convoca-sonda-gateway.php restaurar" | sed 's/^/  /'
-IDENTICOS=$(wp_remoto "eval-file /tmp/convoca-sonda-gateway.php comprobar")
+sonda "restaurar" | sed 's/^/  /'
+IDENTICOS=$(sonda "comprobar")
 echo "  $IDENTICOS"
 echo "$IDENTICOS" | grep -q 'SÍ' && medida "los ajustes quedan idénticos a la copia" 0 "SÍ" || medida "los ajustes quedan idénticos a la copia" 1 "$IDENTICOS"
 DEVUELTA=$(clave convoca-bateria.php)

@@ -16,8 +16,19 @@ if ( ! is_dir( $dir ) ) {
 $copia  = $dir . '/ajustes.enc';
 $actual = get_option( 'convoca_gateway_settings' );
 
+// Guarda de entorno: esta sonda ROMPE la clave del gateway a propósito, y entre `romper` y
+// `restaurar` los pagos del sitio están bloqueados. No se ejecuta por descuido: exige permiso
+// explícito (health-check#45).
+if ( getenv( 'CONVOCA_HC_SONDA' ) !== '1' ) {
+	fwrite( STDERR, "sonda desactivada: exporta CONVOCA_HC_SONDA=1 para confirmar que quieres romper la clave del gateway\n" );
+	exit( 1 );
+}
+
 /**
  * Cifra o descifra la copia con la sal del sitio: el secreto nunca queda en claro.
+ *
+ * AES-GCM (autenticado): una copia corrupta se detecta al descifrar en vez de devolver basura que
+ * solo `json_decode` frena.
  *
  * @param string $texto Texto.
  * @param bool   $cifrar Dirección.
@@ -26,15 +37,16 @@ $actual = get_option( 'convoca_gateway_settings' );
 function convoca_sonda_copia( $texto, $cifrar ) {
 	$clave = hash( 'sha256', (string) wp_salt( 'auth' ), true );
 	if ( $cifrar ) {
-		$iv  = random_bytes( 16 );
-		$out = openssl_encrypt( $texto, 'aes-256-ctr', $clave, OPENSSL_RAW_DATA, $iv );
-		return false === $out ? false : base64_encode( $iv . $out );
+		$iv  = random_bytes( 12 );
+		$tag = '';
+		$out = openssl_encrypt( $texto, 'aes-256-gcm', $clave, OPENSSL_RAW_DATA, $iv, $tag, '', 16 );
+		return false === $out ? false : base64_encode( $iv . $tag . $out );
 	}
 	$bin = base64_decode( $texto, true );
-	if ( false === $bin || strlen( $bin ) < 17 ) {
+	if ( false === $bin || strlen( $bin ) < 29 ) {
 		return false;
 	}
-	return openssl_decrypt( substr( $bin, 16 ), 'aes-256-ctr', $clave, OPENSSL_RAW_DATA, substr( $bin, 0, 16 ) );
+	return openssl_decrypt( substr( $bin, 28 ), 'aes-256-gcm', $clave, OPENSSL_RAW_DATA, substr( $bin, 0, 12 ), substr( $bin, 12, 16 ) );
 }
 
 switch ( $args[0] ?? 'comprobar' ) {
@@ -49,6 +61,10 @@ switch ( $args[0] ?? 'comprobar' ) {
 		break;
 
 	case 'romper':
+		if ( ! is_file( $copia ) ) {
+			fwrite( STDERR, "no hay copia guardada: romper dejaría el sitio sin vuelta atrás\n" );
+			exit( 1 );
+		}
 		$roto               = $actual;
 		$roto['secret_key'] = 'enc:' . base64_encode( str_repeat( "\x00", 32 ) );
 		update_option( 'convoca_gateway_settings', $roto );
@@ -56,6 +72,10 @@ switch ( $args[0] ?? 'comprobar' ) {
 		break;
 
 	case 'restaurar':
+		if ( ! is_file( $copia ) ) {
+			fwrite( STDERR, "no hay copia que restaurar: no se toca la configuracion\n" );
+			exit( 1 );
+		}
 		$plano = convoca_sonda_copia( (string) file_get_contents( $copia ), false );
 		$datos = false === $plano ? null : json_decode( $plano, true );
 		if ( ! is_array( $datos ) ) {
