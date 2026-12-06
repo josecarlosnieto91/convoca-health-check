@@ -28,7 +28,7 @@ final class WrapperTest extends TestCase {
 		$wp = $this->dir . '/wp';
 		file_put_contents(
 			$wp,
-			"#!/usr/bin/env bash\nprintf '%s\\n' \"env=\${CONVOCA_HC_SAFE:-0}\" > \"$this->dir/entorno\"\n" .
+			"#!/usr/bin/env bash\nprintf '%s\\n' \"SAFE=\${CONVOCA_HC_SAFE:-0} UNSAFE=\${CONVOCA_HC_UNSAFE:-0}\" > \"$this->dir/entorno\"\n" .
 			"printf '%s\\n' '== Convoca Health Check =='\n" .
 			"printf '%s\\n' '  [PASS] Núcleo :: Constantes (ok)'\n" .
 			"printf '%s\\n' '  [FAIL] Pagos :: Clave (rota)'\n" .
@@ -90,10 +90,18 @@ final class WrapperTest extends TestCase {
 	}
 
 	/**
-	 * `--safe` llega a la batería como entorno.
+	 * El modo seguro es el de por defecto: `--safe` ya no enciende nada.
 	 */
-	public function test_safe_se_pasa(): void {
+	public function test_el_modo_seguro_es_el_de_por_defecto(): void {
 		$this->ejecutar( '--local --safe' );
-		$this->assertSame( 'env=1', trim( (string) file_get_contents( $this->dir . '/entorno' ) ) );
+		$this->assertSame( 'SAFE=0 UNSAFE=0', trim( (string) file_get_contents( $this->dir . '/entorno' ) ) );
+	}
+
+	/**
+	 * El modo con efectos exige opt-in explícito.
+	 */
+	public function test_unsafe_se_pasa(): void {
+		$this->ejecutar( '--local --unsafe' );
+		$this->assertSame( 'SAFE=0 UNSAFE=1', trim( (string) file_get_contents( $this->dir . '/entorno' ) ) );
 	}
 }

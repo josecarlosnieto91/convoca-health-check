@@ -59,26 +59,21 @@ if ($GLOBALS['hc_local'] && !function_exists('hc_reescribe_direccion')) {
     add_filter('site_url', 'hc_reescribe_direccion');
 }
 
-// Modo sin efectos secundarios (producción): NO crea miembros/posts de prueba
-// y BLOQUEA el envío de emails durante la ejecución. Los checks de integración
-// (flujos Members→Gateway, Enroll→Gateway) pasan a WARN porque no pueden
-// ejecutarse sin crear datos reales que dispararían notificaciones.
-// Se activa con CONVOCA_HC_SAFE=1 o arg --safe. En sitios de producción reales
-// (no demo), el modo seguro se activa automáticamente.
-$GLOBALS['hc_safe'] = getenv('CONVOCA_HC_SAFE') === '1'
-    || in_array('--safe', $_SERVER['argv'] ?? [], true)
-    || (false === stripos((string) home_url(), 'demo.') && 'local' !== wp_get_environment_type());
+// Modo sin efectos secundarios: POR DEFECTO. NO crea miembros/posts de prueba y los
+// checks de integración (Members→Gateway, Enroll→Gateway) pasan a WARN. El modo con
+// efectos solo se activa con opt-in explícito (`--unsafe` o CONVOCA_HC_UNSAFE=1):
+// antes se deducía de la URL e invertía el fallo, porque un sitio de producción con
+// «demo.» en el host se trataba como demo y ejecutaba los flujos reales.
+$GLOBALS['hc_safe'] = ! (getenv('CONVOCA_HC_UNSAFE') === '1'
+    || in_array('--unsafe', $_SERVER['argv'] ?? [], true));
 
-// Bloquear emails en modo seguro: intercepta wp_mail y registra que se intentó
-// enviar, pero NO lo envía. Así los checks que disparan notificaciones no
-// producen correos reales en producción.
-if ($GLOBALS['hc_safe']) {
-    add_filter('pre_wp_mail', function ($null, $atts) {
-        $to = is_array($atts['to']) ? implode(',', $atts['to']) : (string) ($atts['to'] ?? '?');
-        hc_warn('Seguridad', 'Email bloqueado (modo safe)', "para=$to asunto=" . substr((string) ($atts['subject'] ?? ''), 0, 40));
-        return true; // wp_mail devuelve true sin enviar
-    }, 10, 2);
-}
+// El bloqueo de correo va SIEMPRE, también en el modo con efectos: es la red de
+// seguridad que impide que una comprobación mande correos reales a personas reales.
+add_filter('pre_wp_mail', function ($null, $atts) {
+    $to = is_array($atts['to']) ? implode(',', $atts['to']) : (string) ($atts['to'] ?? '?');
+    hc_warn('Seguridad', 'Email bloqueado', "para=$to asunto=" . substr((string) ($atts['subject'] ?? ''), 0, 40));
+    return true; // wp_mail devuelve true sin enviar
+}, 10, 2);
 
 function hc_out($component, $name, $ok, $detail = '') {
     $status = $ok ? 'PASS' : 'FAIL';

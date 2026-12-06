@@ -19,7 +19,7 @@ set -uo pipefail
 WP_PATH="${WP_PATH:-}"
 SSH_TARGET=""
 FORMAT="text"
-SAFE=0
+UNSAFE=0
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$SCRIPT_DIR/../health-check.php"
 
@@ -29,7 +29,8 @@ for arg in "$@"; do
     --ssh=*) SSH_TARGET="${arg#*=}" ;;
     --format=*) FORMAT="${arg#*=}" ;;
     --local) SSH_TARGET="" ;;
-    --safe) SAFE=1 ;;
+    --safe) ;; # compatibilidad: el modo seguro es el de por defecto
+    --unsafe) UNSAFE=1 ;;
     *) echo "Argumento desconocido: $arg" >&2; exit 2 ;;
   esac
 done
@@ -42,7 +43,7 @@ esac
 WP_ARGS=""
 [ -n "$WP_PATH" ] && WP_ARGS="--path=$WP_PATH"
 ENTORNO=""
-[ "$SAFE" = "1" ] && ENTORNO="CONVOCA_HC_SAFE=1"
+[ "$UNSAFE" = "1" ] && ENTORNO="CONVOCA_HC_UNSAFE=1"
 
 run_local() {
   env $ENTORNO wp eval-file "$SCRIPT" $WP_ARGS
