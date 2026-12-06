@@ -57,24 +57,9 @@ jobs:
           set -euo pipefail
           bash /tmp/quality/quality/ci-gate.sh .
 
-      # El número que manda es el que mide este job. Si ha bajado, se escribe aquí: la base deja de
-      # depender de lo que se mida en una máquina de desarrollo.
-      - name: Fijar la base con el número del CI
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          QUALITY_RULES: /tmp/quality/quality
-          CONVOCA_GATE_FIJAR: '1'
-        run: |
-          set -euo pipefail
-          bash /tmp/quality/quality/ci-gate.sh .
-
-          if git diff --quiet -- .quality/baseline.json; then
-            echo "La base ya estaba al día."
-            exit 0
-          fi
-
-          git config user.name  "convoca-ci"
-          git config user.email "ci@getconvoca.app"
-          git add .quality/baseline.json
-          git commit -m "chore(calidad): base fijada por el CI [skip ci]"
-          git push
+      # El fijado automático de la base se activa cuando los 19 repos llamadores concedan
+      # `permissions: contents: write` al job `calidad`. Mientras tanto va apagado: sin ese permiso
+      # el `git push` falla y deja el job en rojo por un motivo que no es del código.
+      # El modo ya existe en el script: `CONVOCA_GATE_FIJAR=1 ci-gate.sh .`
+      - name: Base del ratchet
+        run: echo "La base la fija el CI cuando el llamador conceda permiso de escritura (contents)."
