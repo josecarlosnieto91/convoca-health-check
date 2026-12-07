@@ -149,6 +149,12 @@ jobs:
       - name: Contrato del guardián del Stable tag
         run: python3 health/scripts/check-stable-tag_test.py
 
+      # El guardián de lo desplegado compara las versiones de los sitios con el último tag y busca artefactos
+      # de desarrollo. Aquí se prueba su parser: la primera versión daba «OK» sin haber leído ni una versión
+      # porque la salida de `wp --format=json` no siempre acaba en salto de línea.
+      - name: Contrato del guardián de lo desplegado (parser)
+        run: python3 health/scripts/check-desplegado_test.py
+
       - name: Contrato del guardián de higiene de datos
         run: python3 health/scripts/check-data-hygiene_test.py
 
