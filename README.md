@@ -44,7 +44,7 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 
 | Componente | Checks | Valida |
 |---|---|---|
-| Core | 11 | archivos admin, rate limiter, REST protegido |
+| Core | 13 | archivos admin, rate limiter, REST protegido |
 | Members | 12 | CPTs, shortcodes, REST, estados, alta/edición/renovación/baja |
 | Enroll | 14 | CPTs, shortcodes, REST, cron, JSON-LD, poster, actividad+inscripción |
 | Gateway | 16 | credenciales, clave enc:, shortcodes, webhook, páginas OK/KO, validaciones |
@@ -60,7 +60,7 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 | Higiene | 4 | listas de clientes y datos de prueba |
 | Seguridad | 1 | correo bloqueado en modo safe |
 
-**Total: 120 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
+**Total: 122 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
 `health-check.php`. Algunas son condicionales: la salida real puede ejecutar menos y lo dice en su
 resumen. No se publica un porcentaje de cobertura porque la batería no mide líneas de código.
 

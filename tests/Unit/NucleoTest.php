@@ -106,7 +106,8 @@ final class NucleoTest extends TestCase {
 
 		$this->assertSame( 0, $GLOBALS['hc_fail'], 'el check no puede dar falsos avisos con el producto bien' );
 		$this->assertGreaterThanOrEqual( 8, $GLOBALS['hc_pass'] );
-		$this->assertStringContainsString( 'Rate limiter bloquea abuso', $salida );
+		$this->assertStringContainsString( 'Rate limiter cierra la cuenta en el acceso', $salida );
+		$this->assertStringContainsString( 'Rate limiter bloquea por conexión', $salida );
 		$this->assertStringContainsString( 'Locks exclusivos', $salida );
 	}
 
@@ -132,8 +133,11 @@ final class NucleoTest extends TestCase {
 		hc_core();
 		$salida = (string) ob_get_clean();
 
-		$this->assertSame( 1, $GLOBALS['hc_fail'], 'un limitador que no limita es un fallo, y hay que verlo' );
-		$this->assertStringContainsString( '[FAIL] Core :: Rate limiter bloquea abuso', $salida );
+		// Dos checks del limitador fallan con un limitador que no limita: el de acceso y el de conexión. El de
+		// formulario público **no** falla, porque ahí no bloquear la cuenta es justo lo correcto.
+		$this->assertSame( 2, $GLOBALS['hc_fail'], 'un limitador que no limita es un fallo, y hay que verlo' );
+		$this->assertStringContainsString( '[FAIL] Core :: Rate limiter cierra la cuenta en el acceso', $salida );
+		$this->assertStringContainsString( '[FAIL] Core :: Rate limiter bloquea por conexión', $salida );
 	}
 
 	/**

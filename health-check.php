@@ -263,14 +263,46 @@ function hc_core() {
             }
         };
 
-        // 1) Tope por persona: 3 permitidos y el 4.º bloqueado.
+        // 1) El contrato del núcleo tiene DOS comportamientos al agotar el cupo por persona, y hay que
+        //    medir el que toca (decisión del 06/12/2026, core#111 + members#46). Medir solo uno da rojo
+        //    con el limitador funcionando bien, que es lo que pasaba aquí hasta hoy.
+        //
+        //    · En el acceso (`$cerrar_por_identidad = true`) se cierra la cuenta: el atacante prueba
+        //      contraseñas contra una cuenta concreta y la víctima es quien la tiene.
+        //    · En un formulario público (`false`, el valor por defecto) **no** se cierra: el correo lo
+        //      escribe cualquiera y cerrar por identidad dejaría que se bloqueara a un tercero. Se
+        //      refuerza la conexión y se sigue.
         $accion  = 'hc_' . wp_generate_password(6, false);
         $quien   = 'health-' . wp_generate_password(6, false) . '@example.invalid';
         $limpiar($claves($accion, $quien));
-        $persona = array();
+
+        $acceso = array();
         for ($i = 1; $i <= 4; $i++) {
-            $persona[$i] = \Convoca\Core\Utils::check_rate_limit($accion, 3, 60, $quien);
+            $acceso[$i] = \Convoca\Core\Utils::check_rate_limit($accion, 3, 60, $quien, true);
         }
+
+        hc_out(
+            'Core',
+            'Rate limiter cierra la cuenta en el acceso',
+            $acceso[1] && $acceso[2] && $acceso[3] && !$acceso[4],
+            'persona ' . implode(',', array_map(static fn($v) => $v ? 'P' : 'B', $acceso)) . ' · 3 permitidos y el 4.º no'
+        );
+
+        // 2) Formulario público: la persona **no** se cierra, pero la conexión se refuerza a
+        //    max(2*3, 3+10) = 13, o sea que bloquea en la llamada 14 en vez de en la 24.
+        $limpiar($claves($accion, $quien));
+        $publico = array();
+        for ($i = 1; $i <= 4; $i++) {
+            $publico[$i] = \Convoca\Core\Utils::check_rate_limit($accion, 3, 60, $quien);
+        }
+
+        hc_out(
+            'Core',
+            'Rate limiter no cierra la cuenta en formulario publico',
+            $publico[1] && $publico[2] && $publico[3] && $publico[4],
+            'persona ' . implode(',', array_map(static fn($v) => $v ? 'P' : 'B', $publico))
+                . ' · agotar el cupo refuerza la conexión, no bloquea la cuenta'
+        );
 
         // 2) Tope por conexión: max(5*3, 3+20) = 23, o sea que el bloqueo llega en la llamada 24.
         $tope      = max(3 * 5, 3 + 20);
@@ -290,10 +322,9 @@ function hc_core() {
 
         hc_out(
             'Core',
-            'Rate limiter bloquea abuso',
-            $persona[1] && $persona[2] && $persona[3] && !$persona[4] && $bloqueo === $tope + 1,
-            'persona ' . implode(',', array_map(static fn($v) => $v ? 'P' : 'B', $persona))
-                . ' · conexión bloquea en la ' . ($bloqueo ?? '-') . ' de ' . ($tope + 1)
+            'Rate limiter bloquea por conexión',
+            $bloqueo === $tope + 1,
+            'conexión bloquea en la ' . ($bloqueo ?? '-') . ' de ' . ($tope + 1)
         );
 
         // Locks

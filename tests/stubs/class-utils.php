@@ -57,7 +57,7 @@ class Utils {
 	 * @param string $quien  Identidad (vacío = solo conexión).
 	 * @return bool
 	 */
-	public static function check_rate_limit( string $accion, int $max = 5, int $ventana = 60, string $quien = '' ): bool {
+	public static function check_rate_limit( string $accion, int $max = 5, int $ventana = 60, string $quien = '', bool $cerrar_por_identidad = false ): bool {
 		unset( $ventana );
 
 		$clave = $accion . '|' . strtolower( trim( $quien ) );
@@ -68,10 +68,21 @@ class Utils {
 			return true;
 		}
 
-		// Sin identidad, el tope es el de la CONEXIÓN.
-		$tope = '' === $quien ? max( 5 * $max, $max + 20 ) : $max;
+		if ( '' === $quien ) {
+			return self::$contadores[ $clave ] <= max( 5 * $max, $max + 20 );
+		}
 
-		return self::$contadores[ $clave ] <= $tope;
+		// Persona: al agotar su cupo, cierra la cuenta en el acceso y, en un formulario público, no la
+		// cierra pero refuerza la conexión (contrato del núcleo del 06/12/2026).
+		if ( self::$contadores[ $clave ] <= $max ) {
+			return true;
+		}
+
+		if ( $cerrar_por_identidad ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**
