@@ -37,7 +37,7 @@ on:
         description: Versión de PHP para construir el vendor
         required: false
         type: string
-        default: '8.3'
+        default: '8.4'
 
 permissions:
   contents: read
