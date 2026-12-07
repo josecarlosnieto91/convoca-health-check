@@ -63,6 +63,15 @@ final class ObservabilidadTest extends TestCase {
 		// Solo se borra si es el directorio TEMPORAL del caso: cuando el panel usa `WP_CONTENT_DIR`, ese
 		// directorio es compartido con otras pruebas y no se toca.
 		if ( is_dir( $this->contenido ) && \WP_CONTENT_DIR !== $this->contenido ) {
+			// El panel deja más de un fichero (log, rotados, .htaccess): un `rmdir` a secas avisaba
+			// «Directory not empty» y ensuciaba la salida de la batería.
+			$restos = new \RecursiveIteratorIterator(
+				new \RecursiveDirectoryIterator( $this->contenido, \FilesystemIterator::SKIP_DOTS ),
+				\RecursiveIteratorIterator::CHILD_FIRST
+			);
+			foreach ( $restos as $resto ) {
+				$resto->isDir() ? rmdir( $resto->getPathname() ) : unlink( $resto->getPathname() );
+			}
 			rmdir( $this->contenido );
 		}
 		$GLOBALS['hc_test'] = null;
