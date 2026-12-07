@@ -1,0 +1,182 @@
+# Release de un plugin Convoca: empaqueta, publica y **verifica el asset publicado**.
+#
+# Por qué existe (convoca-release#4): cuatro releases salieron con el ZIP sin `vendor/` y el plugin
+# carga sus clases SOLO por `vendor/autoload.php`. El paquete se instalaba sin ninguna clase propia:
+# aparecía en el listado y no hacía nada. Nadie lo vio porque se revisaba el repo, no lo que se había
+# subido. Aquí el mismo comando empaqueta en todos los repos y, después de publicar, se descarga el
+# asset y se vuelve a medir.
+#
+# Uso desde el repo del plugin (`.github/workflows/release.yml`):
+#
+#   jobs:
+#     release:
+#       uses: josecarlosnieto91/convoca-health-check/.github/workflows/release-plugin.yml@main
+#       with:
+#         slug: convoca-shifts
+#       permissions:
+#         contents: write
+#
+# El paquete sale de `git archive` del tag (no del árbol de trabajo), con `vendor/` de producción
+# construido ANTES de aplicar el `.distignore` —que excluye composer.json/lock— y con `vendor/`
+# exceptuado del filtro, porque es justo lo que tiene que viajar.
+name: Release de plugin Convoca
+
+on:
+  workflow_call:
+    inputs:
+      slug:
+        description: Slug del plugin (nombre del repo y del directorio del paquete)
+        required: true
+        type: string
+      tag:
+        description: Tag a publicar (por defecto, el que disparó el workflow)
+        required: false
+        type: string
+        default: ''
+      php:
+        description: Versión de PHP para construir el vendor
+        required: false
+        type: string
+        default: '8.3'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Empaquetar, publicar y verificar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout del plugin (el tag)
+        uses: actions/checkout@v4
+        with:
+          path: src
+          fetch-depth: 0
+
+      - name: Checkout de las herramientas compartidas
+        uses: actions/checkout@v4
+        with:
+          repository: josecarlosnieto91/convoca-health-check
+          path: qa
+          sparse-checkout: scripts
+
+      - name: PHP y Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ inputs.php }}
+          extensions: mbstring, intl, gd, zip, iconv
+          tools: composer:v2
+
+      - name: Empaquetar
+        id: paquete
+        env:
+          SLUG: ${{ inputs.slug }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${TAG_INPUT:-${GITHUB_REF_NAME}}"
+          VER="${TAG#v}"
+          TRABAJO="$(mktemp -d)"
+          OUT="$(mktemp -d)"
+          mkdir -p "$OUT/$SLUG"
+
+          # 1. Árbol del TAG, no del directorio de trabajo.
+          git -C src archive --format=tar "$TAG" | tar -x -C "$TRABAJO"
+
+          # 2. `vendor/` de PRODUCCIÓN: un WordPress normal no ejecuta composer al instalar.
+          if [ -f "$TRABAJO/composer.json" ]; then
+            ( cd "$TRABAJO" && composer install --no-dev --no-interaction --prefer-dist \
+                --no-progress --optimize-autoloader --ignore-platform-req=ext-iconv )
+          fi
+
+          # 3. `.distignore` del repo, salvo `vendor/` (el filtro protegería justo lo que hace falta).
+          if [ -f "$TRABAJO/.distignore" ]; then
+            grep -vE '^[[:space:]]*#' "$TRABAJO/.distignore" \
+              | grep -vE '^[[:space:]]*/?vendor/?[[:space:]]*$' \
+              | grep -vE '^[[:space:]]*$' > "$OUT/excluir.txt" || true
+          else
+            : > "$OUT/excluir.txt"
+          fi
+
+          # 4. Copia limpia: `.distignore` + exclusiones duras por nombre.
+          rsync -a --exclude-from="$OUT/excluir.txt" \
+            --exclude='.git' --exclude='.github' --exclude='node_modules' \
+            --exclude='auth.json' --exclude='storageState.json' --exclude='.fixture.json' \
+            --exclude='playwright-report' --exclude='test-results' \
+            --exclude='.phpunit.result.cache' --exclude='__pycache__' \
+            "$TRABAJO"/ "$OUT/$SLUG"/
+
+          # 5. ZIP con el directorio del plugin en la raíz (como lo espera WordPress).
+          ( cd "$OUT" && zip -qr "$SLUG-$VER.zip" "$SLUG" )
+          ZIP="$OUT/$SLUG-$VER.zip"
+
+          # 6. Verificación local ANTES de publicar: mismo código, mismo veredicto, sin gastar release.
+          python3 qa/scripts/validate-release-zip.py "$ZIP"
+
+          VERSION_ZIP="$(grep -m1 -E '^[[:space:]]*\*?[[:space:]]*Version:' "$OUT/$SLUG/$SLUG.php" \
+            | sed 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')"
+          if [ "$VERSION_ZIP" != "$VER" ]; then
+            echo "::error::el paquete lleva la versión '$VERSION_ZIP' y el tag es '$TAG'"
+            exit 1
+          fi
+
+          if [ -f "$TRABAJO/composer.json" ] && grep -q '"psr-4"' "$TRABAJO/composer.json"; then
+            if ! unzip -l "$ZIP" | grep -q "$SLUG/vendor/autoload.php"; then
+              echo "::error::el paquete carga por PSR-4 y NO lleva vendor/autoload.php"
+              exit 1
+            fi
+          fi
+
+          {
+            echo "zip=$ZIP"
+            echo "version=$VER"
+            echo "tag=$TAG"
+          } >> "$GITHUB_OUTPUT"
+          unzip -l "$ZIP" | grep -cE "$SLUG/vendor/" | xargs -I{} echo "entradas de vendor: {}"
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.paquete.outputs.tag }}"
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" --title "$TAG" --generate-notes --verify-tag
+          fi
+          gh release upload "$TAG" "${{ steps.paquete.outputs.zip }}" --repo "$REPO" --clobber
+
+      - name: Verificar el asset PUBLICADO
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SLUG: ${{ inputs.slug }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.paquete.outputs.tag }}"
+          VER="${{ steps.paquete.outputs.version }}"
+          DEST="$(mktemp -d)"
+          gh release download "$TAG" --repo "$REPO" --pattern '*.zip' --dir "$DEST"
+          PUBLICADO="$(find "$DEST" -maxdepth 1 -name '*.zip' -print -quit)"
+
+          python3 qa/scripts/validate-release-zip.py "$PUBLICADO"
+
+          VERSION_PUB="$(unzip -p "$PUBLICADO" "$SLUG/$SLUG.php" \
+            | grep -m1 -E '^[[:space:]]*\*?[[:space:]]*Version:' \
+            | sed 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')"
+          if [ "$VERSION_PUB" != "$VER" ]; then
+            echo "::error::el asset descargado dice '$VERSION_PUB' y el tag es '$TAG'"
+            exit 1
+          fi
+
+          if grep -q '"psr-4"' src/composer.json 2>/dev/null; then
+            if ! unzip -l "$PUBLICADO" | grep -q "$SLUG/vendor/autoload.php"; then
+              echo "::error::el asset descargado no lleva vendor/autoload.php"
+              exit 1
+            fi
+          fi
+
+          echo "asset verificado: $(basename "$PUBLICADO") — versión $VERSION_PUB"
+          md5sum "$PUBLICADO"
