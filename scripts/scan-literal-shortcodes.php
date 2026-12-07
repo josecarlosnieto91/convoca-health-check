@@ -20,25 +20,65 @@
 
 $post_types = array( 'page', 'post', 'actividad', 'miembro', 'centro_turno' );
 
-$posts = get_posts(
-	array(
-		'post_type'      => $post_types,
-		'post_status'    => 'any',
-		'posts_per_page' => -1,
-		'orderby'        => 'ID',
-		'order'          => 'ASC',
-	)
-);
+// El contenido se recorre **por lotes** (health-check#59). Con `posts_per_page => -1` este script
+// cargaba todos los contenidos del sitio en memoria de golpe: en un sitio con miles de entradas, el
+// escaneo se lleva el proceso por delante. De 200 en 200, con los metas sin primar —aquí solo hace falta
+// el contenido—, el consumo no depende del tamaño del sitio.
+$lote = 200;
+$pagina = 1;
+$total  = 0;
+$tags   = array();
 
-$total = 0;
-$tags  = array();
+do {
+	$posts = get_posts(
+		array(
+			'post_type'              => $post_types,
+			'post_status'            => 'any',
+			'posts_per_page'         => $lote,
+			'paged'                  => $pagina,
+			'orderby'                => 'ID',
+			'order'                  => 'ASC',
+			'no_found_rows'          => true,
+			'update_post_term_cache' => false,
+			'update_post_meta_cache' => false,
+		)
+	);
 
-foreach ( $posts as $p ) {
-	if ( ! preg_match_all( '/\[([a-zA-Z][a-zA-Z0-9_\-]*)([^\]]*)\]/', (string) $p->post_content, $m, PREG_SET_ORDER ) ) {
-		continue;
+	foreach ( $posts as $p ) {
+		scan_literal_shortcodes_en_post( $p, $total, $tags );
 	}
+
+	++$pagina;
+} while ( count( $posts ) === $lote );
+
+/**
+ * Busca shortcodes sin registrar en el contenido de una entrada.
+ *
+ * Usa `get_shortcode_regex()` y no una regex propia (health-check#60): la de antes no sabía de
+ * `[[tag]]` —que WordPress trata como escape y **no** ejecuta— ni de los bloques de Gutenberg, que
+ * llevan sus atributos en JSON y ahí aparecen corchetes que no son shortcodes. De ahí salían falsos
+ * positivos que mandaban a revisar páginas que estaban bien.
+ *
+ * @param WP_Post            $p     Entrada.
+ * @param int                $total Contador, por referencia.
+ * @param array<string,bool> $tags  Etiquetas vistas, por referencia.
+ * @return void
+ */
+function scan_literal_shortcodes_en_post( $p, &$total, &$tags ) {
+	$contenido = (string) $p->post_content;
+
+	// Los corchetes escapados (`[[tag]]`) fuera antes de mirar: WordPress no los ejecuta.
+	$contenido = str_replace( array( '[[', ']]' ), array( '  ', '  ' ), $contenido );
+
+	if ( ! preg_match_all( '/' . get_shortcode_regex() . '/', $contenido, $m, PREG_SET_ORDER ) ) {
+		return;
+	}
+
 	foreach ( $m as $hit ) {
-		$tag = $hit[1];
+		$tag = isset( $hit[2] ) ? (string) $hit[2] : '';
+		if ( '' === $tag ) {
+			continue;
+		}
 		if ( shortcode_exists( $tag ) ) {
 			continue;
 		}

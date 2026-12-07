@@ -75,7 +75,7 @@ final class MuPluginsTest extends TestCase {
 		ob_start();
 		hc_mu();
 		$salida = (string) ob_get_clean();
-		$this->assertStringContainsString( '[FAIL] Mu-plugins :: Sintaxis de los MU activos', $salida );
+		$this->assertStringContainsString( '[FAIL] Mu-plugins :: Sintaxis de los MU activos (no comprueba que carguen)', $salida );
 		$this->assertStringContainsString( 'roto.php', $salida );
 	}
 
@@ -96,7 +96,7 @@ final class MuPluginsTest extends TestCase {
 		$this->assertStringContainsString( '[PASS] Mu-plugins :: Endpoint CSP responde', $salida );
 		$this->assertStringContainsString( '[PASS] Mu-plugins :: Registro de correo fuera del webroot', $salida );
 		$this->assertStringContainsString( '[PASS] Mu-plugins :: Constantes de Mailgun completas', $salida );
-		$this->assertStringContainsString( '[PASS] Mu-plugins :: Token de licencia no vacío', $salida );
+		$this->assertStringContainsString( '[PASS] Mu-plugins :: Token de licencia configurado (sin verificar)', $salida );
 		$this->assertStringContainsString( '[PASS] Mu-plugins :: Bloque de licencia en el correo', $salida );
 		$this->assertStringNotContainsString( 'clave-de-prueba', $salida, 'no se imprime la clave' );
 	}
@@ -109,6 +109,6 @@ final class MuPluginsTest extends TestCase {
 		ob_start();
 		hc_mu();
 		$salida = (string) ob_get_clean();
-		$this->assertStringContainsString( '[PASS] Mu-plugins :: Sintaxis de los MU activos', $salida );
+		$this->assertStringContainsString( '[PASS] Mu-plugins :: Sintaxis de los MU activos (no comprueba que carguen)', $salida );
 	}
 }

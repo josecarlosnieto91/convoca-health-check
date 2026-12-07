@@ -83,8 +83,26 @@ function hc_tls_verify(): bool {
         || in_array('--insecure', $_SERVER['argv'] ?? [], true));
 }
 
+/**
+ * Quita los caracteres de control de un texto antes de pintarlo.
+ *
+ * Esto sale por un terminal y acaba en los registros del CI (health-check#64). Un `\r` o una secuencia
+ * ANSI dentro de un título de licencia o de una línea de log puede **reescribir la línea**: un `FAIL`
+ * que se pinta y luego se borra deja el registro diciendo PASS. El contenido no es de fiar —viene de la
+ * base de datos y de ficheros de log—, así que se limpia al imprimir, en un solo sitio.
+ *
+ * @param mixed $texto Texto.
+ * @return string
+ */
+function hc_texto($texto) {
+    return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', (string) $texto);
+}
+
 function hc_out($component, $name, $ok, $detail = '') {
     $status = $ok ? 'PASS' : 'FAIL';
+    $component = hc_texto($component);
+    $name      = hc_texto($name);
+    $detail    = hc_texto($detail);
     echo "  [$status] $component :: $name" . ($detail ? " ($detail)" : '') . "\n";
     $GLOBALS['hc_results'][] = ['component' => $component, 'name' => $name, 'status' => $status, 'detail' => $detail];
     $ok ? $GLOBALS['hc_pass']++ : $GLOBALS['hc_fail']++;
@@ -100,6 +118,9 @@ function hc_cfg($component, $name, $ok, $detail = '') {
 }
 
 function hc_warn($component, $name, $detail = '') {
+    $component = hc_texto($component);
+    $name      = hc_texto($name);
+    $detail    = hc_texto($detail);
     echo "  [WARN] $component :: $name" . ($detail ? " ($detail)" : '') . "\n";
     $GLOBALS['hc_results'][] = ['component' => $component, 'name' => $name, 'status' => 'WARN', 'detail' => $detail];
     $GLOBALS['hc_warn']++;
@@ -110,6 +131,9 @@ function hc_warn($component, $name, $detail = '') {
 // (medirlo daría un FAIL falso, y un FAIL falso invalida el veredicto entero).
 // Los SKIP se cuentan y se listan aparte en el resumen, con su motivo.
 function hc_skip($component, $name, $detail = '') {
+    $component = hc_texto($component);
+    $name      = hc_texto($name);
+    $detail    = hc_texto($detail);
     echo "  [SKIP] $component :: $name" . ($detail ? " ($detail)" : '') . "\n";
     $GLOBALS['hc_results'][] = ['component' => $component, 'name' => $name, 'status' => 'SKIP', 'detail' => $detail];
     $GLOBALS['hc_skip']++;
@@ -210,11 +234,32 @@ function hc_core() {
             }
             return $todas;
         };
+        // La limpieza borra filas de `wp_options` a mano porque así las escribe el núcleo: `INSERT … ON
+        // DUPLICATE KEY UPDATE` para que el contador sea atómico, sin pasar por `update_option()`.
+        //
+        // Lo que faltaba (health-check#50) es comprobarlo: si el DELETE falla —tabla bloqueada, permisos,
+        // un `$wpdb` raro— la clave se queda y la ejecución siguiente mide un contador ya gastado. Se
+        // comprueba el resultado y, si queda algo, se avisa en vez de seguir como si nada. Y el nombre
+        // tiene que ser de este dominio: si alguna vez llega una clave que no empieza por `convoca_rl_`,
+        // no se toca.
         $limpiar = static function (array $claves) {
             global $wpdb;
+            $restos = array();
             foreach ($claves as $c) {
+                if (0 !== strpos($c, 'convoca_rl_')) {
+                    $restos[] = $c;
+                    continue;
+                }
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                 $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s", $c));
                 wp_cache_delete($c, 'convoca_rate_limits');
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+                if ($wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name = %s", $c))) {
+                    $restos[] = $c;
+                }
+            }
+            if ($restos) {
+                hc_warn('Core', 'No se pudo limpiar el contador del limitador', implode(', ', $restos));
             }
         };
 
@@ -252,13 +297,19 @@ function hc_core() {
         );
 
         // Locks
-        $l1 = \Convoca\Core\Utils::acquire_lock('hc_lock', 30);
-        $l2 = \Convoca\Core\Utils::acquire_lock('hc_lock', 30);
+        //
+        // Clave única por ejecución (health-check#49). Con `'hc_lock'` fijo, dos ejecuciones simultáneas
+        // —el cron y alguien lanzándolo a mano— se peleaban por el mismo nombre: la segunda no lo
+        // adquiría y daba un FAIL espurio en «Locks exclusivos». Y si `$l1` salía falso por un lock
+        // residual de otra ejecución, no se liberaba nada y el problema se quedaba pegado 30 s.
+        $clave_lock = 'hc_lock_' . str_replace('.', '', uniqid('', true));
+        $l1         = \Convoca\Core\Utils::acquire_lock($clave_lock, 30);
+        $l2         = \Convoca\Core\Utils::acquire_lock($clave_lock, 30);
         hc_out('Core', 'Locks exclusivos', $l1 && !$l2, '');
-        // Liberar SIEMPRE: sin release, una 2a ejecución en <TTL encuentra el
+        // Liberar SIEMPRE lo que se haya adquirido: sin release, una 2a ejecución en <TTL encuentra el
         // lock residual y da falso positivo (intermitente).
         if ($l1) {
-            \Convoca\Core\Utils::release_lock('hc_lock');
+            \Convoca\Core\Utils::release_lock($clave_lock);
         }
     }
 
@@ -404,18 +455,18 @@ function hc_enroll() {
     update_post_meta($ins_id, '_convoca_estado', 'pendiente_pago');
     hc_out('Enroll', 'Inscripción creada', $ins_id > 0, "ID $ins_id");
 
-    // JSON-LD en página de actividad
+    // JSON-LD en página de actividad y placeholders %% sin resolver.
+    //
+    // Un solo GET (health-check#66). Eran dos peticiones idénticas a la misma URL, una detrás de otra:
+    // el doble de latencia para mirar dos cosas del mismo HTML, y dos oportunidades de que la segunda
+    // falle por un timeout y el check mienta.
     $url = get_permalink($act_id);
     if ($url) {
         $html = wp_remote_get($url, ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
         $body = wp_remote_retrieve_body($html);
-        hc_cfg('Enroll', 'JSON-LD Event', strpos($body, 'application/ld+json') !== false, 'ld+json');
-    }
 
-    // Placeholders %% no deben aparecer
-    if ($url) {
-        $html = wp_remote_get($url, ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-        $body = wp_remote_retrieve_body($html);
+        hc_cfg('Enroll', 'JSON-LD Event', strpos($body, 'application/ld+json') !== false, 'ld+json');
+
         preg_match_all('/%%[A-Z_]+%%/', $body, $tokens);
         hc_out('Enroll', 'Sin placeholders %%', empty($tokens[0]), implode(',', array_unique($tokens[0])));
     }
@@ -428,7 +479,14 @@ function hc_gateway() {
     hc_section('Convoca Gateway');
     $settings = get_option('convoca_gateway_settings', []);
 
-    hc_cfg('Gateway', 'Merchant code', !empty($settings['merchant_code']), $settings['merchant_code'] ?? '');
+    // El código de comercio no se imprime (health-check#53): identifica al comercio en Redsys y este
+    // volcado acaba en los registros del CI. Se informa de si está y de cuánto mide.
+    hc_cfg(
+        'Gateway',
+        'Merchant code',
+        !empty($settings['merchant_code']),
+        empty($settings['merchant_code']) ? 'sin configurar' : 'configurado, ' . strlen((string) $settings['merchant_code']) . ' caracteres'
+    );
     // Entorno coherente con el SITIO, no con una preferencia fija: en la demo se
     // espera `test`, y en un sitio real `production`. Antes se
     // exigía `test` en todas partes y un sitio real en producción daba FAIL.
@@ -471,10 +529,14 @@ function hc_gateway() {
         'Gateway',
         'Clave secreta utilizable (se descifra)',
         '' !== $key_efectiva,
+        // Sin muestras de la clave (health-check#53). Antes se imprimían los ocho primeros caracteres
+        // del valor guardado, que empieza por `enc:` más cuatro del texto cifrado: material del secreto
+        // en `stdout` y en `hc_results`, y esos resultados acaban en los registros del CI. Un secreto no
+        // se describe; se dice si sirve o no y cuánto mide.
         sprintf(
             'longitud efectiva %d%s',
             strlen( $key_efectiva ),
-            $key ? ', guardada ' . substr( $key, 0, 8 ) . '…' : ', sin guardar'
+            $key ? ', hay una clave guardada' : ', sin guardar'
         )
     );
 
@@ -484,9 +546,28 @@ function hc_gateway() {
     }
 
     // Webhook real
-    $r = wp_remote_post(home_url('/wp-json/convoca-gateway/v1/notify'), ['timeout' => 10, 'sslverify' => hc_tls_verify(), 'body' => []]);
-    $code = wp_remote_retrieve_response_code($r);
-    hc_out('Gateway', 'Webhook /notify existe', $code !== 404, "HTTP $code");
+    //
+    // La condición era `$code !== 404` (health-check#48), así que pasaban 500, 200 y hasta 0 (error de
+    // transporte: `wp_remote_retrieve_response_code()` devuelve 0, y 0 !== 404 es `true`). Un webhook
+    // roto salía verde, y uno que **acepta peticiones sin firma** también.
+    //
+    // Lo que se quiere saber es si existe y si exige firma, así que se mira el código de verdad:
+    // 401/403 es lo correcto (rechaza una petición sin firma); 404 es que no está; 2xx es que la acepta.
+    $r    = wp_remote_post(home_url('/wp-json/convoca-gateway/v1/notify'), ['timeout' => 10, 'sslverify' => hc_tls_verify(), 'body' => []]);
+    $code = (int) wp_remote_retrieve_response_code($r);
+
+    if (is_wp_error($r) || 0 === $code) {
+        hc_warn('Gateway', 'Webhook /notify: no se pudo comprobar', 'sin respuesta HTTP');
+    } elseif (404 === $code) {
+        hc_out('Gateway', 'Webhook /notify existe', false, 'HTTP 404');
+    } elseif ($code >= 200 && $code < 300) {
+        hc_out('Gateway', 'Webhook /notify rechaza las peticiones sin firma', false, "HTTP $code · acepta un POST sin firma");
+    } elseif ($code >= 500) {
+        hc_out('Gateway', 'Webhook /notify responde', false, "HTTP $code · error del servidor");
+    } else {
+        // 400, 401, 403, 422: rechaza el POST sin firma. Es lo que tiene que hacer.
+        hc_out('Gateway', 'Webhook /notify existe y rechaza sin firma', true, "HTTP $code");
+    }
 
     // Páginas de retorno: se RESUELVEN como el sitio las tenga. Comprobarlas por
     // slug fijo (`/pago-ok/`) da FAIL falso en un sitio que las llama distinto,
@@ -755,7 +836,11 @@ function hc_mu() {
             $rotos[] = basename($file);
         }
     }
-    hc_out('Mu-plugins', 'Sintaxis de los MU activos', empty($rotos), $rotos ? implode(', ', $rotos) : count($files) . ' ficheros');
+    // Se llama «sintaxis» y no «cargan» a propósito (health-check#63): `token_get_all( …, TOKEN_PARSE )`
+    // solo detecta lo que el analizador no sabe leer. No ejecuta nada, así que no ve un `new` de una
+    // clase que no existe, un método que falta ni un `Error` en el arranque. Antes el nombre prometía más
+    // de lo que medía y un mu-plugin que revienta al cargar salía verde.
+    hc_out('Mu-plugins', 'Sintaxis de los MU activos (no comprueba que carguen)', empty($rotos), $rotos ? implode(', ', $rotos) : count($files) . ' ficheros');
 
     if (file_exists($dir . '/convoca-csp-report.php')) {
         $r = wp_remote_post(home_url('/csp-report'), array(
@@ -785,7 +870,17 @@ function hc_mu() {
 
     if (function_exists('has_filter') && has_filter('convoca_license_create_api_token')) {
         $token = (string) apply_filters('convoca_license_create_api_token', '');
-        hc_out('Mu-plugins', 'Token de licencia no vacío', '' !== $token, '' !== $token ? 'presente' : 'vacío');
+
+        // El nombre decía «Token de licencia no vacío» y eso es **todo** lo que comprueba
+        // (health-check#62): una cadena inventada o caducada pasaba igual. Verificarlo de verdad exige
+        // llamar al servidor de licencias con credenciales, y eso no es un health check —un fallo de red
+        // pintaría el sitio en rojo—. Así que el check dice lo que mide, y si la forma no cuadra se
+        // avisa sin suspender.
+        hc_out('Mu-plugins', 'Token de licencia configurado (sin verificar)', '' !== $token, '' !== $token ? 'presente' : 'vacío');
+
+        if ('' !== $token && strlen($token) < 20) {
+            hc_warn('Mu-plugins', 'El token de licencia parece incompleto', strlen($token) . ' caracteres');
+        }
     }
 
     if (function_exists('has_action') && has_action('woocommerce_email_order_details')) {
@@ -948,12 +1043,21 @@ function hc_clientes_prohibidos() {
     $rutas[] = dirname(__FILE__) . '/higiene-clientes.txt';
 
     foreach ($rutas as $ruta) {
-        if (is_file($ruta) && is_readable($ruta)) {
-            $leido = @file_get_contents($ruta);
-            if (is_string($leido) && '' !== trim($leido)) {
-                $textos[] = $leido;
-                break;
-            }
+        if (!is_file($ruta) || !is_readable($ruta)) {
+            continue;
+        }
+
+        // Sin `@` (health-check#65): un fichero ilegible se saltaba en silencio, la lista salía vacía y
+        // el check de higiene daba SKIP como si no hubiera nada que revisar. Un fichero que no se puede
+        // leer es un problema que hay que ver.
+        $leido = file_get_contents($ruta); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        if (false === $leido) {
+            hc_warn('Higiene', 'No se pudo leer la lista de clientes', $ruta);
+            continue;
+        }
+        if ('' !== trim($leido)) {
+            $textos[] = $leido;
+            break;
         }
     }
 
@@ -999,6 +1103,7 @@ function hc_clean_code() {
         if (!is_dir($base)) {
             continue;
         }
+        $no_leidos = array();
         $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base));
         foreach ($it as $file) {
             if ($file->isDir()) {
@@ -1025,8 +1130,11 @@ function hc_clean_code() {
             if (basename($path) === 'higiene-clientes.txt') {
                 continue;
             }
-            $content = @file_get_contents($path);
-            if ($content === false) {
+            $content = file_get_contents($path); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+            if (false === $content) {
+                // Sin `@`, y contado (health-check#65): los ficheros ilegibles se saltaban en silencio y
+                // un barrido que no pudo leer medio árbol parecía un árbol limpio.
+                $no_leidos[] = str_replace(ABSPATH, '', $path);
                 continue;
             }
             // ORDEN IMPORTANTE: primero se quitan las lineas EXENTAS y despues los comentarios.
@@ -1064,6 +1172,12 @@ function hc_clean_code() {
         }
     }
     hc_out('Higiene', 'Sin cadenas de proyectos reales', empty($found), $found ? implode(' | ', array_slice($found, 0, 5)) : 'OK');
+
+    // Ficheros que no se pudieron leer durante el barrido (health-check#65). Si son muchos, el
+    // resultado del escaneo no vale: un arbol a medio leer parece un arbol limpio.
+    if (!empty($no_leidos)) {
+        hc_warn('Higiene', 'Ficheros que no se pudieron leer en el barrido', count($no_leidos) . ' (el escaneo no cubre esos ficheros)');
+    }
 }
 
 function hc_integrations() {

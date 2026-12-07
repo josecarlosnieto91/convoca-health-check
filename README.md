@@ -44,23 +44,23 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 
 | Componente | Checks | Valida |
 |---|---|---|
-| Core | 10 | archivos admin, rate limiter, REST protegido |
+| Core | 11 | archivos admin, rate limiter, REST protegido |
 | Members | 12 | CPTs, shortcodes, REST, estados, alta/edición/renovación/baja |
 | Enroll | 14 | CPTs, shortcodes, REST, cron, JSON-LD, poster, actividad+inscripción |
-| Gateway | 12 | credenciales, clave enc:, shortcodes, webhook, páginas OK/KO, validaciones |
+| Gateway | 16 | credenciales, clave enc:, shortcodes, webhook, páginas OK/KO, validaciones |
 | Shifts | 7 | CPT, taxonomía, shortcodes, REST, CRUD |
 | Publisher | 8 | canales, prefijo coherente, tabla retry, REST, async |
 | Assistant | 9 | shortcode, CPTs, taxonomías, search funcional, índice, rebuild |
 | Theme | 11 | FSE: patterns, theme.json, dark-mode; clásico: plantillas y home |
-| Mu-plugins | 8 | sintaxis, CSP, registro de correo, Mailgun, licencias |
+| Mu-plugins | 9 | sintaxis, CSP, registro de correo, Mailgun, licencias |
 | Integraciones | 9 | namespaces REST, Members←Gateway, Enroll←Gateway |
 | Acceso al panel | 4 | usuarios, roles, capacidades, acceso directo |
 | Contratos | 3 | hooks declarados, oyentes y nombres retirados |
 | Migraciones | 2 | versión de esquema y migraciones pendientes |
-| Higiene | 2 | listas de clientes y datos de prueba |
+| Higiene | 4 | listas de clientes y datos de prueba |
 | Seguridad | 1 | correo bloqueado en modo safe |
 
-**Total: 112 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
+**Total: 120 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
 `health-check.php`. Algunas son condicionales: la salida real puede ejecutar menos y lo dice en su
 resumen. No se publica un porcentaje de cobertura porque la batería no mide líneas de código.
 
