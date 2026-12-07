@@ -1,3 +1,12 @@
+## 1.0.9 — 2026-12-07
+
+### Un rojo falso en el chequeo diario
+
+- **`REST /turnos` pide el rango que la ruta exige.** Desde shifts#54 la ruta contesta 400 sin
+  `start`/`end` (a propósito: un anónimo descargaba todo el histórico). El check la llamaba sin
+  parámetros, así que el chequeo diario de la demo llevaba días en rojo por pedir algo imposible —y,
+  de paso, no medía la consulta—. Ahora envía una semana de rango y un 400 sigue siendo un fallo.
+
 ## 1.0.8 — 2026-12-07
 
 ### El chequeo que medía el servidor en vez del permiso

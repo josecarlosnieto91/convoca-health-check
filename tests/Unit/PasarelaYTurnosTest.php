@@ -252,6 +252,46 @@ final class PasarelaYTurnosTest extends TestCase {
 	}
 
 	/**
+	 * La petición a `/turnos` lleva el rango que la ruta exige desde shifts#54.
+	 *
+	 * Sin `start`/`end` la ruta contesta 400 **a propósito**, así que el check pedía una cosa imposible y
+	 * daba un rojo falso todos los días en la demo. Y con un 400 no se está midiendo la consulta.
+	 */
+	public function test_la_peticion_de_turnos_lleva_rango(): void {
+		$GLOBALS['hc_test']['http'] = array();
+
+		ob_start();
+		hc_shifts();
+		ob_end_clean();
+
+		$urls = array_column( (array) $GLOBALS['hc_test']['http'], 'url' );
+		$turnos = '';
+		foreach ( $urls as $url ) {
+			if ( false !== strpos( (string) $url, '/convoca-shifts/v1/turnos' ) ) {
+				$turnos = (string) $url;
+			}
+		}
+
+		$this->assertNotSame( '', $turnos, 'se pide la ruta de turnos' );
+		$this->assertStringContainsString( 'start=', $turnos, 'con fecha de inicio' );
+		$this->assertStringContainsString( 'end=', $turnos, 'y de fin' );
+	}
+
+	/**
+	 * Y un 400 de la ruta es un fallo del chequeo, no un «todo bien».
+	 */
+	public function test_un_400_de_turnos_es_un_fallo(): void {
+		$GLOBALS['hc_test']['respuesta_http'] = array( 'response' => array( 'code' => 400 ), 'body' => '{}' );
+
+		ob_start();
+		hc_shifts();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[FAIL] Shifts :: REST /turnos', $salida );
+		$this->assertStringContainsString( 'HTTP 400', $salida );
+	}
+
+	/**
 	 * Si la consulta de estadísticas deja error de BASE DE DATOS, el check lo caza.
 	 *
 	 * Sin `last_error` esto sería invisible: PHP no da error, la función devuelve vacío y la pantalla sale sin datos.

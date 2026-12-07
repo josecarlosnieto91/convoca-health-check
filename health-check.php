@@ -733,7 +733,16 @@ function hc_shifts() {
         hc_out('Shifts', "Shortcode $sc", in_array($sc, $scs), '');
     }
 
-    $r = wp_remote_get(home_url('/wp-json/convoca-shifts/v1/turnos'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
+    // El rango es OBLIGATORIO desde shifts#54: sin `start`/`end` la ruta responde 400 a propósito
+    // (un anónimo descargaba todo el histórico). Pedirla sin parámetros daba un rojo falso en el
+    // chequeo diario de la demo; con una semana por delante se mide la consulta de verdad.
+    $consulta = http_build_query(
+        array(
+            'start' => gmdate( 'Y-m-d' ),
+            'end'   => gmdate( 'Y-m-d', strtotime( '+7 days' ) ),
+        )
+    );
+    $r = wp_remote_get(home_url('/wp-json/convoca-shifts/v1/turnos?' . $consulta), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     hc_cfg('Shifts', 'REST /turnos', wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r));
 
     hc_out('Shifts', 'duplicar_semana', file_exists(WP_PLUGIN_DIR . '/convoca-shifts/includes/cpt-turno.php'), 'cpt-turno.php');
