@@ -381,8 +381,8 @@ final class CodigoFuenteTest extends TestCase {
 	 * El destinatario del correo bloqueado se enmascara (health-check#54).
 	 */
 	public function test_el_destinatario_se_enmascara(): void {
-		$this->assertSame( 'a***@asociacion.org', hc_enmascarar_email( 'ana.lopez@asociacion.org' ) );
-		$this->assertSame( 'j***@treelogic.com', hc_enmascarar_email( 'jose.nieto@treelogic.com' ) );
+		$this->assertSame( 'a***@asociacion.example', hc_enmascarar_email( 'ana@asociacion.example' ) );
+		$this->assertSame( 'j***@ejemplo.test', hc_enmascarar_email( 'jose@ejemplo.test' ) );
 
 		// Lo que no es una dirección se deja como está: no hay nada que enmascarar.
 		$this->assertSame( 'sin-arroba', hc_enmascarar_email( 'sin-arroba' ) );

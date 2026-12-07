@@ -90,7 +90,7 @@ add_filter('pre_wp_mail', function ($null, $atts) {
 /**
  * Deja de una dirección solo lo justo para reconocerla: la primera letra y el dominio.
  *
- * `ana.lopez@asociacion.org` → `a***@asociacion.org`. El dominio se queda porque suele ser el del
+ * `ana@asociacion.example` → `a***@asociacion.example`. El dominio se queda porque suele ser el del
  * propio sitio y es lo que dice si el correo iba a un socio o a un buzón interno.
  *
  * @param string $email Dirección.
