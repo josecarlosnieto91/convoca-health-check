@@ -5,10 +5,16 @@ if ( ! file_exists( $hc_lib ) ) {
 	// Distinguible de una caída del SITIO, que es lo que se leía antes: con `wp eval-file`, __DIR__ es el
 	// directorio de evaluación (/tmp en el modo remoto), así que un ejecutor que suba solo el script deja un
 	// fatal («Failed opening required /tmp/lib/cobertura.php») que parece que el sitio se ha roto (issue #16).
-	fwrite( STDERR, "EJECUTOR INCOMPLETO: falta {$hc_lib}\n" );
-	fwrite( STDERR, "  El script no viaja solo: su lib/ tiene que ir al lado. Usa bin/convoca-health (sube los dos)\n" );
-	fwrite( STDERR, "  o ejecútalo en local con --path=/ruta/al/wp.\n" );
-	exit( 2 );
+	//
+	// Y se lanza una excepción en vez de `exit` (health-check#61): con `wp eval-file`, `exit` corta el
+	// proceso de WordPress a media carga y se salta lo que otros plugins tengan pendiente al cerrar
+	// —tareas diferidas, cierres de transacción—. WP-CLI captura la excepción, imprime el mensaje y
+	// sale con 1, que para quien mira el resultado es lo mismo y no deja nada a medias.
+	throw new RuntimeException(
+		"EJECUTOR INCOMPLETO: falta {$hc_lib}\n" .
+		"  El script no viaja solo: su lib/ tiene que ir al lado. Usa bin/convoca-health (sube los dos)\n" .
+		'  o ejecútalo en local con --path=/ruta/al/wp.'
+	);
 }
 require_once $hc_lib;
 
@@ -70,10 +76,39 @@ $GLOBALS['hc_safe'] = ! (getenv('CONVOCA_HC_UNSAFE') === '1'
 // El bloqueo de correo va SIEMPRE, también en el modo con efectos: es la red de
 // seguridad que impide que una comprobación mande correos reales a personas reales.
 add_filter('pre_wp_mail', function ($null, $atts) {
-    $to = is_array($atts['to']) ? implode(',', $atts['to']) : (string) ($atts['to'] ?? '?');
+    // El destinatario se enmascara (health-check#54). Esto corre en producción y la salida del
+    // health-check acaba en un log de CI, en una consola o pegada en un chat: una dirección real de
+    // un socio ahí es un dato personal fuera de su sitio, y para saber **que** se bloqueó un correo
+    // no hace falta saber a quién iba.
+    $destinos = is_array($atts['to']) ? $atts['to'] : array((string) ($atts['to'] ?? '?'));
+    $to       = implode(',', array_map('hc_enmascarar_email', $destinos));
+
     hc_warn('Seguridad', 'Email bloqueado', "para=$to asunto=" . substr((string) ($atts['subject'] ?? ''), 0, 40));
     return true; // wp_mail devuelve true sin enviar
 }, 10, 2);
+
+/**
+ * Deja de una dirección solo lo justo para reconocerla: la primera letra y el dominio.
+ *
+ * `ana.lopez@asociacion.org` → `a***@asociacion.org`. El dominio se queda porque suele ser el del
+ * propio sitio y es lo que dice si el correo iba a un socio o a un buzón interno.
+ *
+ * @param string $email Dirección.
+ * @return string
+ */
+function hc_enmascarar_email($email) {
+    $email = (string) $email;
+    $arroba = strrpos($email, '@');
+
+    if (false === $arroba || 0 === $arroba) {
+        return $email;
+    }
+
+    $usuario = substr($email, 0, $arroba);
+    $dominio = substr($email, $arroba + 1);
+
+    return substr($usuario, 0, 1) . '***@' . $dominio;
+}
 
 // TLS de las llamadas HTTP internas. Se verifica POR DEFECTO: un certificado caducado o inválido
 // tiene que salir en rojo, no dar un falso verde (health-check#46). En local con certificado propio
@@ -344,9 +379,28 @@ function hc_core() {
         }
     }
 
-    // REST admin/metrics protegido
+    // REST admin/metrics protegido (health-check#47).
+    //
+    // Esto era `hc_cfg`, que en modo local degrada un fallo a WARN —y los WARN no hacen fallar el
+    // exit code—: un endpoint de administración **abierto** en un sitio local pasaba el CI. Que un
+    // sitio sea local no hace menos grave que sus métricas estén en abierto: es el mismo código que
+    // va a producción. Va como `hc_out` (fail), sin modo.
+    //
+    // Y se distingue «el sitio no responde» de «responde y no está protegido»: con `WP_Error` el
+    // código era `''`, así que un sitio caído se leía igual que un endpoint desprotegido.
     $r = wp_remote_get(home_url('/wp-json/convoca/v1/admin/metrics'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-    hc_cfg('Core', 'REST /admin/metrics protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
+
+    $protegido = false;
+
+    if (is_wp_error($r)) {
+        $detalle = 'sin respuesta: ' . $r->get_error_message();
+    } else {
+        $code      = (int) wp_remote_retrieve_response_code($r);
+        $protegido = in_array($code, [401, 403], true);
+        $detalle   = 'HTTP ' . $code;
+    }
+
+    hc_out('Core', 'REST /admin/metrics protegido', $protegido, $detalle);
 }
 
 function hc_members() {
@@ -736,7 +790,14 @@ function hc_publisher() {
     // Tabla retry
     global $wpdb;
     $table = $wpdb->prefix . 'convoca_publisher_retry_queue';
-    hc_cfg('Publisher', 'Tabla retry_queue', $wpdb->get_var("SHOW TABLES LIKE '$table'") === $table, '');
+    // `_` es comodín de LIKE (health-check#51): una instalación con prefijo no estándar daba falsos
+    // positivos, y el `'$table'` interpolado es el anti-patrón que el propio health-check prohíbe en
+    // otros sitios. `esc_like` escapa el `_` y `prepare` pone las comillas.
+    $tabla_encontrada = $wpdb->get_var(
+        $wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))
+    );
+
+    hc_cfg('Publisher', 'Tabla retry_queue', $tabla_encontrada === $table, '');
 
     // REST protegido
     $r = wp_remote_get(home_url('/wp-json/convoca-publisher/v1/status'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
@@ -886,9 +947,31 @@ function hc_mu() {
     if (function_exists('convoca_mailcatcher_log_file')) {
         $log = (string) convoca_mailcatcher_log_file();
         $logdir = dirname($log);
-        $fuera = 0 !== strpos((string) realpath($logdir), (string) realpath(ABSPATH));
+
+        // Comparar rutas con `strpos` a secas da dos falsos (health-check#55):
+        //
+        // - `realpath()` de un directorio que no existe es `false`; `strpos('', …)` da `false` y
+        //   `0 !== false` es `true`, así que un directorio inexistente salía «fuera del webroot».
+        // - `/var/www/html2` **contiene** el prefijo `/var/www/html`, así que un directorio fuera
+        //   salía «DENTRO».
+        //
+        // Se resuelven las dos rutas, se descarta el caso sin resolver y se compara con el separador
+        // final para que `html` no case con `html2`.
+        $real_log   = realpath($logdir);
+        $real_raiz  = realpath(ABSPATH);
+
+        $fuera   = false;
+        $detalle = 'no se puede resolver la ruta: ' . $logdir;
+
+        if (false !== $real_log && false !== $real_raiz) {
+            $raiz    = rtrim($real_raiz, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+            $fuera   = 0 !== strpos($real_log . DIRECTORY_SEPARATOR, $raiz);
+            $detalle = $fuera ? 'fuera' : 'DENTRO del webroot';
+        }
+
+        hc_out('Mu-plugins', 'Registro de correo fuera del webroot', $fuera, $detalle);
+
         $puede = is_dir($logdir) ? is_writable($logdir) : is_writable(dirname($logdir));
-        hc_out('Mu-plugins', 'Registro de correo fuera del webroot', $fuera, $fuera ? 'fuera' : 'DENTRO del webroot');
         hc_out('Mu-plugins', 'Registro de correo escribible', $puede, $puede ? 'sí' : 'no');
     }
 
@@ -1135,7 +1218,12 @@ function hc_clean_code() {
             continue;
         }
         $no_leidos = array();
-        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base));
+        // `SKIP_DOTS` y sin seguir enlaces simbólicos (health-check#52): un enlace a otro árbol —o a
+        // `/`— metía en el barrido ficheros que no son del proyecto, y dos enlaces cruzados lo
+        // hacían recorrer lo mismo dos veces.
+        $it = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)
+        );
         foreach ($it as $file) {
             if ($file->isDir()) {
                 continue;
@@ -1146,10 +1234,12 @@ function hc_clean_code() {
             }
             $path = $file->getPathname();
             // build-dir es el resultado de compilar el tema: no es codigo fuente, se regenera.
+            // Directorios generados (health-check#52): `/dist/` y `/build/` salen del compilador igual
+            // que `/build-dir/`, y escanearlos encuentra lo mismo dos veces y en versión minificada.
             if (strpos($path, '/vendor/') !== false || strpos($path, '/node_modules/') !== false
-                || strpos($path, '/build-dir/') !== false || strpos($path, '__pycache__') !== false
-                || strpos($path, '/.git/') !== false || strpos($path, '/node_modules/') !== false
-                || strpos($path, '/tests/') !== false) {
+                || strpos($path, '/build-dir/') !== false || strpos($path, '/dist/') !== false
+                || preg_match('#/build/#', $path) || strpos($path, '__pycache__') !== false
+                || strpos($path, '/.git/') !== false || strpos($path, '/tests/') !== false) {
                 continue;
             }
             // Los CHANGELOGs documentan el histórico real del proyecto
@@ -1161,6 +1251,16 @@ function hc_clean_code() {
             if (basename($path) === 'higiene-clientes.txt') {
                 continue;
             }
+            // Un fichero de más de 2 MB en el árbol de un plugin no es código fuente que alguien
+            // escribió: es un volcado, un minificado o una exportación (health-check#52). Leerlo
+            // entero para buscar cadenas es gastar memoria y tiempo para un resultado dudoso.
+            $tamano = (int) filesize($path);
+
+            if ($tamano > 2097152) {
+                $no_leidos[] = str_replace(ABSPATH, '', $path) . ' (' . round($tamano / 1048576, 1) . ' MB, no se escanea)';
+                continue;
+            }
+
             $content = file_get_contents($path); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
             if (false === $content) {
                 // Sin `@`, y contado (health-check#65): los ficheros ilegibles se saltaban en silencio y
@@ -1176,9 +1276,14 @@ function hc_clean_code() {
             // Las lineas marcadas no cuentan porque hay cadenas que son funcionales (un filtro de
             // dominios de correo, un alias publicado) y no decorativas. La marca exige motivo en la
             // misma linea.
+            // La marca exime **solo si lleva motivo** (health-check#52). El comentario de arriba ya
+            // decía «exige motivo en la misma línea», pero el código solo miraba si la cadena estaba:
+            // una línea con `convoca-hygiene-ignore` a secas quedaba exenta, y eso es una puerta
+            // abierta a saltarse el check sin explicar por qué. El formato es
+            // `convoca-hygiene-ignore: <motivo>`.
             $escaneable = '';
             foreach (explode("\n", (string) $content) as $linea) {
-                if (strpos($linea, 'convoca-hygiene-ignore') === false) {
+                if (!preg_match('/convoca-hygiene-ignore:\s*\S/', $linea)) {
                     $escaneable .= $linea . "\n";
                 }
             }

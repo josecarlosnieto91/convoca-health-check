@@ -275,6 +275,27 @@ if ( ! function_exists( 'wp_remote_get' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_remote_retrieve_header' ) ) {
+	/**
+	 * Una cabecera de la respuesta, como en WordPress.
+	 *
+	 * @param array  $r      Respuesta.
+	 * @param string $nombre Cabecera.
+	 * @return string
+	 */
+	function wp_remote_retrieve_header( $r, $nombre ) {
+		$buscada = strtolower( (string) $nombre );
+
+		foreach ( (array) ( $r['headers'] ?? array() ) as $clave => $valor ) {
+			if ( strtolower( (string) $clave ) === $buscada ) {
+				return (string) $valor;
+			}
+		}
+
+		return '';
+	}
+}
+
 if ( ! function_exists( 'wp_generate_password' ) ) {
 	/**
 	 * Contraseña aleatoria: aquí, un identificador único para que las claves no choquen entre casos.
@@ -346,6 +367,16 @@ if ( ! class_exists( 'wpdb' ) ) {
 		 * @param mixed  ...$args Argumentos.
 		 * @return string
 		 */
+		/**
+		 * Escapa un literal para `LIKE`, como en WordPress: `_` y `%` dejan de ser comodines.
+		 *
+		 * @param string $texto Texto.
+		 * @return string
+		 */
+		public function esc_like( $texto ) {
+			return addcslashes( (string) $texto, '_%\\' );
+		}
+
 		public function prepare( $sql, ...$args ) {
 			return $sql . ' /* ' . implode( ',', array_map( 'strval', $args ) ) . ' */';
 		}

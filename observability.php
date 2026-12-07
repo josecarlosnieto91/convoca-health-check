@@ -56,27 +56,54 @@ function hco_cron(): int {
 
 	$convoca_events = array();
 
+	// Un solo «ahora» para todos los eventos (health-check#58). Restar `time()` dentro del bucle da
+	// una base distinta a cada uno: con una lista larga, dos eventos del mismo instante salen con
+	// diferencias que no existen.
+	$ahora = time();
+
 	foreach ( (array) _get_cron_array() as $timestamp => $hooks ) {
 		foreach ( (array) $hooks as $hook => $data ) {
-			if ( 0 === strpos( (string) $hook, 'convoca' ) ) {
-				$convoca_events[] = array( $hook, (int) $timestamp - time(), count( (array) $data ) );
+			if ( 0 !== strpos( (string) $hook, 'convoca' ) ) {
+				continue;
+			}
+
+			foreach ( (array) $data as $entrada ) {
+				// Un evento **único** (`schedule === false`) con la hora pasada no es «atrasado»: o se
+				// ejecutó, o se perdió y WordPress ya lo ha quitado de la lista. Mientras siga ahí, es
+				// una tarea que nunca va a correr, y eso se dice con su nombre.
+				$unico = isset( $entrada['schedule'] ) && false === $entrada['schedule'];
+
+				$convoca_events[] = array(
+					'hook'    => (string) $hook,
+					'delta'   => (int) $timestamp - $ahora,
+					'unico'   => $unico,
+					'repeticiones' => count( (array) $data ),
+				);
 			}
 		}
 	}
 
-	usort( $convoca_events, static fn( $a, $b ) => $a[1] <=> $b[1] );
+	usort( $convoca_events, static fn( $a, $b ) => $a['delta'] <=> $b['delta'] );
 
 	$fails = 0;
 
 	foreach ( $convoca_events as $ev ) {
-		$atrasado = $ev[1] < -3600;
-		$status   = $atrasado ? '⚠️ ATRASADO' : ( $ev[1] < 0 ? '⚠️ retraso' : 'OK' );
+		$delta = (int) $ev['delta'];
 
-		if ( $atrasado ) {
+		if ( $ev['unico'] && $delta < -3600 ) {
+			// Un único que debería haber corrido hace más de una hora y sigue en la lista.
+			$status = '❌ ÚNICO PERDIDO';
 			++$fails;
+		} elseif ( $delta < -3600 ) {
+			$status = '⚠️ ATRASADO';
+			++$fails;
+		} elseif ( $delta < 0 ) {
+			$status = '⚠️ retraso';
+		} else {
+			$status = 'OK';
 		}
 
-		printf( "  [%s] %-42s next=%s\n", $status, $ev[0], human_readable_diff( $ev[1] ) );
+		printf( "  [%s] %-42s next=%s\n", $status, $ev['hook'], human_readable_diff( $delta ) );
 	}
 
 	echo '  Total eventos cron Convoca: ' . count( $convoca_events ) . "\n";
@@ -181,6 +208,44 @@ function hco_memoria(): int {
 }
 
 /**
+ * Las últimas líneas de un fichero, sin cargarlo entero.
+ *
+ * Abre, se coloca a `$bytes` del final y lee. La primera línea suele estar cortada por la mitad, así
+ * que se descarta: media línea de log no se puede interpretar.
+ *
+ * @param string $ruta  Fichero.
+ * @param int    $bytes Cuántos bytes del final se leen.
+ * @return array<int, string>
+ */
+function hco_leer_cola( string $ruta, int $bytes = 262144 ): array {
+	$manejador = @fopen( $ruta, 'rb' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- el fallo se trata abajo.
+
+	if ( false === $manejador ) {
+		return array();
+	}
+
+	$tamano = (int) filesize( $ruta );
+	$desde  = max( 0, $tamano - $bytes );
+
+	fseek( $manejador, $desde );
+	$contenido = (string) stream_get_contents( $manejador );
+	fclose( $manejador );
+
+	$lineas = preg_split( '/\r\n|\n|\r/', $contenido );
+
+	if ( ! is_array( $lineas ) ) {
+		return array();
+	}
+
+	// Si empezamos a mitad de fichero, la primera línea está cortada.
+	if ( $desde > 0 ) {
+		array_shift( $lineas );
+	}
+
+	return array_values( array_filter( $lineas, static fn( $l ) => '' !== trim( (string) $l ) ) );
+}
+
+/**
  * Errores PHP recientes en `debug.log`.
  *
  * @return int Problemas encontrados.
@@ -198,22 +263,50 @@ function hco_errores(): int {
 	$size_mb = round( filesize( $debug_log ) / 1048576, 2 );
 	echo "  debug.log: {$size_mb} MB\n";
 
-	$php_errors = 0;
+	// La cola del fichero, no el fichero (health-check#56).
+	//
+	// `file()` carga el log entero en memoria para quedarse con diez líneas. Un `debug.log` de
+	// producción puede tener cientos de MB —y solo se avisaba a partir de 10—, así que la propia
+	// comprobación podía agotar el `memory_limit` del proceso.
+	$lineas = hco_leer_cola( $debug_log, 262144 );
 
-	foreach ( array_slice( (array) file( $debug_log ), -10 ) as $line ) {
-		if ( preg_match( '/PHP (Fatal|Warning|Notice|Parse|Deprecated)/', (string) $line ) ) {
-			++$php_errors;
+	$fatales    = 0;
+	$avisos     = 0;
+
+	foreach ( $lineas as $line ) {
+		if ( preg_match( '/PHP (Fatal|Parse|Core)/', $line ) ) {
+			++$fatales;
+			continue;
+		}
+
+		if ( preg_match( '/PHP (Warning|Notice|Deprecated)/', $line ) ) {
+			++$avisos;
 		}
 	}
 
-	echo "  Errores PHP en últimas 10 líneas: {$php_errors}\n";
+	printf( "  Últimas %d líneas: %d fatales, %d avisos\n", count( $lineas ), $fatales, $avisos );
 
-	if ( $size_mb > 10 ) {
-		echo "  ⚠️ debug.log supera 10 MB\n";
-		return 1;
+	$fails = 0;
+
+	// Un fatal reciente es un problema, sin matices: la petición murió.
+	if ( $fatales > 0 ) {
+		echo "  ⚠️ {$fatales} error(es) fatal(es) en la cola del log\n";
+		$fails = 1;
 	}
 
-	return 0;
+	// Los avisos cuentan, pero con umbral: un `Deprecated` suelto de un plugin de terceros no puede
+	// poner el sitio en rojo, y cinco en las últimas líneas sí dicen que algo está roto.
+	if ( $avisos >= 5 ) {
+		echo "  ⚠️ {$avisos} avisos en la cola del log\n";
+		$fails = 1;
+	}
+
+	if ( $size_mb > 10 ) {
+		echo "  ⚠️ debug.log supera 10 MB ({$size_mb} MB)\n";
+		$fails = 1;
+	}
+
+	return $fails;
 }
 
 /**
@@ -235,12 +328,39 @@ function hco_rest(): int {
 
 	foreach ( $pruebas as $rt ) {
 		$start = microtime( true );
-		$r     = wp_remote_get( $rt[1], array( 'timeout' => 10, 'sslverify' => false ) );
+		$r     = wp_remote_get( $rt[1], array( 'timeout' => 10 ) );
 		$ms    = round( ( microtime( true ) - $start ) * 1000 );
-		$code  = wp_remote_retrieve_response_code( $r );
-		$ok    = 200 === $code || 401 === $code;
 
-		printf( "  [%s] %-8s HTTP %s  %d ms\n", $ok ? 'OK' : '⚠️', $rt[0], $code, $ms );
+		// Un fallo de transporte no es «HTTP 0»: es que no hubo respuesta (health-check#57). Antes se
+		// pintaba un ⚠️ y **no** contaba como fallo, así que un endpoint inalcanzable dejaba la
+		// comprobación en verde.
+		if ( is_wp_error( $r ) ) {
+			printf( "  [❌] %-8s sin respuesta: %s  %d ms\n", $rt[0], $r->get_error_message(), $ms );
+			++$fails;
+			continue;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $r );
+		$tipo = (string) wp_remote_retrieve_header( $r, 'content-type' );
+		$cuerpo = json_decode( (string) wp_remote_retrieve_body( $r ), true );
+
+		// Un 401 con cuerpo JSON de WordPress REST (`rest_not_logged_in`) es un endpoint **protegido**.
+		// Un 401 con HTML es un WAF, un proxy o el servidor rechazando todo: no dice nada del endpoint,
+		// y antes se daba por bueno.
+		$protegido_de_verdad = in_array( $code, array( 401, 403 ), true )
+			&& false !== stripos( $tipo, 'application/json' )
+			&& is_array( $cuerpo )
+			&& isset( $cuerpo['code'] );
+
+		$ok = 200 === $code || $protegido_de_verdad;
+
+		$detalle = $protegido_de_verdad ? ' (protegido)' : '';
+
+		printf( "  [%s] %-8s HTTP %s%s  %d ms\n", $ok ? 'OK' : '❌', $rt[0], $code, $detalle, $ms );
+
+		if ( ! $ok ) {
+			++$fails;
+		}
 
 		if ( $ms > 2000 ) {
 			echo "  ⚠️  Respuesta lenta (>2s)\n";

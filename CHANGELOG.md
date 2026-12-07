@@ -1,3 +1,46 @@
+## 1.0.7 — 2026-12-07
+
+### Falsos verdes
+
+- **La protección REST ya no depende del modo (#47).** Era `hc_cfg`, que en modo local degrada un
+  fallo a WARN —y los WARN no hacen fallar el exit code—: un endpoint de administración **abierto**
+  en un sitio local pasaba el CI. Que un sitio sea local no hace menos grave que sus métricas estén en
+  abierto. Y se distingue «el sitio no responde» de «responde y no está protegido»: con `WP_Error` el
+  código era `''` y se leía igual que un endpoint desprotegido.
+- **El fallo de transporte cuenta (#57).** Un endpoint inalcanzable pintaba ⚠️ y **no** sumaba a los
+  fallos. Y un 401 solo cuenta como «protegido» si trae `Content-Type: application/json` **y** un
+  `code` de WP REST: un 401 con HTML es un WAF por delante y no dice nada del endpoint.
+
+### Memoria y barridos
+
+- **La cola del `debug.log`, no el fichero (#56).** `file()` cargaba el log entero para quedarse con
+  diez líneas; un `debug.log` de producción puede tener cientos de MB y la comprobación podía agotar
+  el `memory_limit`. Ahora se leen los últimos 256 KB con `fseek`. Y **cuenta**: un fatal reciente es
+  fallo, y cinco o más avisos también.
+- **El barrido de higiene, acotado (#52).** La marca `convoca-hygiene-ignore` exime **solo con
+  motivo** tras los dos puntos —el comentario ya lo decía, el código solo miraba si estaba—; límite de
+  2 MB por fichero; `SKIP_DOTS`; y `/dist/` y `/build/` fuera, como `/build-dir/`.
+
+### Rutas y datos
+
+- **El webroot del log de correo, bien comparado (#55).** `realpath()` de un directorio inexistente es
+  `false`, `strpos('', …)` da `false` y `0 !== false` es `true`: salía «fuera del webroot». Y
+  `/var/www/html2` contiene el prefijo `/var/www/html`, así que un directorio fuera salía «DENTRO».
+- **El destinatario se enmascara (#54).** La salida acaba en un log de CI o pegada en un chat; para
+  saber que se bloqueó un correo no hace falta saber a quién iba: `a***@asociacion.org`.
+
+### SQL y ejecución
+
+- **`SHOW TABLES LIKE` con `prepare` y `esc_like` (#51).** `_` es comodín de LIKE, así que una
+  instalación con prefijo no estándar daba falsos positivos; y el valor iba interpolado.
+- **`eval-file` lanza excepción en vez de `exit` (#61).** `exit` corta el proceso de WordPress a media
+  carga y se salta lo que otros plugins tengan pendiente al cerrar. WP-CLI captura la excepción y sale
+  con 1: el mismo resultado para quien mira, sin dejar nada a medias.
+
+### Pruebas
+
+158 pruebas, 364 aserciones.
+
 ## 1.0.6 — 2026-12-07
 
 ### Falsos verdes

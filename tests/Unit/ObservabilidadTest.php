@@ -288,9 +288,12 @@ final class ObservabilidadTest extends TestCase {
 	}
 
 	/**
-	 * Con `debug.log`, se cuentan los errores PHP de las últimas diez líneas.
+	 * Un fatal reciente en el log es un problema (health-check#56).
+	 *
+	 * Antes se contaban los errores de las últimas diez líneas y **no** se sumaban a los problemas:
+	 * la sección salía en verde con un `debug.log` lleno de fatales.
 	 */
-	public function test_los_errores_php_del_debug_log(): void {
+	public function test_un_fatal_en_el_log_es_un_problema(): void {
 		$this->apuntar_wp_content( $this->contenido );
 
 		$lineas = array();
@@ -298,22 +301,82 @@ final class ObservabilidadTest extends TestCase {
 			$lineas[] = sprintf( '[%02d] algo irrelevante', $i );
 		}
 		$lineas[] = '[13] PHP Fatal error: algo roto';
-		$lineas[] = '[14] PHP Warning: otro aviso';
 		file_put_contents( $this->contenido . '/debug.log', implode( "\n", $lineas ) . "\n" );
 
 		ob_start();
 		$problemas = hco_errores();
 		$salida    = (string) ob_get_clean();
 
-		$this->assertSame( 0, $problemas, 'un log pequeño no es un problema de tamaño' );
-		$this->assertStringContainsString( 'Errores PHP en últimas 10 líneas: 2', $salida );
+		$this->assertSame( 1, $problemas, 'un fatal es un problema' );
+		$this->assertStringContainsString( '1 fatales', $salida );
 	}
 
 	/**
-	 * Los endpoints se miden y un 401 cuenta como vivo (pide autenticación, el endpoint existe).
+	 * Un aviso suelto no pone el sitio en rojo; cinco sí.
+	 */
+	public function test_los_avisos_cuentan_con_umbral(): void {
+		$this->apuntar_wp_content( $this->contenido );
+
+		file_put_contents( $this->contenido . '/debug.log', "[1] PHP Deprecated: uno\n" );
+
+		ob_start();
+		$pocos = hco_errores();
+		ob_end_clean();
+
+		$this->assertSame( 0, $pocos, 'un `Deprecated` suelto no puede poner el sitio en rojo' );
+
+		$muchos = '';
+		for ( $i = 0; $i < 6; $i++ ) {
+			$muchos .= "[{$i}] PHP Warning: algo\n";
+		}
+		file_put_contents( $this->contenido . '/debug.log', $muchos );
+
+		ob_start();
+		$problemas = hco_errores();
+		$salida    = (string) ob_get_clean();
+
+		$this->assertSame( 1, $problemas, 'cinco o más avisos sí' );
+		$this->assertStringContainsString( 'avisos en la cola', $salida );
+	}
+
+	/**
+	 * La cola se lee sin cargar el fichero entero (health-check#56).
+	 */
+	public function test_la_cola_solo_lee_el_final(): void {
+		$ruta = $this->contenido . '/grande.log';
+
+		// 2 MB de relleno y una marca al final.
+		file_put_contents( $ruta, str_repeat( "relleno\n", 200000 ) . "ULTIMA LINEA\n" );
+
+		$lineas = hco_leer_cola( $ruta, 4096 );
+
+		// 4 KB de líneas de ocho bytes son ~512: lo que importa es que no sean las 200.000 del fichero.
+		$this->assertLessThan( 1000, count( $lineas ), 'se leen los últimos 4 KB, no los 2 MB' );
+		$this->assertSame( 'ULTIMA LINEA', end( $lineas ) );
+
+		// Y con la primera línea cortada de verdad: un fichero cuya cabecera no cabe en la ventana.
+		$ruta2 = $this->contenido . '/cortado.log';
+		file_put_contents( $ruta2, 'CABECERA MUY LARGA QUE NO CABE EN LA VENTANA DE LECTURA' . str_repeat( 'x', 5000 ) . "\nSEGUNDA\n" );
+
+		$lineas2 = hco_leer_cola( $ruta2, 2000 );
+
+		$this->assertSame( array( 'SEGUNDA' ), $lineas2, 'la cabecera a medias se descarta' );
+	}
+
+
+	/**
+	 * Los endpoints se miden y un 401 **con cuerpo REST** cuenta como vivo (health-check#57).
+	 *
+	 * Un 401 de WordPress REST viene con `Content-Type: application/json` y un `code`
+	 * (`rest_not_logged_in`): el endpoint existe y pide credenciales. Un 401 con HTML es un WAF o un
+	 * proxy rechazando todo, y eso no dice nada del endpoint.
 	 */
 	public function test_los_endpoints_rest_se_miden(): void {
-		$GLOBALS['hc_test']['respuesta_http'] = array( 'response' => array( 'code' => 401 ) );
+		$GLOBALS['hc_test']['respuesta_http'] = array(
+			'response' => array( 'code' => 401 ),
+			'headers'  => array( 'content-type' => 'application/json; charset=UTF-8' ),
+			'body'     => json_encode( array( 'code' => 'rest_not_logged_in', 'message' => 'No estás autenticado.' ) ),
+		);
 
 		ob_start();
 		$problemas = hco_rest();
@@ -321,8 +384,27 @@ final class ObservabilidadTest extends TestCase {
 
 		$this->assertSame( 0, $problemas );
 		$this->assertStringContainsString( 'HTTP 401', $salida );
-		$this->assertStringContainsString( '[OK]', $salida, 'un 401 es respuesta viva' );
+		$this->assertStringContainsString( 'protegido', $salida );
+		$this->assertStringContainsString( '[OK]', $salida, 'un 401 con cuerpo REST es respuesta viva' );
 		$this->assertCount( 2, (array) $GLOBALS['hc_test']['http'], 'se piden los dos endpoints de referencia' );
+	}
+
+	/**
+	 * Un 401 con HTML no es un endpoint protegido: es algo por delante diciendo que no.
+	 */
+	public function test_un_401_con_html_no_cuenta_como_vivo(): void {
+		$GLOBALS['hc_test']['respuesta_http'] = array(
+			'response' => array( 'code' => 401 ),
+			'headers'  => array( 'content-type' => 'text/html' ),
+			'body'     => '<html><body>401 Authorization Required</body></html>',
+		);
+
+		ob_start();
+		$problemas = hco_rest();
+		$salida    = (string) ob_get_clean();
+
+		$this->assertGreaterThan( 0, $problemas, 'un 401 sin cuerpo REST es un fallo' );
+		$this->assertStringContainsString( '[❌]', $salida );
 	}
 
 	/**
@@ -332,11 +414,12 @@ final class ObservabilidadTest extends TestCase {
 		$GLOBALS['hc_test']['respuesta_http'] = array( 'response' => array( 'code' => 500 ) );
 
 		ob_start();
-		hco_rest();
-		$salida = (string) ob_get_clean();
+		$problemas = hco_rest();
+		$salida    = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'HTTP 500', $salida );
-		$this->assertStringContainsString( '⚠️', $salida );
+		$this->assertStringContainsString( '[❌]', $salida );
+		$this->assertGreaterThan( 0, $problemas, 'un 500 tiene que contar como fallo' );
 		$this->assertSame( 10, $GLOBALS['hc_test']['http'][0]['args']['timeout'] );
 	}
 

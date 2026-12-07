@@ -259,13 +259,37 @@ final class CodigoFuenteTest extends TestCase {
 	}
 
 	/**
-	 * `vendor`, `node_modules` y `build-dir` no se escanean: son dependencias y código compilado.
+	 * La marca sin motivo **no** exime (health-check#52).
+	 *
+	 * El comentario del código decía «exige motivo en la misma línea», pero solo se miraba si la
+	 * cadena estaba: `convoca-hygiene-ignore` a secas abría una puerta para saltarse el check sin
+	 * explicar por qué.
+	 */
+	public function test_la_marca_sin_motivo_no_exime(): void {
+		putenv( 'CONVOCA_HYGIENE_CLIENTES=cliente-prohibido' );
+
+		$this->plugin(
+			'convoca-core/includes/Algo.php',
+			"<?php\n\$dominios[] = 'cliente-prohibido'; // convoca-hygiene-ignore\n"
+		);
+
+		ob_start();
+		hc_clean_code();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[FAIL] Higiene :: Sin cadenas de proyectos reales', $salida, 'sin motivo, no exime' );
+	}
+
+	/**
+	 * `vendor`, `node_modules`, `build-dir` y `dist` no se escanean: son dependencias y compilados.
 	 */
 	public function test_las_dependencias_no_se_escanean(): void {
 		putenv( 'CONVOCA_HYGIENE_CLIENTES=cliente-prohibido' );
 
 		$this->plugin( 'convoca-core/vendor/paquete/algo.php', "<?php\n\$x = 'cliente-prohibido';\n" );
 		$this->plugin( 'convoca-theme/build-dir/app.js', "const x = 'cliente-prohibido';\n" );
+		$this->plugin( 'convoca-theme/dist/app.js', "const x = 'cliente-prohibido';\n" );
+		$this->plugin( 'convoca-theme/build/app.js', "const x = 'cliente-prohibido';\n" );
 
 		ob_start();
 		hc_clean_code();
@@ -352,4 +376,16 @@ final class CodigoFuenteTest extends TestCase {
 		$this->assertStringContainsString( "basename(\$path) === 'higiene-clientes.txt'", $fuente );
 	}
 
+
+	/**
+	 * El destinatario del correo bloqueado se enmascara (health-check#54).
+	 */
+	public function test_el_destinatario_se_enmascara(): void {
+		$this->assertSame( 'a***@asociacion.org', hc_enmascarar_email( 'ana.lopez@asociacion.org' ) );
+		$this->assertSame( 'j***@treelogic.com', hc_enmascarar_email( 'jose.nieto@treelogic.com' ) );
+
+		// Lo que no es una dirección se deja como está: no hay nada que enmascarar.
+		$this->assertSame( 'sin-arroba', hc_enmascarar_email( 'sin-arroba' ) );
+		$this->assertSame( '@suelto', hc_enmascarar_email( '@suelto' ) );
+	}
 }
