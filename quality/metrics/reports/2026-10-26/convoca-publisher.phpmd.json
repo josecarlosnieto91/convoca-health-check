@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:46+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-facebook.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-facebook.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-facebook.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-facebook.php",
             "violations": [
                 {
                     "beginLine": 38,
@@ -88,8 +88,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-googlemybusiness.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-googlemybusiness.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-googlemybusiness.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-googlemybusiness.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -120,8 +120,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-linkedin.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-linkedin.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-linkedin.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-linkedin.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -139,8 +139,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-mastodon.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-mastodon.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-mastodon.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-mastodon.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -184,8 +184,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-telegram.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-telegram.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-telegram.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-telegram.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -203,8 +203,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-tiktok.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-tiktok.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-tiktok.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-tiktok.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -261,8 +261,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-twitter.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/channels\/class-twitter.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-twitter.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/channels\/class-twitter.php",
             "violations": [
                 {
                     "beginLine": 37,
@@ -280,8 +280,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-admin.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-admin.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-admin.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-admin.php",
             "violations": [
                 {
                     "beginLine": 22,
@@ -741,8 +741,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-dashboard.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-dashboard.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-dashboard.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-dashboard.php",
             "violations": [
                 {
                     "beginLine": 101,
@@ -760,8 +760,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-metabox.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-metabox.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-metabox.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-metabox.php",
             "violations": [
                 {
                     "beginLine": 34,
@@ -844,8 +844,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-notifications.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-notifications.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-notifications.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-notifications.php",
             "violations": [
                 {
                     "beginLine": 34,
@@ -902,8 +902,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-profile-store.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-profile-store.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-profile-store.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-profile-store.php",
             "violations": [
                 {
                     "beginLine": 135,
@@ -921,8 +921,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-publisher.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-publisher.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-publisher.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-publisher.php",
             "violations": [
                 {
                     "beginLine": 50,
@@ -1031,8 +1031,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-rest.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-rest.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-rest.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-rest.php",
             "violations": [
                 {
                     "beginLine": 30,
@@ -1089,8 +1089,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-retry.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-retry.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-retry.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-retry.php",
             "violations": [
                 {
                     "beginLine": 158,
@@ -1121,8 +1121,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-scheduler.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-publisher\/includes\/class-scheduler.php",
+            "file": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-scheduler.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-publisher\/includes\/class-scheduler.php",
             "violations": [
                 {
                     "beginLine": 63,

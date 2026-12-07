@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:44+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/admin\/class-admin-generador.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/admin\/class-admin-generador.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/admin\/class-admin-generador.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/admin\/class-admin-generador.php",
             "violations": [
                 {
                     "beginLine": 75,
@@ -49,8 +49,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Links.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Links.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Links.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Links.php",
             "violations": [
                 {
                     "beginLine": 282,
@@ -120,8 +120,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Payments.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Payments.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Payments.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Payments.php",
             "violations": [
                 {
                     "beginLine": 152,
@@ -191,8 +191,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Record_Actions.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Record_Actions.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Record_Actions.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Record_Actions.php",
             "violations": [
                 {
                     "beginLine": 157,
@@ -249,8 +249,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Settings.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Admin_Settings.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Settings.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Admin_Settings.php",
             "violations": [
                 {
                     "beginLine": 93,
@@ -450,8 +450,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Block_Gateway.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Block_Gateway.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Block_Gateway.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Block_Gateway.php",
             "violations": [
                 {
                     "beginLine": 37,
@@ -469,8 +469,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/CPT_Pago.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/CPT_Pago.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/CPT_Pago.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/CPT_Pago.php",
             "violations": [
                 {
                     "beginLine": 136,
@@ -527,8 +527,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Dashboard_Widget.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Dashboard_Widget.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Dashboard_Widget.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Dashboard_Widget.php",
             "violations": [
                 {
                     "beginLine": 54,
@@ -585,8 +585,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Diagnostic.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Diagnostic.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Diagnostic.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Diagnostic.php",
             "violations": [
                 {
                     "beginLine": 273,
@@ -682,8 +682,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/PDF_Exporter.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/PDF_Exporter.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/PDF_Exporter.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/PDF_Exporter.php",
             "violations": [
                 {
                     "beginLine": 90,
@@ -701,8 +701,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Payment_Handler.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Payment_Handler.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Payment_Handler.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Payment_Handler.php",
             "violations": [
                 {
                     "beginLine": 30,
@@ -1136,8 +1136,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Pending_Payments.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Pending_Payments.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Pending_Payments.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Pending_Payments.php",
             "violations": [
                 {
                     "beginLine": 154,
@@ -1155,8 +1155,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Receipt_View.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Receipt_View.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Receipt_View.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Receipt_View.php",
             "violations": [
                 {
                     "beginLine": 77,
@@ -1239,8 +1239,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Redsys_Client.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-gateway\/includes\/Redsys_Client.php",
+            "file": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Redsys_Client.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-gateway\/includes\/Redsys_Client.php",
             "violations": [
                 {
                     "beginLine": 618,

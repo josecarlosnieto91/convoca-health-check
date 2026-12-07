@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:48+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Admin.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Admin.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Admin.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Admin.php",
             "violations": [
                 {
                     "beginLine": 32,
@@ -23,8 +23,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Bm25.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Bm25.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Bm25.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Bm25.php",
             "violations": [
                 {
                     "beginLine": 60,
@@ -81,8 +81,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Export_Import.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Export_Import.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Export_Import.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Export_Import.php",
             "violations": [
                 {
                     "beginLine": 83,
@@ -178,8 +178,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Fusion.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Fusion.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Fusion.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Fusion.php",
             "violations": [
                 {
                     "beginLine": 49,
@@ -197,8 +197,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Graph_Builder.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Graph_Builder.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Graph_Builder.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Graph_Builder.php",
             "violations": [
                 {
                     "beginLine": 25,
@@ -216,8 +216,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Indexer.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Indexer.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Indexer.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Indexer.php",
             "violations": [
                 {
                     "beginLine": 150,
@@ -261,8 +261,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Installer.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Installer.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Installer.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Installer.php",
             "violations": [
                 {
                     "beginLine": 31,
@@ -293,8 +293,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Knowledge_Base.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Knowledge_Base.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Knowledge_Base.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Knowledge_Base.php",
             "violations": [
                 {
                     "beginLine": 157,
@@ -325,8 +325,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/REST_Controller.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/REST_Controller.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/REST_Controller.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/REST_Controller.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -344,8 +344,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Reranker.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Reranker.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Reranker.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Reranker.php",
             "violations": [
                 {
                     "beginLine": 57,
@@ -389,8 +389,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Searcher.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Searcher.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Searcher.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Searcher.php",
             "violations": [
                 {
                     "beginLine": 44,
@@ -525,8 +525,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Settings.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Settings.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Settings.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Settings.php",
             "violations": [
                 {
                     "beginLine": 93,
@@ -557,8 +557,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Starter_Pack.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Starter_Pack.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Starter_Pack.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Starter_Pack.php",
             "violations": [
                 {
                     "beginLine": 42,
@@ -576,8 +576,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Statistics.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Statistics.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Statistics.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Statistics.php",
             "violations": [
                 {
                     "beginLine": 58,
@@ -608,8 +608,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Widget.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/Widget.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Widget.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/Widget.php",
             "violations": [
                 {
                     "beginLine": 35,
@@ -627,8 +627,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/providers\/Posts_Provider.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/providers\/Posts_Provider.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/providers\/Posts_Provider.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/providers\/Posts_Provider.php",
             "violations": [
                 {
                     "beginLine": 121,
@@ -646,8 +646,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/providers\/WooCommerce_Provider.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-assistant\/includes\/providers\/WooCommerce_Provider.php",
+            "file": "\/home\/equipo\/repos\/convoca-assistant\/includes\/providers\/WooCommerce_Provider.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-assistant\/includes\/providers\/WooCommerce_Provider.php",
             "violations": [
                 {
                     "beginLine": 130,

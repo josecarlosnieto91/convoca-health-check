@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:50+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/admin\/class-admin-examen.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/admin\/class-admin-examen.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/admin\/class-admin-examen.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/admin\/class-admin-examen.php",
             "violations": [
                 {
                     "beginLine": 159,
@@ -62,8 +62,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/admin\/class-admin-fields.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/admin\/class-admin-fields.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/admin\/class-admin-fields.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/admin\/class-admin-fields.php",
             "violations": [
                 {
                     "beginLine": 226,
@@ -94,8 +94,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Attempts.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Attempts.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Attempts.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Attempts.php",
             "violations": [
                 {
                     "beginLine": 69,
@@ -165,8 +165,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/CPT_Curso.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/CPT_Curso.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/CPT_Curso.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/CPT_Curso.php",
             "violations": [
                 {
                     "beginLine": 79,
@@ -184,8 +184,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/CPT_Examen.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/CPT_Examen.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/CPT_Examen.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/CPT_Examen.php",
             "violations": [
                 {
                     "beginLine": 74,
@@ -203,8 +203,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/CPT_Matricula.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/CPT_Matricula.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/CPT_Matricula.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/CPT_Matricula.php",
             "violations": [
                 {
                     "beginLine": 58,
@@ -222,8 +222,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Certificate.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Certificate.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Certificate.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Certificate.php",
             "violations": [
                 {
                     "beginLine": 32,
@@ -267,8 +267,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Cohorts.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Cohorts.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Cohorts.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Cohorts.php",
             "violations": [
                 {
                     "beginLine": 49,
@@ -286,8 +286,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Course_Payment.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Course_Payment.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Course_Payment.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Course_Payment.php",
             "violations": [
                 {
                     "beginLine": 95,
@@ -305,8 +305,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Enrollment.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Enrollment.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Enrollment.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Enrollment.php",
             "violations": [
                 {
                     "beginLine": 118,
@@ -350,8 +350,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Exam_View.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Exam_View.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Exam_View.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Exam_View.php",
             "violations": [
                 {
                     "beginLine": 120,
@@ -369,8 +369,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Handlers.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Handlers.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Handlers.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Handlers.php",
             "violations": [
                 {
                     "beginLine": 17,
@@ -505,8 +505,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Installer.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Installer.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Installer.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Installer.php",
             "violations": [
                 {
                     "beginLine": 106,
@@ -524,8 +524,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Notifications.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Notifications.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Notifications.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Notifications.php",
             "violations": [
                 {
                     "beginLine": 39,
@@ -569,8 +569,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Pricing.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Pricing.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Pricing.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Pricing.php",
             "violations": [
                 {
                     "beginLine": 40,
@@ -588,8 +588,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Questions.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Questions.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Questions.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Questions.php",
             "violations": [
                 {
                     "beginLine": 41,
@@ -646,8 +646,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Shared_Bank.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Shared_Bank.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Shared_Bank.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Shared_Bank.php",
             "violations": [
                 {
                     "beginLine": 113,
@@ -691,8 +691,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Shortcodes.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Shortcodes.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Shortcodes.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Shortcodes.php",
             "violations": [
                 {
                     "beginLine": 263,
@@ -710,8 +710,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Task.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Task.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Task.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Task.php",
             "violations": [
                 {
                     "beginLine": 99,
@@ -755,8 +755,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Video.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-courses\/includes\/Video.php",
+            "file": "\/home\/equipo\/repos\/convoca-courses\/includes\/Video.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-courses\/includes\/Video.php",
             "violations": [
                 {
                     "beginLine": 157,

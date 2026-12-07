@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:48+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-license-generator\/convoca-license-generator.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-license-generator\/convoca-license-generator.php",
+            "file": "\/home\/equipo\/repos\/convoca-license-generator\/convoca-license-generator.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-license-generator\/convoca-license-generator.php",
             "violations": [
                 {
                     "beginLine": 130,

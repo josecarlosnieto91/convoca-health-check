@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:36+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin\/Andamiaje_Admin.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin\/Andamiaje_Admin.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin\/Andamiaje_Admin.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin\/Andamiaje_Admin.php",
             "violations": [
                 {
                     "beginLine": 121,
@@ -62,8 +62,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Analytics.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Analytics.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Analytics.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Analytics.php",
             "violations": [
                 {
                     "beginLine": 75,
@@ -198,8 +198,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Backup.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Backup.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Backup.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Backup.php",
             "violations": [
                 {
                     "beginLine": 49,
@@ -373,8 +373,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Entrada.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Entrada.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Entrada.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Entrada.php",
             "violations": [
                 {
                     "beginLine": 149,
@@ -444,8 +444,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Logs_List.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Logs_List.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Logs_List.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Logs_List.php",
             "violations": [
                 {
                     "beginLine": 113,
@@ -489,8 +489,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Setup_Wizard.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Setup_Wizard.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Setup_Wizard.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Setup_Wizard.php",
             "violations": [
                 {
                     "beginLine": 32,
@@ -716,8 +716,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Templates.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Admin_Templates.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Templates.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Admin_Templates.php",
             "violations": [
                 {
                     "beginLine": 51,
@@ -826,8 +826,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Blocks_Common.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Blocks_Common.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Blocks_Common.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Blocks_Common.php",
             "violations": [
                 {
                     "beginLine": 118,
@@ -845,8 +845,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Capabilities.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Capabilities.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Capabilities.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Capabilities.php",
             "violations": [
                 {
                     "beginLine": 40,
@@ -864,8 +864,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Email_Copy.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Email_Copy.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Email_Copy.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Email_Copy.php",
             "violations": [
                 {
                     "beginLine": 147,
@@ -909,8 +909,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Email_Layout.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Email_Layout.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Email_Layout.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Email_Layout.php",
             "violations": [
                 {
                     "beginLine": 63,
@@ -954,8 +954,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Hour_Ledger.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Hour_Ledger.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Hour_Ledger.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Hour_Ledger.php",
             "violations": [
                 {
                     "beginLine": 99,
@@ -999,8 +999,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Installer.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Installer.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Installer.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Installer.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -1031,8 +1031,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/License_Manager.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/License_Manager.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/License_Manager.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/License_Manager.php",
             "violations": [
                 {
                     "beginLine": 174,
@@ -1089,8 +1089,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Logger.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Logger.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Logger.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Logger.php",
             "violations": [
                 {
                     "beginLine": 70,
@@ -1134,8 +1134,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Mailer.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Mailer.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Mailer.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Mailer.php",
             "violations": [
                 {
                     "beginLine": 64,
@@ -1179,8 +1179,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Memory_Report.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Memory_Report.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Memory_Report.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Memory_Report.php",
             "violations": [
                 {
                     "beginLine": 130,
@@ -1198,8 +1198,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Migration_History.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Migration_History.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Migration_History.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Migration_History.php",
             "violations": [
                 {
                     "beginLine": 39,
@@ -1230,8 +1230,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Notifications.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Notifications.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Notifications.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Notifications.php",
             "violations": [
                 {
                     "beginLine": 246,
@@ -1249,8 +1249,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Push_Notifier.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Push_Notifier.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Push_Notifier.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Push_Notifier.php",
             "violations": [
                 {
                     "beginLine": 50,
@@ -1281,8 +1281,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Security_Monitor.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Security_Monitor.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Security_Monitor.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Security_Monitor.php",
             "violations": [
                 {
                     "beginLine": 125,
@@ -1313,8 +1313,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Signature.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Signature.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Signature.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Signature.php",
             "violations": [
                 {
                     "beginLine": 64,
@@ -1358,8 +1358,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/System_Checks.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/System_Checks.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/System_Checks.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/System_Checks.php",
             "violations": [
                 {
                     "beginLine": 47,
@@ -1403,8 +1403,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Utils.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Utils.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Utils.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Utils.php",
             "violations": [
                 {
                     "beginLine": 30,
@@ -1526,8 +1526,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Webhook_Manager.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/Webhook_Manager.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/Webhook_Manager.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/Webhook_Manager.php",
             "violations": [
                 {
                     "beginLine": 369,
@@ -1571,8 +1571,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/admin-appearance.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/admin-appearance.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/admin-appearance.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/admin-appearance.php",
             "violations": [
                 {
                     "beginLine": 140,
@@ -1629,8 +1629,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/admin-global-menu.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/admin-global-menu.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/admin-global-menu.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/admin-global-menu.php",
             "violations": [
                 {
                     "beginLine": 133,
@@ -1648,8 +1648,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/class-module-registry.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/class-module-registry.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/class-module-registry.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/class-module-registry.php",
             "violations": [
                 {
                     "beginLine": 65,
@@ -1667,8 +1667,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/event-meta.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/event-meta.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/event-meta.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/event-meta.php",
             "violations": [
                 {
                     "beginLine": 222,
@@ -1712,8 +1712,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-core\/includes\/front-shortcodes.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-core\/includes\/front-shortcodes.php",
+            "file": "\/home\/equipo\/repos\/convoca-core\/includes\/front-shortcodes.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-core\/includes\/front-shortcodes.php",
             "violations": [
                 {
                     "beginLine": 241,

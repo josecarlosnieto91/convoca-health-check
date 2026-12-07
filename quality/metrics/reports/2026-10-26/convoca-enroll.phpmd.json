@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:41+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-actividades.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-actividades.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-actividades.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-actividades.php",
             "violations": [
                 {
                     "beginLine": 158,
@@ -101,8 +101,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-checkin.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-checkin.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-checkin.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-checkin.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -146,8 +146,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluacion-fields.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluacion-fields.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluacion-fields.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluacion-fields.php",
             "violations": [
                 {
                     "beginLine": 42,
@@ -178,8 +178,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-editor.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-editor.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-editor.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-editor.php",
             "violations": [
                 {
                     "beginLine": 75,
@@ -223,8 +223,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-list.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-list.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-list.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-list.php",
             "violations": [
                 {
                     "beginLine": 45,
@@ -255,8 +255,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-meta-box.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-meta-box.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-meta-box.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-evaluaciones-meta-box.php",
             "violations": [
                 {
                     "beginLine": 41,
@@ -274,8 +274,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-inscripcion-form.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-inscripcion-form.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-inscripcion-form.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-inscripcion-form.php",
             "violations": [
                 {
                     "beginLine": 40,
@@ -332,8 +332,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-inscripciones.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-inscripciones.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-inscripciones.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-inscripciones.php",
             "violations": [
                 {
                     "beginLine": 139,
@@ -403,8 +403,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-logs.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-logs.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-logs.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-logs.php",
             "violations": [
                 {
                     "beginLine": 35,
@@ -448,8 +448,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-monitor-crm.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-monitor-crm.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-monitor-crm.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-monitor-crm.php",
             "violations": [
                 {
                     "beginLine": 56,
@@ -610,8 +610,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-page.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-page.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-page.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-page.php",
             "violations": [
                 {
                     "beginLine": 104,
@@ -694,8 +694,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-reports.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-reports.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-reports.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-reports.php",
             "violations": [
                 {
                     "beginLine": 30,
@@ -908,8 +908,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-settings.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-admin-settings.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-settings.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-admin-settings.php",
             "violations": [
                 {
                     "beginLine": 43,
@@ -1070,8 +1070,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-csv-exporter.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/admin\/class-csv-exporter.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-csv-exporter.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/admin\/class-csv-exporter.php",
             "violations": [
                 {
                     "beginLine": 37,
@@ -1102,8 +1102,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Activity_Reminder_Cron.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Activity_Reminder_Cron.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Activity_Reminder_Cron.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Activity_Reminder_Cron.php",
             "violations": [
                 {
                     "beginLine": 114,
@@ -1121,8 +1121,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Block_Inscripcion.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Block_Inscripcion.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Block_Inscripcion.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Block_Inscripcion.php",
             "violations": [
                 {
                     "beginLine": 45,
@@ -1140,8 +1140,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/CPT_Actividad.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/CPT_Actividad.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/CPT_Actividad.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/CPT_Actividad.php",
             "violations": [
                 {
                     "beginLine": 30,
@@ -1406,8 +1406,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/CPT_Inscripcion.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/CPT_Inscripcion.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/CPT_Inscripcion.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/CPT_Inscripcion.php",
             "violations": [
                 {
                     "beginLine": 236,
@@ -1425,8 +1425,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Checkin_Handler.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Checkin_Handler.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Checkin_Handler.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Checkin_Handler.php",
             "violations": [
                 {
                     "beginLine": 205,
@@ -1470,8 +1470,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Checkin_PWA.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Checkin_PWA.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Checkin_PWA.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Checkin_PWA.php",
             "violations": [
                 {
                     "beginLine": 208,
@@ -1489,8 +1489,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Email_Automation.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Email_Automation.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Email_Automation.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Email_Automation.php",
             "violations": [
                 {
                     "beginLine": 118,
@@ -1599,8 +1599,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Email_Queue.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Email_Queue.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Email_Queue.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Email_Queue.php",
             "violations": [
                 {
                     "beginLine": 103,
@@ -1644,8 +1644,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Enroll_Upgrade_Manager.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Enroll_Upgrade_Manager.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Enroll_Upgrade_Manager.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Enroll_Upgrade_Manager.php",
             "violations": [
                 {
                     "beginLine": 88,
@@ -1663,8 +1663,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Eval_Reminder_Cron.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Eval_Reminder_Cron.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Eval_Reminder_Cron.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Eval_Reminder_Cron.php",
             "violations": [
                 {
                     "beginLine": 40,
@@ -1734,8 +1734,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Google_Calendar.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Google_Calendar.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Google_Calendar.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Google_Calendar.php",
             "violations": [
                 {
                     "beginLine": 209,
@@ -1753,8 +1753,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Google_Photos.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Google_Photos.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Google_Photos.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Google_Photos.php",
             "violations": [
                 {
                     "beginLine": 284,
@@ -1772,8 +1772,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Maintenance.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Maintenance.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Maintenance.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Maintenance.php",
             "violations": [
                 {
                     "beginLine": 44,
@@ -1804,8 +1804,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Motor_Inscripcion.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Motor_Inscripcion.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Motor_Inscripcion.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Motor_Inscripcion.php",
             "violations": [
                 {
                     "beginLine": 32,
@@ -1914,8 +1914,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/PDF_Compromiso.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/PDF_Compromiso.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/PDF_Compromiso.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/PDF_Compromiso.php",
             "violations": [
                 {
                     "beginLine": 59,
@@ -1959,8 +1959,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Payment_Listener.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Payment_Listener.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Payment_Listener.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Payment_Listener.php",
             "violations": [
                 {
                     "beginLine": 50,
@@ -1978,8 +1978,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Rest_API.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Rest_API.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Rest_API.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Rest_API.php",
             "violations": [
                 {
                     "beginLine": 39,
@@ -2023,8 +2023,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Volunteer_Hour_Tracker.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Volunteer_Hour_Tracker.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Volunteer_Hour_Tracker.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Volunteer_Hour_Tracker.php",
             "violations": [
                 {
                     "beginLine": 42,
@@ -2081,8 +2081,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/WP_CLI_Migration.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/WP_CLI_Migration.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/WP_CLI_Migration.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/WP_CLI_Migration.php",
             "violations": [
                 {
                     "beginLine": 45,
@@ -2100,8 +2100,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Webhook_Dispatcher.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/includes\/Webhook_Dispatcher.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Webhook_Dispatcher.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/includes\/Webhook_Dispatcher.php",
             "violations": [
                 {
                     "beginLine": 189,
@@ -2132,8 +2132,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-blog-post-manager.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-blog-post-manager.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-blog-post-manager.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-blog-post-manager.php",
             "violations": [
                 {
                     "beginLine": 73,
@@ -2203,8 +2203,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-media-installer.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-media-installer.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-media-installer.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-media-installer.php",
             "violations": [
                 {
                     "beginLine": 50,
@@ -2222,8 +2222,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-media-logger.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-media-logger.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-media-logger.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-media-logger.php",
             "violations": [
                 {
                     "beginLine": 45,
@@ -2241,8 +2241,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-poster-engine.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-poster-engine.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-poster-engine.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-poster-engine.php",
             "violations": [
                 {
                     "beginLine": 65,
@@ -2338,8 +2338,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-template-defaults.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-template-defaults.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-template-defaults.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-template-defaults.php",
             "violations": [
                 {
                     "beginLine": 73,
@@ -2383,8 +2383,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-template-manager.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/class-template-manager.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-template-manager.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/media\/class-template-manager.php",
             "violations": [
                 {
                     "beginLine": 111,
@@ -2415,8 +2415,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/poster\/class-poster-layout.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/media\/poster\/class-poster-layout.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/media\/poster\/class-poster-layout.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/media\/poster\/class-poster-layout.php",
             "violations": [
                 {
                     "beginLine": 162,
@@ -2512,8 +2512,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/public\/class-form-inscripcion.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/public\/class-form-inscripcion.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/public\/class-form-inscripcion.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/public\/class-form-inscripcion.php",
             "violations": [
                 {
                     "beginLine": 146,
@@ -2557,8 +2557,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/public\/class-formulario-evaluacion.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/public\/class-formulario-evaluacion.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/public\/class-formulario-evaluacion.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/public\/class-formulario-evaluacion.php",
             "violations": [
                 {
                     "beginLine": 58,
@@ -2641,8 +2641,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-gbp-provider.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-gbp-provider.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-gbp-provider.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-gbp-provider.php",
             "violations": [
                 {
                     "beginLine": 54,
@@ -2699,8 +2699,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-meta-provider.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-meta-provider.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-meta-provider.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-meta-provider.php",
             "violations": [
                 {
                     "beginLine": 60,
@@ -2770,8 +2770,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-oauth.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-oauth.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-oauth.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-oauth.php",
             "violations": [
                 {
                     "beginLine": 46,
@@ -2789,8 +2789,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-publisher.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-publisher.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-publisher.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-publisher.php",
             "violations": [
                 {
                     "beginLine": 117,
@@ -2808,8 +2808,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-rest-api.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-rest-api.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-rest-api.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-rest-api.php",
             "violations": [
                 {
                     "beginLine": 39,
@@ -2905,8 +2905,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-scheduler.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-enroll\/social\/class-social-scheduler.php",
+            "file": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-scheduler.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-enroll\/social\/class-social-scheduler.php",
             "violations": [
                 {
                     "beginLine": 38,

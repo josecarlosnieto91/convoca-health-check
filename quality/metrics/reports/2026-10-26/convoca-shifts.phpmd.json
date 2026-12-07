@@ -4,8 +4,8 @@
     "timestamp": "2026-10-26T17:34:45+00:00",
     "files": [
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/Admin_Auditoria_Horas.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/Admin_Auditoria_Horas.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/Admin_Auditoria_Horas.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/Admin_Auditoria_Horas.php",
             "violations": [
                 {
                     "beginLine": 55,
@@ -23,8 +23,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/Convoca_Shifts_Upgrade_Manager.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/Convoca_Shifts_Upgrade_Manager.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/Convoca_Shifts_Upgrade_Manager.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/Convoca_Shifts_Upgrade_Manager.php",
             "violations": [
                 {
                     "beginLine": 85,
@@ -42,8 +42,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/Hour_Sync.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/Hour_Sync.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/Hour_Sync.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/Hour_Sync.php",
             "violations": [
                 {
                     "beginLine": 40,
@@ -87,8 +87,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/admin-estadisticas.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/admin-estadisticas.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/admin-estadisticas.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/admin-estadisticas.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -158,8 +158,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/admin-settings.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/admin-settings.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/admin-settings.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/admin-settings.php",
             "violations": [
                 {
                     "beginLine": 88,
@@ -190,8 +190,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/admin-turno-rapido.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/admin-turno-rapido.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/admin-turno-rapido.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/admin-turno-rapido.php",
             "violations": [
                 {
                     "beginLine": 136,
@@ -222,8 +222,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/blocks.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/blocks.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/blocks.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/blocks.php",
             "violations": [
                 {
                     "beginLine": 47,
@@ -280,8 +280,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/class-admin-status.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/class-admin-status.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/class-admin-status.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/class-admin-status.php",
             "violations": [
                 {
                     "beginLine": 117,
@@ -325,8 +325,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/class-admin-turno-editor.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/class-admin-turno-editor.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/class-admin-turno-editor.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/class-admin-turno-editor.php",
             "violations": [
                 {
                     "beginLine": 112,
@@ -409,8 +409,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/class-admin-turnos-list.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/class-admin-turnos-list.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/class-admin-turnos-list.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/class-admin-turnos-list.php",
             "violations": [
                 {
                     "beginLine": 215,
@@ -480,8 +480,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/cpt-turno.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/cpt-turno.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/cpt-turno.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/cpt-turno.php",
             "violations": [
                 {
                     "beginLine": 36,
@@ -850,8 +850,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/cron.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/cron.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/cron.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/cron.php",
             "violations": [
                 {
                     "beginLine": 63,
@@ -869,8 +869,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/importador.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/importador.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/importador.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/importador.php",
             "violations": [
                 {
                     "beginLine": 109,
@@ -966,8 +966,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/rest-api.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/rest-api.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/rest-api.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/rest-api.php",
             "violations": [
                 {
                     "beginLine": 23,
@@ -1167,8 +1167,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/semana-tipo.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/semana-tipo.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/semana-tipo.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/semana-tipo.php",
             "violations": [
                 {
                     "beginLine": 32,
@@ -1186,8 +1186,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/shortcodes.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/includes\/shortcodes.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/includes\/shortcodes.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/includes\/shortcodes.php",
             "violations": [
                 {
                     "beginLine": 116,
@@ -1257,8 +1257,8 @@
             ]
         },
         {
-            "file": "\/home\/josecnr91\/repos\/convoca-shifts\/phpstan-convoca-core.stub.php",
-            "relativePath": "\/home\/josecnr91\/repos\/convoca-shifts\/phpstan-convoca-core.stub.php",
+            "file": "\/home\/equipo\/repos\/convoca-shifts\/phpstan-convoca-core.stub.php",
+            "relativePath": "\/home\/equipo\/repos\/convoca-shifts\/phpstan-convoca-core.stub.php",
             "violations": [
                 {
                     "beginLine": 66,
