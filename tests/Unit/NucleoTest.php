@@ -195,6 +195,55 @@ final class NucleoTest extends TestCase {
 	}
 
 	/**
+	 * En modo local no hay servidor web detrás de la URL: la protección se mide despachando la petición
+	 * dentro de WordPress, que es donde vive el permiso de la ruta.
+	 */
+	public function test_en_modo_local_la_proteccion_se_mide_por_dentro(): void {
+		$GLOBALS['hc_local']                  = true;
+		$GLOBALS['hc_test']['respuesta_rest'] = 401;
+
+		ob_start();
+		hc_core();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[PASS] Core :: REST /admin/metrics protegido', $salida );
+		$this->assertStringContainsString( 'HTTP 401 (interno)', $salida );
+		$this->assertSame( '/convoca/v1/admin/metrics', $GLOBALS['hc_test']['rest'][0]['route'] ?? '', 'se pregunta por la ruta real' );
+	}
+
+	/**
+	 * Y un 200 dentro de WordPress es un fallo: un endpoint de administración en abierto no lo tapa
+	 * que el entorno sea local.
+	 */
+	public function test_en_modo_local_un_metrics_abierto_es_un_fallo(): void {
+		$GLOBALS['hc_local']                  = true;
+		$GLOBALS['hc_test']['respuesta_rest'] = 200;
+
+		ob_start();
+		hc_core();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[FAIL] Core :: REST /admin/metrics protegido', $salida );
+		$this->assertStringContainsString( 'HTTP 200', $salida );
+	}
+
+	/**
+	 * Si la ruta no está registrada, el chequeo falla con el motivo y **no revienta**: un `WP_Error`
+	 * no tiene `get_status()`.
+	 */
+	public function test_en_modo_local_sin_ruta_es_un_fallo_explicado(): void {
+		$GLOBALS['hc_local']                  = true;
+		$GLOBALS['hc_test']['respuesta_rest'] = new \WP_Error( 'rest_no_route', 'No route was found.' );
+
+		ob_start();
+		hc_core();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[FAIL] Core :: REST /admin/metrics protegido', $salida );
+		$this->assertStringContainsString( 'ruta no registrada', $salida );
+	}
+
+	/**
 	 * Los contadores del limitador se BORRAN al terminar.
 	 *
 	 * El chequeo pasa cada día por la instalación: si dejara sus contadores, la segunda pasada encontraría los

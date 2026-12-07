@@ -968,3 +968,111 @@ if ( ! class_exists( 'WP_Error' ) ) {
 		return $cosa instanceof WP_Error;
 	}
 }
+
+if ( ! class_exists( 'WP_REST_Request' ) ) {
+	/**
+	 * Petición REST mínima: método y ruta.
+	 */
+	class WP_REST_Request {
+
+		/**
+		 * Método.
+		 *
+		 * @var string
+		 */
+		private string $metodo;
+
+		/**
+		 * Ruta.
+		 *
+		 * @var string
+		 */
+		private string $ruta;
+
+		/**
+		 * Constructor.
+		 *
+		 * @param string $metodo Método HTTP.
+		 * @param string $ruta   Ruta.
+		 */
+		public function __construct( $metodo = 'GET', $ruta = '' ) {
+			$this->metodo = (string) $metodo;
+			$this->ruta   = (string) $ruta;
+		}
+
+		/**
+		 * Método.
+		 *
+		 * @return string
+		 */
+		public function get_method() {
+			return $this->metodo;
+		}
+
+		/**
+		 * Ruta.
+		 *
+		 * @return string
+		 */
+		public function get_route() {
+			return $this->ruta;
+		}
+	}
+}
+
+if ( ! class_exists( 'WP_REST_Response' ) ) {
+	/**
+	 * Respuesta REST mínima: el código de estado.
+	 */
+	class WP_REST_Response {
+
+		/**
+		 * Código.
+		 *
+		 * @var int
+		 */
+		private int $estado;
+
+		/**
+		 * Constructor.
+		 *
+		 * @param int $estado Código HTTP.
+		 */
+		public function __construct( $estado = 200 ) {
+			$this->estado = (int) $estado;
+		}
+
+		/**
+		 * Código.
+		 *
+		 * @return int
+		 */
+		public function get_status() {
+			return $this->estado;
+		}
+	}
+}
+
+if ( ! function_exists( 'rest_do_request' ) ) {
+	/**
+	 * Despacha la petición dentro de WordPress y devuelve lo que diga `respuesta_rest`.
+	 *
+	 * @param WP_REST_Request $peticion Petición.
+	 * @return WP_REST_Response
+	 */
+	function rest_do_request( $peticion ) {
+		hc_test_store();
+		$GLOBALS['hc_test']['rest'][] = array(
+			'method' => $peticion->get_method(),
+			'route'  => $peticion->get_route(),
+		);
+
+		$respuesta = $GLOBALS['hc_test']['respuesta_rest'] ?? 401;
+
+		if ( $respuesta instanceof WP_Error ) {
+			return $respuesta;
+		}
+
+		return new WP_REST_Response( (int) $respuesta );
+	}
+}

@@ -388,16 +388,35 @@ function hc_core() {
     //
     // Y se distingue «el sitio no responde» de «responde y no está protegido»: con `WP_Error` el
     // código era `''`, así que un sitio caído se leía igual que un endpoint desprotegido.
-    $r = wp_remote_get(home_url('/wp-json/convoca/v1/admin/metrics'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-
+    //
+    // En modo local no hay servidor web detrás de `home_url()`: preguntar por HTTP medía el servidor,
+    // no la protección, y el CI se quedaba en rojo por un puerto cerrado. Ahí se despacha la petición
+    // DENTRO de WordPress (`rest_do_request`), que es donde vive el permiso de la ruta.
     $protegido = false;
+    $detalle   = '';
 
-    if (is_wp_error($r)) {
-        $detalle = 'sin respuesta: ' . $r->get_error_message();
+    if ( $GLOBALS['hc_local'] && function_exists( 'rest_do_request' ) && class_exists( 'WP_REST_Request' ) ) {
+        $respuesta = rest_do_request( new \WP_REST_Request( 'GET', '/convoca/v1/admin/metrics' ) );
+
+        // Sin la ruta registrada, WordPress devuelve un `WP_Error`, no una respuesta con código: leerle
+        // `get_status()` sería un fatal dentro del propio chequeo.
+        if ( is_wp_error( $respuesta ) ) {
+            $detalle = 'ruta no registrada: ' . $respuesta->get_error_message();
+        } else {
+            $code      = (int) $respuesta->get_status();
+            $protegido = in_array( $code, [401, 403], true );
+            $detalle   = 'HTTP ' . $code . ' (interno)';
+        }
     } else {
-        $code      = (int) wp_remote_retrieve_response_code($r);
-        $protegido = in_array($code, [401, 403], true);
-        $detalle   = 'HTTP ' . $code;
+        $r = wp_remote_get(home_url('/wp-json/convoca/v1/admin/metrics'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
+
+        if (is_wp_error($r)) {
+            $detalle = 'sin respuesta: ' . $r->get_error_message();
+        } else {
+            $code      = (int) wp_remote_retrieve_response_code($r);
+            $protegido = in_array($code, [401, 403], true);
+            $detalle   = 'HTTP ' . $code;
+        }
     }
 
     hc_out('Core', 'REST /admin/metrics protegido', $protegido, $detalle);

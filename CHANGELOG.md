@@ -1,3 +1,13 @@
+## 1.0.8 — 2026-12-07
+
+### El chequeo que medía el servidor en vez del permiso
+
+- **La protección REST se mide por dentro cuando no hay servidor (#47, #61).** En modo local el check
+  pedía `home_url()` por HTTP: en el CI no hay servidor detrás, así que el resultado era «sin
+  respuesta» y el job se quedaba en rojo por un puerto cerrado, no por un defecto del producto. En
+  modo local se despacha la petición con `rest_do_request()`, que es donde vive el permiso de la
+  ruta; si la ruta no está registrada, se informa del motivo (un `WP_Error` no tiene `get_status()`).
+
 ## 1.0.7 — 2026-12-07
 
 ### Falsos verdes
