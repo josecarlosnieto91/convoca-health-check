@@ -11,7 +11,7 @@ Distingue:
 """
 import os, re, json
 
-WS = os.environ.get("WS", "/home/josecnr91/.openclaw/workspace")
+WS = os.environ.get("WS", os.path.expanduser("~/repos"))
 REPOS = ["convoca-core", "convoca-members", "convoca-enroll", "convoca-gateway",
          "convoca-shifts", "convoca-publisher", "convoca-assistant", "convoca-theme"]
 

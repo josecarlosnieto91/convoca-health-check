@@ -38,7 +38,7 @@ CORREO_LOTE="qa-concurrencia-lote-$SELLO@example.org"
 # rechazaría el lote por «ya existe una inscripción con este DNI» —y haría bien—, y el guion mediría
 # otra cosa creyendo que mide la carrera. (Fue el cuarto tropiezo propio con este arnés.)
 DNI_UNO="12345678Z"
-DNI_LOTE="87654321X"
+DNI_LOTE="00000000T"
 FALLOS=0
 
 wp_remoto() { ssh -o ConnectTimeout=20 "$SITIO_HOST" "sudo -u $SITIO_USUARIO wp --path=$SITIO_RUTA $*" 2>&1; }
