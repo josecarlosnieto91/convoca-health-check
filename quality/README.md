@@ -16,6 +16,10 @@ Artefactos del goal `~/.hermes/goals/convoca-terminado-y-seguridad.md`.
 | `ci-gate.sh` | Puerta de CI con **ratchet**: falla solo si un número sube respecto a `.quality/baseline.json`. |
 | `baseline/YYYY-MM-DD/` | Línea base fechada: un JSON por repo, `summary.json`, `RESUMEN.md` e informes. |
 
+El stack local de Sonar está **parado a propósito desde el 13/12/2026**: su último análisis es del
+26/10/2026, no lo llama el CI y ocupaba 1,2 GiB de RAM. Cómo se levanta y cómo se analiza, en
+`sonar/README.md`.
+
 La puerta de CI se publica como workflow reutilizable en `.github/workflows/quality.yml`; cada repo la llama:
 
 ```yaml
