@@ -70,6 +70,7 @@
   },
   "convoca-core": {
     "hooks": [
+      "convoca_activar_cola_de_correo",
       "convoca_admin_appearance_url",
       "convoca_can_credit_hours",
       "convoca_cifrado_clave",
@@ -79,6 +80,7 @@
       "convoca_core_aterrizar_en_panel",
       "convoca_core_avisos_permitidos",
       "convoca_core_salud_excluir",
+      "convoca_dashboard_pendientes",
       "convoca_document_theme",
       "convoca_email_copy_enabled",
       "convoca_email_copy_payload",
@@ -102,6 +104,8 @@
       "convoca_log_purge",
       "convoca_log_retention_days",
       "convoca_logger_rate_limit_max",
+      "convoca_mail_entregado",
+      "convoca_mail_retry",
       "convoca_member_created",
       "convoca_member_identity",
       "convoca_member_plans",
@@ -123,6 +127,8 @@
       "convoca_payment_receipt",
       "convoca_pdf_allowed_html",
       "convoca_pdf_html_safe_keys",
+      "convoca_plaza_promovida",
+      "convoca_plazas_caducadas",
       "convoca_rate_limit_purge",
       "convoca_register_module",
       "convoca_security_digest",
@@ -143,6 +149,15 @@
       "convoca_wizard_system_pages"
     ],
     "hooks_detail": {
+      "convoca_activar_cola_de_correo": {
+        "files": [
+          "includes/Mailer.php"
+        ],
+        "listens": true,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_admin_appearance_url": {
         "files": [
           "includes/admin-appearance.php"
@@ -220,6 +235,16 @@
           "includes/Admin_Entrada.php"
         ],
         "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_dashboard_pendientes": {
+        "files": [
+          "includes/Admin_Analytics.php",
+          "includes/Mail_Queue.php"
+        ],
+        "listens": true,
         "fires": true,
         "deprecated": false,
         "replaced_by": ""
@@ -432,6 +457,24 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_mail_entregado": {
+        "files": [
+          "includes/Mail_Queue.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_mail_retry": {
+        "files": [
+          "includes/Mail_Queue.php"
+        ],
+        "listens": true,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_member_created": {
         "files": [
           "includes/Notifications.php"
@@ -623,6 +666,24 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_plaza_promovida": {
+        "files": [
+          "includes/Plazas.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_plazas_caducadas": {
+        "files": [
+          "convoca-core.php"
+        ],
+        "listens": true,
+        "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_rate_limit_purge": {
         "files": [
           "convoca-core.php"
@@ -802,6 +863,7 @@
     "hooks": [
       "convoca_after_horas_voluntario_actualizadas",
       "convoca_asistencia_cambiada",
+      "convoca_dashboard_pendientes",
       "convoca_enroll_activity_reminder",
       "convoca_enroll_adjuntar_ics",
       "convoca_enroll_aportacion_label",
@@ -842,6 +904,9 @@
       "convoca_inscripcion_sin_js_email",
       "convoca_inscripcion_sin_js_telefono",
       "convoca_panel_sin_js_email",
+      "convoca_plaza_promovida",
+      "convoca_poster_color",
+      "convoca_poster_color_secundario",
       "convoca_social_publish",
       "convoca_social_token_healthcheck",
       "convoca_system_checks"
@@ -864,6 +929,15 @@
         "fires": false,
         "deprecated": true,
         "replaced_by": "convoca_enroll_asistencia_cambiada"
+      },
+      "convoca_dashboard_pendientes": {
+        "files": [
+          "includes/CPT_Inscripcion.php"
+        ],
+        "listens": true,
+        "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
       },
       "convoca_enroll_activity_reminder": {
         "files": [
@@ -977,7 +1051,7 @@
       },
       "convoca_enroll_form_en_ficha": {
         "files": [
-          "includes/CPT_Actividad.php"
+          "includes/Inscripcion_Entrada.php"
         ],
         "listens": false,
         "fires": true,
@@ -1235,6 +1309,33 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_plaza_promovida": {
+        "files": [
+          "includes/Plazas_Enroll.php"
+        ],
+        "listens": true,
+        "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_poster_color": {
+        "files": [
+          "media/class-poster-editorial-renderer.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_poster_color_secundario": {
+        "files": [
+          "media/class-poster-editorial-renderer.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_social_publish": {
         "files": [
           "convoca-enroll.php"
@@ -1288,6 +1389,7 @@
   },
   "convoca-gateway": {
     "hooks": [
+      "convoca_dashboard_pendientes",
       "convoca_gateway_bank_entity",
       "convoca_gateway_expiry_notice",
       "convoca_gateway_payment_completed",
@@ -1312,6 +1414,15 @@
       "convoca_system_checks"
     ],
     "hooks_detail": {
+      "convoca_dashboard_pendientes": {
+        "files": [
+          "convoca-gateway.php"
+        ],
+        "listens": true,
+        "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_gateway_bank_entity": {
         "files": [
           "includes/Payment_Handler.php",
@@ -1336,7 +1447,7 @@
         "files": [
           "convoca-gateway.php",
           "includes/Pago_Cobros.php",
-          "includes/Email_Notifications.php"
+          "includes/Dashboard_Widget.php"
         ],
         "listens": true,
         "fires": true,
@@ -1346,8 +1457,8 @@
       "convoca_gateway_payment_failed": {
         "files": [
           "includes/Pago_Cobros.php",
-          "includes/Email_Notifications.php",
-          "includes/Payment_Handler.php"
+          "includes/Payment_Handler.php",
+          "includes/Email_Notifications.php"
         ],
         "listens": true,
         "fires": true,
@@ -1538,6 +1649,7 @@
       "convoca_can_credit_hours",
       "convoca_cursos_para_socio",
       "convoca_daily_event",
+      "convoca_dashboard_pendientes",
       "convoca_datos_socio",
       "convoca_documento_horas",
       "convoca_email_bienvenida",
@@ -1562,6 +1674,7 @@
       "convoca_member_states",
       "convoca_member_unsubscribe_request",
       "convoca_members_alta_document_url",
+      "convoca_members_area_url",
       "convoca_members_auto_renewal_completed",
       "convoca_members_auto_renewal_created",
       "convoca_members_certificado_validez_anios",
@@ -1605,6 +1718,7 @@
       "convoca_members_renewal_reminder_sent",
       "convoca_members_sensitive_meta",
       "convoca_members_unsubscribe_request",
+      "convoca_members_url_renovar",
       "convoca_mi_area_links",
       "convoca_miembro_creado",
       "convoca_miembro_cuota_pagada",
@@ -1667,6 +1781,15 @@
       "convoca_daily_event": {
         "files": [
           "includes/Cron_Manager.php"
+        ],
+        "listens": true,
+        "fires": false,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_dashboard_pendientes": {
+        "files": [
+          "convoca-members.php"
         ],
         "listens": true,
         "fires": false,
@@ -1885,6 +2008,15 @@
       "convoca_members_alta_document_url": {
         "files": [
           "includes/Identidad.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_members_area_url": {
+        "files": [
+          "public/class-mi-area.php"
         ],
         "listens": false,
         "fires": true,
@@ -2288,6 +2420,15 @@
       "convoca_members_unsubscribe_request": {
         "files": [
           "includes/Rest_API.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_members_url_renovar": {
+        "files": [
+          "public/class-mi-area.php"
         ],
         "listens": false,
         "fires": true,

@@ -9,7 +9,7 @@
 
 | Recurso | Cantidad |
 |---------|----------|
-| Hooks | 279 |
+| Hooks | 293 |
 | Shortcodes | 29 |
 
 ## Shortcodes
