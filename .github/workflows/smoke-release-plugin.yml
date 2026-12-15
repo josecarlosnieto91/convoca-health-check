@@ -1,0 +1,175 @@
+# Smoke del PAQUETE PUBLICADO de un plugin Convoca.
+#
+# Por qué existe: el CI del plugin mide el árbol del repositorio y el release verifica que el ZIP
+# tiene vendor/ y la versión. Ninguno de los dos instala el ZIP. Lo que se instala en los sitios es
+# el asset publicado, y ahí es donde puede faltar un fichero, una ruta o una tabla. Este flujo baja
+# el ZIP del release de TODOS los plugins (el objetivo en su tag; el resto en su último release),
+# monta un WordPress limpio con MariaDB, los instala con `wp plugin install`, activa el tema y
+# ejecuta el smoke: activación, versiones, health-check, HTTP real (portada, REST, panel con
+# sesión) y debug.log sin fatales.
+#
+# Uso desde el repo del plugin (después del job de release):
+#
+#   smoke:
+#     needs: release
+#     uses: josecarlosnieto91/convoca-health-check/.github/workflows/smoke-release-plugin.yml@main
+#     with:
+#       slug: convoca-enroll
+#       tag: ${{ inputs.tag || github.ref_name }}
+#       admin_page: convoca-enroll
+#       namespace: convoca-enroll/v1
+#
+# Los repos son públicos: el GITHUB_TOKEN del llamador basta para leer los releases de los demás.
+name: Smoke del paquete publicado
+
+on:
+  workflow_call:
+    inputs:
+      slug:
+        description: Slug del plugin que se acaba de publicar
+        required: true
+        type: string
+      tag:
+        description: Tag publicado (vX.Y.Z)
+        required: true
+        type: string
+      admin_page:
+        description: Slug de una página del panel del plugin (admin.php?page=…), opcional
+        required: false
+        type: string
+        default: ''
+      namespace:
+        description: Namespace REST que debe registrar el plugin (ej. convoca-enroll/v1), opcional
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Instalar el ZIP publicado y arrancarlo
+    runs-on: ubuntu-latest
+    env:
+      WP_VERSION: '7.1.3'
+      SLUG: ${{ inputs.slug }}
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    services:
+      mysql:
+        image: mariadb:11.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout de convoca-health-check (script de smoke y batería)
+        uses: actions/checkout@v4
+        with:
+          repository: josecarlosnieto91/convoca-health-check
+          path: health
+
+      - name: Setup PHP + WP-CLI
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, gd, mysqli, zip, curl
+          tools: wp-cli
+
+      - name: Instalar WP-CLI (respaldo si setup-php falla)
+        run: |
+          if ! command -v wp >/dev/null 2>&1; then
+            for i in 1 2 3; do
+              curl -fsSL --retry 3 -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && break
+              sleep 5
+            done
+            chmod +x /tmp/wp-cli.phar
+            sudo mv /tmp/wp-cli.phar /usr/local/bin/wp
+          fi
+          wp --info
+
+      - name: Descargar el ZIP de release (el objetivo y el resto del ecosistema)
+        run: |
+          set -euo pipefail
+          ZIPS="$RUNNER_TEMP/zips"
+          mkdir -p "$ZIPS"
+          # El objetivo tiene que estar publicado en el tag exacto que se acaba de publicar.
+          gh release download "$TAG" -R "josecarlosnieto91/$SLUG" --pattern '*.zip' --dir "$ZIPS"
+          for repo in convoca-core convoca-members convoca-gateway convoca-shifts convoca-publisher convoca-assistant convoca-theme; do
+            [ "$repo" = "$SLUG" ] && continue
+            OTRO_TAG="$(gh release view -R "josecarlosnieto91/$repo" --json tagName -q .tagName)"
+            echo "$repo → $OTRO_TAG"
+            gh release download "$OTRO_TAG" -R "josecarlosnieto91/$repo" --pattern '*.zip' --dir "$ZIPS"
+          done
+          ls -la "$ZIPS"
+          test -f "$ZIPS/$SLUG-${TAG#v}.zip" || { echo "::error::no está el asset $SLUG-${TAG#v}.zip en el release $TAG"; exit 1; }
+
+      - name: Montar un WordPress limpio con el paquete
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wp" "$RUNNER_TEMP/smoke"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wordpress.zip" "https://wordpress.org/wordpress-${WP_VERSION}.zip"
+          unzip -q "$RUNNER_TEMP/wordpress.zip" -d "$RUNNER_TEMP/smoke"
+          echo "WP_PATH=$RUNNER_TEMP/smoke/wordpress" >> "$GITHUB_ENV"
+          wp config create --path="$RUNNER_TEMP/smoke/wordpress" --dbname=wordpress \
+            --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+          wp config set WP_DEBUG true --raw --path="$RUNNER_TEMP/smoke/wordpress"
+          wp config set WP_DEBUG_LOG true --raw --path="$RUNNER_TEMP/smoke/wordpress"
+          wp config set WP_DEBUG_DISPLAY false --raw --path="$RUNNER_TEMP/smoke/wordpress"
+          # Sin comprobaciones de actualización: la prueba mide el paquete, no la red de wp.org.
+          wp config set WP_HTTP_BLOCK_EXTERNAL true --raw --path="$RUNNER_TEMP/smoke/wordpress"
+          wp config set WP_ACCESSIBLE_HOSTS '127.0.0.1,localhost' --path="$RUNNER_TEMP/smoke/wordpress"
+          wp config set DISABLE_WP_CRON true --raw --path="$RUNNER_TEMP/smoke/wordpress"
+          wp core install --path="$RUNNER_TEMP/smoke/wordpress" --url=http://127.0.0.1:8899 \
+            --title="Convoca Smoke" --admin_user=admin --admin_password=SmokeAdmin123 \
+            --admin_email=smoke@example.org --skip-email
+          wp rewrite structure '/%postname%/' --path="$RUNNER_TEMP/smoke/wordpress"
+
+      - name: Smoke del paquete publicado
+        env:
+          # Entradas del workflow_call, por entorno y no interpoladas en el script.
+          ADMIN_PAGE: ${{ inputs.admin_page }}
+          NAMESPACE: ${{ inputs.namespace }}
+        run: |
+          set -euo pipefail
+          ZIPS="$RUNNER_TEMP/zips"
+          EXPECT=""
+          for z in "$ZIPS"/*.zip; do
+            base="$(basename "$z")"
+            ver="${base%.zip}"; ver="${ver##*-}"
+            if [[ "$base" =~ ^convoca-[0-9] ]]; then
+              THEME_EXPECT="convoca=$ver"
+            else
+              slug="${base%-*.zip}"
+              EXPECT="${EXPECT:+$EXPECT,}$slug=$ver"
+            fi
+          done
+          echo "plugins: $EXPECT"
+          echo "tema: $THEME_EXPECT"
+          WP_BIN="$(command -v wp)"
+          echo "wp-cli: $WP_BIN"
+          bash health/scripts/smoke-release-plugin.sh \
+            --wp-path "$WP_PATH" \
+            --wp-cli "$WP_BIN" \
+            --zips "$ZIPS" \
+            --expect "$EXPECT" \
+            --theme-expect "$THEME_EXPECT" \
+            --admin-page "$ADMIN_PAGE" \
+            --namespace "$NAMESPACE" \
+            --health-check health
+
+      - name: Subir el debug.log si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-debug-log
+          path: ${{ runner.temp }}/smoke/wordpress/wp-content/debug.log
+          if-no-files-found: ignore

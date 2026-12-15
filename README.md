@@ -156,6 +156,20 @@ cobertura. Lo que se verifica es la batería misma:
 npm test               # e2e con Playwright (e2e/)
 ```
 
+## Smoke del paquete publicado
+
+El CI del plugin mide el árbol del repositorio y el release mide que el ZIP lleve `vendor/` y la
+versión; ninguno **instala** el ZIP. `scripts/smoke-release-plugin.sh` (llamado por
+`.github/workflows/smoke-release-plugin.yml`, `workflow_call`) instala en un WordPress limpio con
+MariaDB los ZIP publicados de todo el ecosistema y comprueba: plugins activos con la versión del
+tag, temas, la batería `health-check.php --local` sin FAILs, HTTP real (portada, login, `/wp-json/`
+con los namespaces `convoca/*`, panel de administración con sesión de verdad) y el `debug.log` sin
+`PHP Fatal`/`Parse`. Se engancha al `release.yml` de cada plugin como job `smoke` con
+`needs: release`; en convoca-enroll es el primero.
+
+En local, desde convoca-dev: `scripts/smoke-artefacto.sh [slug] [tag]` hace lo mismo contra un
+contenedor desechable y la base `convoca_smoke`.
+
 ## Versión
 
 La versión vive en `package.json` (`version`), no en una cabecera de plugin: `bin/verificar-version.sh`
