@@ -121,6 +121,21 @@ PHP;
 
 	#[RunInSeparateProcess]
 	#[PreserveGlobalState( false )]
+	public function test_en_modo_safe_avisa_y_no_crea_datos(): void {
+		$this->definir_dobles();
+		$GLOBALS['hc_safe'] = true;
+
+		ob_start();
+		hc_publisher();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( 'Cuenta en observar deja fila observado', $salida );
+		$this->assertStringContainsString( '[WARN] Publisher :: Flujos con datos de prueba', $salida );
+		$this->assertSame( array(), $GLOBALS['hc_test']['borrados'] ?? array(), 'en modo safe no se crea ni borra nada' );
+	}
+
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
 	public function test_sin_fila_ni_historial_es_fallo(): void {
 		$this->definir_dobles();
 		$GLOBALS['hc_test']['filas_obs'] = '0';
