@@ -155,6 +155,11 @@ jobs:
       - name: Contrato del guardián de lo desplegado (parser)
         run: python3 health/scripts/check-desplegado_test.py
 
+      # El guardián del smoke distingue job verde, job ausente (lane desaparecido), job rojo, repo sin
+      # release.yml (no aplica) y tag sin run. Se prueba con fixtures (--offline), sin tocar GitHub.
+      - name: Contrato del guardián del smoke del release
+        run: python3 health/scripts/check-smoke-releases_test.py
+
       - name: Contrato del guardián de higiene de datos
         run: python3 health/scripts/check-data-hygiene_test.py
 
