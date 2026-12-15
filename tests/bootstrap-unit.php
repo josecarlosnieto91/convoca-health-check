@@ -168,6 +168,51 @@ if ( ! function_exists( 'get_option' ) ) {
 	}
 }
 
+if ( ! function_exists( 'update_option' ) ) {
+	/**
+	 * Guarda una opción en el almacén de la prueba.
+	 *
+	 * @param string $nombre Nombre.
+	 * @param mixed  $valor  Valor.
+	 * @return bool
+	 */
+	function update_option( $nombre, $valor, $autoload = false ) {
+		hc_test_store();
+		unset( $autoload );
+		$GLOBALS['hc_test']['opciones'][ $nombre ] = $valor;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'delete_option' ) ) {
+	/**
+	 * Borra una opción del almacén de la prueba.
+	 *
+	 * @param string $nombre Nombre.
+	 * @return bool
+	 */
+	function delete_option( $nombre ) {
+		hc_test_store();
+		unset( $GLOBALS['hc_test']['opciones'][ $nombre ] );
+		return true;
+	}
+}
+
+if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
+	/**
+	 * Desprograma todos los eventos de un gancho (se apunta).
+	 *
+	 * @param string $hook Gancho.
+	 * @param array  $args Argumentos.
+	 * @return int
+	 */
+	function wp_clear_scheduled_hook( $hook, $args = array() ) {
+		hc_test_store();
+		$GLOBALS['hc_test']['desprogramados'][] = array( 'hook' => (string) $hook, 'args' => $args );
+		return 1;
+	}
+}
+
 if ( ! function_exists( 'is_plugin_active' ) ) {
 	/**
 	 * ¿Está activo el plugin?
@@ -403,6 +448,18 @@ if ( ! class_exists( 'wpdb' ) ) {
 		 */
 		public function query( $sql ) {
 			$this->consultas[] = $sql;
+			return 1;
+		}
+
+		/**
+		 * Borra filas y apunta (lo usa el check de observar al limpiar su fila).
+		 *
+		 * @param string $tabla Tabla.
+		 * @param array  $where Condiciones.
+		 * @return int
+		 */
+		public function delete( $tabla, $where ) {
+			$this->consultas[] = 'DELETE ' . $tabla;
 			return 1;
 		}
 	}
