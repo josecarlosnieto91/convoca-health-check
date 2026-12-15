@@ -841,6 +841,87 @@ function hc_publisher() {
     } else {
         hc_warn('Publisher', 'Publicación automática', 'auto_publish desactivado (no testeado)');
     }
+
+    // Cuenta en `observar`: publicar no llama al canal y deja fila `observado` en el historial.
+    // Crea una entrada y toca la politica de cuentas, asi que solo corre fuera de modo safe.
+    if (!class_exists('\\ConvocaPublisher\\Publisher') || !class_exists('\\ConvocaPublisher\\Retry') || !class_exists('\\ConvocaPublisher\\Channels\\ChannelInterface')) {
+        hc_warn('Publisher', 'Cuenta en observar', 'plugin no cargado en este contexto');
+    } elseif (hc_skip_side_effects('Publisher')) {
+        // El aviso de modo safe ya lo puso hc_skip_side_effects.
+    } else {
+        $politica_antes = get_option('convoca_publisher_account_policy', null);
+        $politica_obs   = is_array($politica_antes) ? $politica_antes : [];
+        $politica_obs['hc-doble'] = 'observar';
+        update_option('convoca_publisher_account_policy', $politica_obs);
+
+        $obs_post = wp_insert_post([
+            'post_type'   => 'post',
+            'post_status' => 'publish',
+            'post_title'  => 'HC Observar',
+        ]);
+
+        $contador = new class() {
+            public int $llamadas = 0;
+        };
+        $doble = new class($contador) implements \ConvocaPublisher\Channels\ChannelInterface {
+            public function __construct(private object $contador) {}
+            public function get_id(): string { return 'hc-doble'; }
+            public function get_name(): string { return 'HC doble (observar)'; }
+            public function is_available(): bool { return true; }
+            public function publish(int $post_id, string $message, string $url, string $image_url = ''): array {
+                $this->contador->llamadas++;
+                return ['success' => true, 'post_id' => 'hc'];
+            }
+            public function get_settings_fields(): array { return []; }
+            public function validate_settings(array $settings): array { return $settings; }
+            public function verify_connection(): array { return ['success' => true]; }
+        };
+
+        $publisher = new \ConvocaPublisher\Publisher(['hc-doble' => $doble]);
+        $publisher->publish_post((int) $obs_post);
+
+        $tabla_obs = $wpdb->prefix . 'convoca_publisher_retry_queue';
+        $filas_obs = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$tabla_obs} WHERE post_id = %d AND channel = %s AND status = %s",
+            (int) $obs_post,
+            'hc-doble',
+            \ConvocaPublisher\Retry::STATUS_OBSERVED
+        ));
+
+        $log_obs   = (array) get_option('convoca_publisher_publish_log', []);
+        $en_log    = 0;
+        $limpio    = [];
+        foreach ($log_obs as $fila) {
+            if (is_array($fila) && 'hc-doble' === (string) ($fila['channel'] ?? '') && (int) ($fila['post_id'] ?? 0) === (int) $obs_post) {
+                if (!empty($fila['observed'])) {
+                    $en_log++;
+                }
+                continue; // Traza del check: se retira al limpiar.
+            }
+            $limpio[] = $fila;
+        }
+
+        hc_out('Publisher', 'Cuenta en observar no llama al canal', 0 === $contador->llamadas, 'llamadas=' . $contador->llamadas);
+        hc_out('Publisher', 'Cuenta en observar deja fila observado', 1 === $filas_obs, 'filas=' . $filas_obs);
+        hc_out('Publisher', 'Cuenta en observar en el historial', $en_log >= 1, 'filas=' . $en_log);
+
+        // Limpieza: el check no deja entrada, fila, historial ni politica cambiada.
+        if ($obs_post) {
+            wp_clear_scheduled_hook('convoca_publisher_async_publish', [(int) $obs_post]);
+            wp_delete_post((int) $obs_post, true);
+        }
+        $wpdb->delete($tabla_obs, [
+            'post_id' => (int) $obs_post,
+            'channel' => 'hc-doble',
+            'status'  => \ConvocaPublisher\Retry::STATUS_OBSERVED,
+        ]);
+        update_option('convoca_publisher_publish_log', $limpio);
+        if (null === $politica_antes) {
+            delete_option('convoca_publisher_account_policy');
+        } else {
+            update_option('convoca_publisher_account_policy', $politica_antes);
+        }
+    }
 }
 
 function hc_assistant() {

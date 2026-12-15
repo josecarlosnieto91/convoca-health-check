@@ -49,7 +49,7 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 | Enroll | 14 | CPTs, shortcodes, REST, cron, JSON-LD, poster, actividad+inscripción |
 | Gateway | 16 | credenciales, clave enc:, shortcodes, webhook, páginas OK/KO, validaciones |
 | Shifts | 7 | CPT, taxonomía, shortcodes, REST, CRUD |
-| Publisher | 8 | canales, prefijo coherente, tabla retry, REST, async |
+| Publisher | 12 | canales, prefijo coherente, tabla retry, REST, async, cuenta en observar |
 | Assistant | 9 | shortcode, CPTs, taxonomías, search funcional, índice, rebuild |
 | Theme | 11 | FSE: patterns, theme.json, dark-mode; clásico: plantillas y home |
 | Mu-plugins | 9 | sintaxis, CSP, registro de correo, Mailgun, licencias |
@@ -60,7 +60,7 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 | Higiene | 4 | listas de clientes y datos de prueba |
 | Seguridad | 1 | correo bloqueado en modo safe |
 
-**Total: 122 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
+**Total: 126 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
 `health-check.php`. Algunas son condicionales: la salida real puede ejecutar menos y lo dice en su
 resumen. No se publica un porcentaje de cobertura porque la batería no mide líneas de código.
 
