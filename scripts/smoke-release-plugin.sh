@@ -201,7 +201,13 @@ COOKIES="$(wp eval '$m = WP_Session_Tokens::get_instance( 1 ); $t = $m->create( 
 [ -n "$COOKIES" ] || fallo "no se pudo fabricar la sesión de administración para la prueba HTTP"
 comprobar_http "http://127.0.0.1:$PORT/wp-admin/" 200 "panel" -H "Cookie: $COOKIES"
 if [ -n "$ADMIN_PAGE" ]; then
-	comprobar_http "http://127.0.0.1:$PORT/wp-admin/admin.php?page=$ADMIN_PAGE" 200 "página $ADMIN_PAGE" -H "Cookie: $COOKIES"
+	# Un plugin puede colgar su pantalla de su propio menú (admin.php?page=slug) o de un CPT
+	# (edit.php?post_type=...&page=slug, como shifts). Se pasa la ruta tal cual cuando ya es una ruta.
+	case "$ADMIN_PAGE" in
+		edit.php*|admin.php*) ADMIN_URL="http://127.0.0.1:$PORT/wp-admin/$ADMIN_PAGE" ;;
+		*) ADMIN_URL="http://127.0.0.1:$PORT/wp-admin/admin.php?page=$ADMIN_PAGE" ;;
+	esac
+	comprobar_http "$ADMIN_URL" 200 "página $ADMIN_PAGE" -H "Cookie: $COOKIES"
 fi
 
 echo "== 5/5 debug.log =="
