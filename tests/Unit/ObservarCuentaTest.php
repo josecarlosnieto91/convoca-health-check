@@ -85,11 +85,18 @@ namespace ConvocaPublisher {
 		public const STATUS_OBSERVED = 'observado';
 	}
 	class Publisher {
+		private array $channels;
 		public function __construct( array $channels ) {
+			$this->channels = $channels;
 			$GLOBALS['hc_test']['publisher_channels'] = array_keys( $channels );
 		}
 		public function publish_post( int $post_id ): array {
 			$GLOBALS['hc_test']['publish_post_ids'][] = $post_id;
+			if ( ! empty( $GLOBALS['hc_test']['simular_llamada'] ) ) {
+				foreach ( $this->channels as $canal ) {
+					$canal->publish( $post_id, 'texto', 'https://example.test' );
+				}
+			}
 			return array();
 		}
 	}
@@ -132,6 +139,33 @@ PHP;
 		$this->assertStringNotContainsString( 'Cuenta en observar deja fila observado', $salida );
 		$this->assertStringContainsString( '[WARN] Publisher :: Flujos con datos de prueba', $salida );
 		$this->assertSame( array(), $GLOBALS['hc_test']['borrados'] ?? array(), 'en modo safe no se crea ni borra nada' );
+	}
+
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_sin_politica_previa_se_borra_la_opcion(): void {
+		$this->definir_dobles();
+		unset( $GLOBALS['hc_test']['opciones']['convoca_publisher_account_policy'] );
+
+		ob_start();
+		hc_publisher();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[PASS] Publisher :: Cuenta en observar deja fila observado (filas=1)', $salida );
+		$this->assertArrayNotHasKey( 'convoca_publisher_account_policy', $GLOBALS['hc_test']['opciones'] );
+	}
+
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_si_llama_al_canal_es_fallo(): void {
+		$this->definir_dobles();
+		$GLOBALS['hc_test']['simular_llamada'] = true;
+
+		ob_start();
+		hc_publisher();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[FAIL] Publisher :: Cuenta en observar no llama al canal (llamadas=1)', $salida );
 	}
 
 	#[RunInSeparateProcess]
