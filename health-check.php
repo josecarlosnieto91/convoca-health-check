@@ -844,7 +844,7 @@ function hc_publisher() {
 
     // Cuenta en `observar`: publicar no llama al canal y deja fila `observado` en el historial.
     // Crea una entrada y toca la politica de cuentas, asi que solo corre fuera de modo safe.
-    if (!class_exists('\\ConvocaPublisher\\Publisher') || !class_exists('\\ConvocaPublisher\\Retry') || !class_exists('\\ConvocaPublisher\\Channels\\ChannelInterface')) {
+    if (!class_exists('\\ConvocaPublisher\\Publisher') || !class_exists('\\ConvocaPublisher\\Retry') || !interface_exists('\\ConvocaPublisher\\Channels\\ChannelInterface')) {
         hc_warn('Publisher', 'Cuenta en observar', 'plugin no cargado en este contexto');
     } elseif (hc_skip_side_effects('Publisher')) {
         // El aviso de modo safe ya lo puso hc_skip_side_effects.
