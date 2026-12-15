@@ -126,9 +126,9 @@ set +e
 HC_OUT="$(CONVOCA_HC_LOCAL=1 wp eval-file "$HEALTH_DIR/health-check.php" 2>&1)"
 HC_EXIT=$?
 set -e
-RESUMEN="$(printf '%s\n' "$HC_OUT" | grep -m1 'RESUMEN:' || true)"
+RESUMEN="$(grep -m1 'RESUMEN:' <<< "$HC_OUT" || true)"
 [ -n "$RESUMEN" ] || { printf '%s\n' "$HC_OUT" | tail -20 >&2; fallo "health-check.php no llegó a imprimir RESUMEN (exit $HC_EXIT)"; }
-if [ "$HC_EXIT" -ne 0 ] || printf '%s\n' "$HC_OUT" | grep -q '\[FAIL\]'; then
+if [ "$HC_EXIT" -ne 0 ] || grep -q '\[FAIL\]' <<< "$HC_OUT"; then
 	printf '%s\n' "$HC_OUT" | grep '\[FAIL\]' | head -10 >&2
 	fallo "health-check con FAILs sobre el paquete publicado: $RESUMEN"
 fi
