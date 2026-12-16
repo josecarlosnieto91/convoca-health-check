@@ -100,7 +100,7 @@ final class EmpaquetadoTest extends TestCase {
 	 * El workflow usa el empaquetador canónico y valida antes de subir.
 	 */
 	public function test_el_workflow_usa_un_solo_empaquetador(): void {
-		$wf = (string) file_get_contents( dirname( __DIR__, 2 ) . '/.github/workflows/release.yml' );
+		$wf = (string) file_get_contents( dirname( __DIR__, 2 ) . '/.forgejo/workflows/release.yml' );
 		$this->assertStringContainsString( 'packager/pack-plugin.py', $wf );
 		$this->assertStringContainsString( 'validate-release-zip.py', $wf );
 		$this->assertStringNotContainsString( 'build-release.sh', $wf, 'no puede quedar el empaquetador antiguo' );
