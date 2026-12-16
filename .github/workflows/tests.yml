@@ -251,8 +251,6 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: wordpress_test
-        ports:
-          - 3306:3306
         options: >-
           --health-cmd="mariadb-admin ping"
           --health-interval=10s
@@ -299,16 +297,16 @@ jobs:
           # MariaDB (`mariadb: command not found`) y GitHub ya espera al
           # health-check del servicio. Esto solo cubre el hueco de arranque.
           for i in $(seq 1 30); do
-            if (exec 3<>/dev/tcp/127.0.0.1/3306) 2>/dev/null; then break; fi
+            if (exec 3<>/dev/tcp/mysql/3306) 2>/dev/null; then break; fi
             sleep 2
           done
-          (exec 3<>/dev/tcp/127.0.0.1/3306) 2>/dev/null || { echo "::error::MariaDB no acepta conexiones en 127.0.0.1:3306"; exit 1; }
+          (exec 3<>/dev/tcp/mysql/3306) 2>/dev/null || { echo "::error::MariaDB no acepta conexiones en mysql:3306"; exit 1; }
 
           # Sin --locale=es_ES: el endpoint de descarga no sirve ese paquete y el
           # paso moría con «The requested locale (es_ES) was not found». El health
           # check no depende del idioma del WordPress de prueba.
           wp core download --allow-root
-          wp config create --allow-root --dbname=wordpress_test --dbuser=root --dbpass=root --dbhost=127.0.0.1 --skip-check
+          wp config create --allow-root --dbname=wordpress_test --dbuser=root --dbpass=root --dbhost=mysql --skip-check
           wp core install --allow-root --url=http://localhost --title="Convoca Test" --admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email
           wp core is-installed --allow-root && echo "WordPress de prueba instalado: $(wp core version --allow-root)"
 
