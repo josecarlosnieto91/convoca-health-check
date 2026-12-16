@@ -19,17 +19,15 @@ jobs:
       matrix:
         plugin: [convoca-core, convoca-members, convoca-enroll, convoca-gateway, convoca-shifts, convoca-publisher, convoca-assistant, convoca-theme]
     steps:
-      - name: Checkout plugin
-        uses: actions/checkout@v4
-        with:
-          repository: josecnr91/${{ matrix.plugin }}
-          path: ${{ matrix.plugin }}
-
-      - name: Checkout convoca-core (dependencia para bootstraps)
-        uses: actions/checkout@v4
-        with:
-          repository: josecnr91/convoca-core
-          path: convoca-core
+      # Forgejo: `actions/checkout` con `repository:` de OTRO repo da 404 (el token del job sólo
+      # vale para su propio repositorio). Se clona con git a pelo: los repos son públicos.
+      - name: Clonar el plugin y el núcleo
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 "https://bionas.tail765684.ts.net:3001/josecnr91/${{ matrix.plugin }}.git" "${{ matrix.plugin }}"
+          if [ "${{ matrix.plugin }}" != "convoca-core" ]; then
+            git clone -q --depth 1 "https://bionas.tail765684.ts.net:3001/josecnr91/convoca-core.git" convoca-core
+          fi
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2

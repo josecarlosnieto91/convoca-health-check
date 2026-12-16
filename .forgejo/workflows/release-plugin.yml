@@ -55,12 +55,10 @@ jobs:
           path: src
           fetch-depth: 0
 
-      - name: Checkout de las herramientas compartidas
-        uses: actions/checkout@v4
-        with:
-          repository: josecnr91/convoca-health-check
-          path: qa
-          sparse-checkout: scripts
+      # Forgejo: `actions/checkout` con `repository:` de otro repo da 404 (el token del job sólo
+      # vale para su propio repositorio). Clon shallow del público.
+      - name: Clonar las herramientas compartidas
+        run: git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-health-check.git qa
 
       - name: PHP y Composer
         uses: shivammathur/setup-php@v2

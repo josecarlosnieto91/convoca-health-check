@@ -119,23 +119,13 @@ jobs:
       matrix:
         repo: [convoca-core, convoca-members, convoca-enroll, convoca-gateway, convoca-shifts, convoca-publisher, convoca-assistant, convoca-theme]
     steps:
-      - name: Checkout plugin
-        uses: actions/checkout@v4
-        with:
-          repository: josecnr91/${{ matrix.repo }}
-          path: src
-
-      - name: Checkout scripts
-        uses: actions/checkout@v4
-        with:
-          repository: josecnr91/convoca-health-check
-          path: qa
-
-      - name: Checkout empaquetador canónico
-        uses: actions/checkout@v4
-        with:
-          repository: josecnr91/convoca-release
-          path: packager
+      # Forgejo: checkout de otro repo con el token del job da 404; git clone público sí.
+      - name: Clonar plugin, scripts y empaquetador
+        run: |
+          set -euo pipefail
+          git clone -q --depth 1 "https://bionas.tail765684.ts.net:3001/josecnr91/${{ matrix.repo }}.git" src
+          git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-health-check.git qa
+          git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-release.git packager
 
       - name: Setup PHP + Composer
         uses: shivammathur/setup-php@v2

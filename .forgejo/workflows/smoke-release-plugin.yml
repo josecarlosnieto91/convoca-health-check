@@ -69,11 +69,9 @@ jobs:
           --health-retries=5
 
     steps:
-      - name: Checkout de convoca-health-check (script de smoke y batería)
-        uses: actions/checkout@v4
-        with:
-          repository: josecnr91/convoca-health-check
-          path: health
+      # Forgejo: `actions/checkout` con `repository:` de otro repo da 404; git clone público sí.
+      - name: Clonar convoca-health-check (script de smoke y batería)
+        run: git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-health-check.git health
 
       - name: Setup PHP + WP-CLI
         uses: shivammathur/setup-php@v2

@@ -887,6 +887,7 @@
       "convoca_enroll_inscripcion_nueva",
       "convoca_enroll_inscripcion_promovida",
       "convoca_enroll_late_cancel_admin_email",
+      "convoca_enroll_media_log_retention_days",
       "convoca_enroll_process_email_queue",
       "convoca_enroll_process_webhook_queue",
       "convoca_enroll_reminder_1hora",
@@ -1150,6 +1151,15 @@
       "convoca_enroll_late_cancel_admin_email": {
         "files": [
           "includes/Motor_Inscripcion.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_enroll_media_log_retention_days": {
+        "files": [
+          "includes/Maintenance.php"
         ],
         "listens": false,
         "fires": true,
