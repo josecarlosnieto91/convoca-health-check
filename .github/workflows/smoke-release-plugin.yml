@@ -12,7 +12,7 @@
 #
 #   smoke:
 #     needs: release
-#     uses: josecarlosnieto91/convoca-health-check/.github/workflows/smoke-release-plugin.yml@main
+#     uses: josecnr91/convoca-health-check/.forgejo/workflows/smoke-release-plugin.yml@main
 #     with:
 #       slug: convoca-enroll
 #       tag: ${{ inputs.tag || github.ref_name }}
@@ -74,7 +74,7 @@ jobs:
       - name: Checkout de convoca-health-check (script de smoke y batería)
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: health
 
       - name: Setup PHP + WP-CLI

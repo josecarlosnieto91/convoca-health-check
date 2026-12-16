@@ -33,7 +33,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: health
 
       - name: Setup PHP + WP-CLI
@@ -83,12 +83,12 @@ jobs:
           for p in convoca-core convoca-members convoca-enroll convoca-gateway convoca-shifts convoca-publisher convoca-assistant; do
             # Un clon que falla en silencio deja el release validado contra menos
             # plugins de los que se van a publicar: aquí tiene que fallar.
-            git clone -q --depth 1 https://github.com/josecarlosnieto91/$p.git /tmp/wp/wp-content/plugins/$p
+            git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/$p.git /tmp/wp/wp-content/plugins/$p
             if [ -f /tmp/wp/wp-content/plugins/$p/composer.json ]; then
               ( cd /tmp/wp/wp-content/plugins/$p && composer install --no-interaction --prefer-dist --no-progress --no-scripts --ignore-platform-req=ext-iconv && composer dump-autoload --no-interaction )
             fi
           done
-          git clone -q --depth 1 https://github.com/josecarlosnieto91/convoca-theme.git /tmp/wp/wp-content/themes/convoca
+          git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-theme.git /tmp/wp/wp-content/themes/convoca
           for p in convoca-core convoca-members convoca-enroll convoca-gateway convoca-shifts convoca-publisher convoca-assistant; do
             wp plugin activate $p --allow-root
           done
@@ -124,19 +124,19 @@ jobs:
       - name: Checkout plugin
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/${{ matrix.repo }}
+          repository: josecnr91/${{ matrix.repo }}
           path: src
 
       - name: Checkout scripts
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: qa
 
       - name: Checkout empaquetador canónico
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-release
+          repository: josecnr91/convoca-release
           path: packager
 
       - name: Setup PHP + Composer
@@ -196,7 +196,7 @@ jobs:
         if: steps.creds.outputs.ok == '1'
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: qa
 
       - name: Instalar SVN

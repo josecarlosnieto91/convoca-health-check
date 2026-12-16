@@ -22,13 +22,13 @@ jobs:
       - name: Checkout plugin
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/${{ matrix.plugin }}
+          repository: josecnr91/${{ matrix.plugin }}
           path: ${{ matrix.plugin }}
 
       - name: Checkout convoca-core (dependencia para bootstraps)
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-core
+          repository: josecnr91/convoca-core
           path: convoca-core
 
       - name: Setup PHP
@@ -99,7 +99,7 @@ jobs:
       - name: Checkout health-check
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: health
 
       - name: Checkout plugins
@@ -108,7 +108,7 @@ jobs:
           for p in convoca-core convoca-members convoca-enroll convoca-gateway convoca-shifts convoca-publisher convoca-assistant convoca-theme; do
             # Sin `|| true`: un clon que falla deja el baseline incompleto y el check
             # diría «todo igual» comparando contra menos código del real.
-            git clone -q --depth 1 https://github.com/josecarlosnieto91/$p.git workspace/$p
+            git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/$p.git workspace/$p
           done
 
       - name: Setup Python
@@ -222,7 +222,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: health
 
       - name: Ejecutar observability (si hay clave de acceso)
@@ -262,7 +262,7 @@ jobs:
       - name: Checkout health-check
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: health
 
       - name: Setup PHP + WP-CLI
@@ -319,12 +319,12 @@ jobs:
           for p in convoca-core convoca-members convoca-enroll convoca-gateway convoca-shifts convoca-publisher convoca-assistant; do
             # Un clon que falla en silencio deja el ecosistema a medias y el health
             # check miente: se exige que el plugin esté.
-            git clone -q --depth 1 https://github.com/josecarlosnieto91/$p.git /tmp/wp/wp-content/plugins/$p
+            git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/$p.git /tmp/wp/wp-content/plugins/$p
             if [ -f /tmp/wp/wp-content/plugins/$p/composer.json ]; then
               ( cd /tmp/wp/wp-content/plugins/$p && composer install --no-interaction --prefer-dist --no-progress --no-scripts --ignore-platform-req=ext-iconv                 && composer dump-autoload --no-interaction )
             fi
           done
-          git clone -q --depth 1 https://github.com/josecarlosnieto91/convoca-theme.git /tmp/wp/wp-content/themes/convoca
+          git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-theme.git /tmp/wp/wp-content/themes/convoca
           for p in convoca-core convoca-members convoca-enroll convoca-gateway convoca-shifts convoca-publisher convoca-assistant; do
             wp plugin activate $p --allow-root
           done
@@ -378,7 +378,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          repository: josecarlosnieto91/convoca-health-check
+          repository: josecnr91/convoca-health-check
           path: health
 
       - name: Setup Node

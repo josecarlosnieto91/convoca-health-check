@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           for i in 1 2 3; do
-            git clone --depth 1 https://github.com/josecarlosnieto91/convoca-health-check.git /tmp/quality && break
+            git clone --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-health-check.git /tmp/quality && break
             echo "reintento de git clone ($i)"; sleep 5
           done
           mkdir -p /tmp/bin
