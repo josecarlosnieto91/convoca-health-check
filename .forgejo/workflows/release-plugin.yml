@@ -101,6 +101,7 @@ jobs:
           fi
 
           # 4. Copia limpia: `.distignore` + exclusiones duras por nombre.
+          command -v rsync >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq rsync)
           rsync -a --exclude-from="$OUT/excluir.txt" \
             --exclude='.git' --exclude='.github' --exclude='node_modules' \
             --exclude='auth.json' --exclude='storageState.json' --exclude='.fixture.json' \
