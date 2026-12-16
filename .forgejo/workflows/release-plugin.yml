@@ -135,21 +135,43 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           unzip -l "$ZIP" | grep -cE "$SLUG/vendor/" | xargs -I{} echo "entradas de vendor: {}"
 
+      # Forgejo: el token del job es de Forgejo y `gh` apunta a api.github.com (401). Se publica con la
+      # API de Forgejo: release + asset (health-check#72).
       - name: Publicar
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_URL: ${{ github.server_url }}/api/v1
+          TK: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
+          ZIP: ${{ steps.paquete.outputs.zip }}
         run: |
           set -euo pipefail
           TAG="${{ steps.paquete.outputs.tag }}"
-          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$REPO" --title "$TAG" --generate-notes --verify-tag
+          code="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: token $TK" \
+            "$API_URL/repos/$REPO/releases/tags/$TAG")"
+          case "$code" in
+            200) curl -sSf -H "Authorization: token $TK" \
+                   "$API_URL/repos/$REPO/releases/tags/$TAG" -o "$RUNNER_TEMP/release.json" ;;
+            404) curl -sSf -X POST -H "Authorization: token $TK" -H 'Content-Type: application/json' \
+                   -d "{\"tag_name\":\"$TAG\",\"name\":\"$TAG\"}" \
+                   "$API_URL/repos/$REPO/releases" -o "$RUNNER_TEMP/release.json" ;;
+            *)   echo "::error::la API de Forgejo respondió $code al buscar el release $TAG"; exit 1 ;;
+          esac
+          RID="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$RUNNER_TEMP/release.json")"
+          NOMBRE="$(basename "$ZIP")"
+          # Si el asset ya existe se reemplaza (equivalente al --clobber de gh).
+          AID="$(python3 -c 'import json,sys;rel=json.load(open(sys.argv[1]));print(next((a["id"] for a in rel.get("assets") or [] if a["name"]==sys.argv[2]),""))' "$RUNNER_TEMP/release.json" "$NOMBRE")"
+          if [ -n "$AID" ]; then
+            curl -sSf -X DELETE -H "Authorization: token $TK" \
+              "$API_URL/repos/$REPO/releases/$RID/assets/$AID"
           fi
-          gh release upload "$TAG" "${{ steps.paquete.outputs.zip }}" --repo "$REPO" --clobber
+          curl -sSf -X POST -H "Authorization: token $TK" -F "attachment=@$ZIP" \
+            "$API_URL/repos/$REPO/releases/$RID/assets?name=$NOMBRE" -o "$RUNNER_TEMP/asset.json"
+          python3 -c 'import json,sys;a=json.load(open(sys.argv[1]));print("asset publicado:",a["name"],a["size"],"bytes")' "$RUNNER_TEMP/asset.json"
 
       - name: Verificar el asset PUBLICADO
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_URL: ${{ github.server_url }}/api/v1
+          TK: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           SLUG: ${{ inputs.slug }}
         run: |
@@ -157,8 +179,11 @@ jobs:
           TAG="${{ steps.paquete.outputs.tag }}"
           VER="${{ steps.paquete.outputs.version }}"
           DEST="$(mktemp -d)"
-          gh release download "$TAG" --repo "$REPO" --pattern '*.zip' --dir "$DEST"
-          PUBLICADO="$(find "$DEST" -maxdepth 1 -name '*.zip' -print -quit)"
+          curl -sSf -H "Authorization: token $TK" \
+            "$API_URL/repos/$REPO/releases/tags/$TAG" -o "$RUNNER_TEMP/release.json"
+          URL="$(python3 -c 'import json,sys;rel=json.load(open(sys.argv[1]));print(next(a["browser_download_url"] for a in rel["assets"] if a["name"].endswith(".zip")))' "$RUNNER_TEMP/release.json")"
+          PUBLICADO="$DEST/$(basename "$URL")"
+          curl -sSfL -H "Authorization: token $TK" -o "$PUBLICADO" "$URL"
 
           python3 qa/scripts/validate-release-zip.py "$PUBLICADO"
 
