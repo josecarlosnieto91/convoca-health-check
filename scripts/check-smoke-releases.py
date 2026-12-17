@@ -15,10 +15,11 @@ Que comprueba, en cada repo con `.github/workflows/release.yml` (los siete plugi
 
   1. Cual es el ultimo release publicado (`/repos/{owner}/{repo}/releases/latest`).
   2. A que commit apunta su tag (`/repos/{owner}/{repo}/tags/{tag}`).
-  3. Que existe un run del workflow `release.yml` para ese commit (`/repos/{owner}/{repo}/actions/tasks`,
-     que es la unica API de acciones que expone Forgejo 11) y que el job cuyo nombre contiene
-     `Smoke del paquete publicado` (o que se llama `smoke`, como llega el de un workflow reutilizable)
-     termino en `success`.
+  3. Que existe un run del workflow `release.yml` que publico ese tag (`/repos/{owner}/{repo}/actions/tasks`,
+     que es la unica API de acciones que expone Forgejo 11): por push del tag (el run lleva el commit del
+     tag) o por dispatch contra main posterior a la publicacion del release, y que el job cuyo nombre
+     contiene `Smoke del paquete publicado` (o que se llama `smoke`, como llega el de un workflow
+     reutilizable) termino en `success`.
 
 Si no hay run para ese commit, si el run fallo o si falta el job del smoke, sale 1 nombrando el repo.
 
@@ -160,10 +161,46 @@ def _conclusion(estados: list[str]) -> str:
     return next((e for e in estados if e != "success"), "running")
 
 
-def runs_de_tag(host: str, or_: str, sha: str) -> list[dict]:
-    """Runs del workflow Release para el commit del tag, en la forma que espera `evaluar()`."""
+def _fecha(iso: str):
+    """Fecha ISO de la API a datetime comparable; None si no se puede leer."""
+    from datetime import datetime
+    try:
+        return datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+
+
+def _es_ancestro(raiz: str, sha: str, head: str) -> bool:
+    """¿`sha` esta en la historia de `head`? Para los Release lanzados por dispatch (corren sobre main)."""
+    if not sha or not head:
+        return False
+    p = subprocess.run(["git", "-C", raiz, "merge-base", "--is-ancestor", sha, head], capture_output=True, timeout=20)
+    return p.returncode == 0
+
+
+def runs_de_tag(host: str, or_: str, sha: str, raiz: str = "", publicado_en: str = "") -> list[dict]:
+    """Runs del workflow Release que publicaron el tag, en la forma que espera `evaluar()`.
+
+    Dos caminos, porque Forgejo 11 no expone `event_payload` ni `/actions/runs`:
+      - push del tag: el task tiene `head_sha` == commit del tag;
+      - `workflow_dispatch` contra main (relanzar un release ya publicado): `head_sha` es main, asi que
+        se acepta si el commit del tag es ancestro de ese `head_sha` y el run es posterior a la fecha de
+        publicacion del release (si no, un run viejo daria por bueno un release nuevo sin smoke).
+    """
+    publicado = _fecha(publicado_en)
     por_run: dict[str, dict] = {}
-    for t in tasks_del_repo(host, or_, WORKFLOW_RELEASE, sha):
+    for t in tasks_del_repo(host, or_, WORKFLOW_RELEASE, ""):
+        head = str(t.get("head_sha", ""))
+        mismo = head == sha
+        dispatch_ok = False
+        if not mismo and str(t.get("event", "")) == "workflow_dispatch" and raiz:
+            creado = _fecha(str(t.get("created_at", "")))
+            dispatch_ok = (
+                _es_ancestro(raiz, sha, head)
+                and (publicado is None or creado is None or creado >= publicado)
+            )
+        if not (mismo or dispatch_ok):
+            continue
         clave = str(t.get("run_number") or t.get("id"))
         r = por_run.setdefault(clave, {"id": clave, "created_at": str(t.get("created_at", "")), "jobs": []})
         r["jobs"].append({"name": str(t.get("name", "")), "conclusion": str(t.get("status", ""))})
@@ -193,7 +230,7 @@ def medir_repo(raiz: str) -> dict:
         return {"repo": nombre, "release_yml": True, "tag": "", "sha": "", "run": None, "sin_release": True}
 
     sha = commit_del_tag(host, or_, tag)
-    candidatos = runs_de_tag(host, or_, sha)
+    candidatos = runs_de_tag(host, or_, sha, raiz, str(release.get("published_at", "")))
     if not candidatos:
         return {"repo": nombre, "release_yml": True, "tag": tag, "sha": sha, "run": None}
 
