@@ -122,7 +122,10 @@ jobs:
           fi
 
           if [ -f "$TRABAJO/composer.json" ] && grep -q '"psr-4"' "$TRABAJO/composer.json"; then
-            if ! unzip -l "$ZIP" | grep -q "$SLUG/vendor/autoload.php"; then
+            # Sin tubería a `grep -q`: cierra al primer acierto, `unzip` muere con SIGPIPE (141) y con
+            # `pipefail` el `if !` daría «no lleva vendor/autoload.php» en un paquete que sí lo lleva.
+            unzip -l "$ZIP" > "$OUT/lista.txt"
+            if ! grep -q "$SLUG/vendor/autoload.php" "$OUT/lista.txt"; then
               echo "::error::el paquete carga por PSR-4 y NO lleva vendor/autoload.php"
               exit 1
             fi
@@ -133,7 +136,7 @@ jobs:
             echo "version=$VER"
             echo "tag=$TAG"
           } >> "$GITHUB_OUTPUT"
-          unzip -l "$ZIP" | grep -cE "$SLUG/vendor/" | xargs -I{} echo "entradas de vendor: {}"
+          unzip -l "$ZIP" | grep -cE "$SLUG/vendor/" | xargs -I{} echo "entradas de vendor: {}" || true
 
       # Forgejo: el token del job es de Forgejo y `gh` apunta a api.github.com (401). Se publica con la
       # API de Forgejo: release + asset (health-check#72).
@@ -187,8 +190,10 @@ jobs:
 
           python3 qa/scripts/validate-release-zip.py "$PUBLICADO"
 
-          VERSION_PUB="$(unzip -p "$PUBLICADO" "$SLUG/$SLUG.php" \
-            | grep -m1 -E '^[[:space:]]*\*?[[:space:]]*Version:' \
+          # `unzip -p` a un fichero, no a una tubería con `grep -m1`: si grep cierra al primer acierto,
+          # unzip muere con SIGPIPE (141) y con `pipefail` el paso entero falla (pasó en members, run 199).
+          unzip -p "$PUBLICADO" "$SLUG/$SLUG.php" > "$DEST/plugin.php"
+          VERSION_PUB="$(grep -m1 -E '^[[:space:]]*\*?[[:space:]]*Version:' "$DEST/plugin.php" \
             | sed 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')"
           if [ "$VERSION_PUB" != "$VER" ]; then
             echo "::error::el asset descargado dice '$VERSION_PUB' y el tag es '$TAG'"
@@ -196,7 +201,8 @@ jobs:
           fi
 
           if grep -q '"psr-4"' src/composer.json 2>/dev/null; then
-            if ! unzip -l "$PUBLICADO" | grep -q "$SLUG/vendor/autoload.php"; then
+            unzip -l "$PUBLICADO" > "$DEST/lista.txt"
+            if ! grep -q "$SLUG/vendor/autoload.php" "$DEST/lista.txt"; then
               echo "::error::el asset descargado no lleva vendor/autoload.php"
               exit 1
             fi
