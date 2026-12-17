@@ -96,7 +96,7 @@ jobs:
       - name: Descargar el ZIP de release (el objetivo y el resto del ecosistema)
         env:
           API_URL: ${{ github.server_url }}/api/v1
-          TK: ${{ secrets.GITHUB_TOKEN }}
+          TK: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail

@@ -140,7 +140,7 @@ jobs:
       - name: Publicar
         env:
           API_URL: ${{ github.server_url }}/api/v1
-          TK: ${{ secrets.GITHUB_TOKEN }}
+          TK: ${{ github.token }}
           REPO: ${{ github.repository }}
           ZIP: ${{ steps.paquete.outputs.zip }}
         run: |
@@ -171,7 +171,7 @@ jobs:
       - name: Verificar el asset PUBLICADO
         env:
           API_URL: ${{ github.server_url }}/api/v1
-          TK: ${{ secrets.GITHUB_TOKEN }}
+          TK: ${{ github.token }}
           REPO: ${{ github.repository }}
           SLUG: ${{ inputs.slug }}
         run: |
