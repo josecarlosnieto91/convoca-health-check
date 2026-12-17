@@ -6,16 +6,24 @@ arranca. Si alguien quita ese job, o el run falla y nadie mira, el release sigue
 delate: los demas guardianes miran el repo, el CI y los sitios, pero ninguno exige que el lane de smoke se
 haya ejecutado. Este guardian lo exige.
 
+Todo se consulta a la API de **Forgejo** (health-check#72/#73): los remotos `origin` de los clones locales
+son de `https://bionas.tail765684.ts.net:3001/...` y `gh api` ya no los conoce. El token sale de
+`FORGEJO_TOKEN` o de `pass show nas/forgejo-api`; el certificado del host es autofirmado y la consulta se
+hace solo desde este host.
+
 Que comprueba, en cada repo con `.github/workflows/release.yml` (los siete plugins):
 
-  1. Cual es el ultimo release publicado (`gh api repos/<owner>/<repo>/releases/latest`).
-  2. A que commit apunta su tag.
-  3. Que existe un run del workflow `Release` para ese commit y que el job cuyo nombre contiene
-     `Smoke del paquete publicado` termino en `success`.
+  1. Cual es el ultimo release publicado (`/repos/{owner}/{repo}/releases/latest`).
+  2. A que commit apunta su tag (`/repos/{owner}/{repo}/tags/{tag}`).
+  3. Que existe un run del workflow `release.yml` para ese commit (`/repos/{owner}/{repo}/actions/tasks`,
+     que es la unica API de acciones que expone Forgejo 11) y que el job cuyo nombre contiene
+     `Smoke del paquete publicado` (o que se llama `smoke`, como llega el de un workflow reutilizable)
+     termino en `success`.
 
 Si no hay run para ese commit, si el run fallo o si falta el job del smoke, sale 1 nombrando el repo.
 
-Lo que NO hace: publicar, desplegar ni reintentar nada.
+Lo que NO hace: publicar, desplegar ni reintentar nada. Para relanzar el Release de un tag se hace con la
+API de dispatch de Forgejo (`POST /repos/{owner}/{repo}/actions/workflows/release.yml/dispatches`).
 
 Uso: check-smoke-releases.py [--repos <dir>] [--offline <fichero.json>]
   --offline lee un fixture con la misma estructura que arma la consulta real (para las pruebas):
@@ -29,10 +37,14 @@ import argparse
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 
 JOB_SMOKE = "Smoke del paquete publicado"
+WORKFLOW_RELEASE = "release.yml"
 
 # Los siete plugins con el job de smoke enganchado a su release.yml. Los demas repos con release.yml
 # (courses, ext-gateway, health-check) todavia no lo llevan: se dicen como «no aplica» y no son fallo.
@@ -46,100 +58,152 @@ REPOS_SMOKE = (
     "convoca-assistant",
 )
 
-
-def gh_api(path: str) -> dict:
-    """GET a la API de GitHub con gh CLI. Lanza RuntimeError si falla."""
-    p = subprocess.run(["gh", "api", path], capture_output=True, text=True, timeout=60)
-    if p.returncode != 0:
-        raise RuntimeError((p.stderr or p.stdout).strip().splitlines()[-1] if (p.stderr or p.stdout).strip() else "gh api fallo")
-    return json.loads(p.stdout or "{}")
+_TOKEN = None
 
 
-def gh_api_list(path: str) -> list:
-    out = gh_api(path)
-    if isinstance(out, dict):
-        return out.get("jobs", []) if "jobs" in out else out.get("workflow_runs", [])
-    return out
+def _token() -> str:
+    """Token de la API de Forgejo: entorno o el gestor de secretos, nunca en el repo."""
+    global _TOKEN
+    if _TOKEN is None:
+        t = os.environ.get("FORGEJO_TOKEN", "").strip()
+        if not t:
+            p = subprocess.run(["pass", "show", "nas/forgejo-api"], capture_output=True, text=True, timeout=30)
+            if p.returncode != 0:
+                raise RuntimeError("sin token de Forgejo (FORGEJO_TOKEN o `pass show nas/forgejo-api`)")
+            t = (p.stdout.strip().splitlines() or [""])[0].strip()
+        _TOKEN = t
+    return _TOKEN
 
 
-def owner_repo(raiz: str) -> str:
-    p = subprocess.run(["git", "-C", raiz, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=20)
-    url = p.stdout.strip()
-    m = re.search(r"(?:github\.com|@github[^:]*)[:/]([^/]+/[^/]+?)(?:\.git)?/?$", url)
+def _contexto() -> ssl.SSLContext:
+    """El certificado de Forgejo es autofirmado y la consulta no sale de este host."""
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    return ctx
+
+
+def api_get(host: str, ruta: str):
+    """GET a la API v1 de Forgejo. Lanza RuntimeError si falla."""
+    url = f"https://{host}/api/v1{ruta}"
+    req = urllib.request.Request(url, headers={"Authorization": f"token {_token()}", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60, context=_contexto()) as resp:
+            return json.loads(resp.read().decode("utf-8") or "{}")
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"API de Forgejo: HTTP {e.code} en {ruta}") from None
+    except Exception as e:  # noqa: BLE001 -- un fallo de red se dice por repo y no corta los demas
+        raise RuntimeError(f"API de Forgejo: {e}") from None
+
+
+def parsear_remoto(url: str) -> tuple[str, str]:
+    """(host, owner/repo) del remote origin. Acepta https, ssh con esquema y el formato scp."""
+    url = (url or "").strip()
+    m = re.match(r"^(?:(?:https?|ssh)://)?(?:[^@/]+@)?([^/:]+)(?::(\d+))?[/:]([^/]+/[^/]+?)(?:\.git)?/?$", url)
     if not m:
         raise RuntimeError(f"no reconozco el remote origin: {url or '(vacio)'}")
-    return m.group(1)
+    # El puerto va en el host: Forgejo escucha en :3001 y sin el se responde la web, no la API.
+    return m.group(1) + (f":{m.group(2)}" if m.group(2) else ""), m.group(3)
 
 
-def commit_del_tag(owner_repo_str: str, tag: str) -> str:
-    ref = gh_api(f"repos/{owner_repo_str}/git/ref/tags/{tag}")
-    obj = ref.get("object", {})
+def owner_repo(raiz: str) -> tuple[str, str]:
+    p = subprocess.run(["git", "-C", raiz, "remote", "get-url", "origin"], capture_output=True, text=True, timeout=20)
+    return parsear_remoto(p.stdout.strip())
+
+
+def commit_del_tag(host: str, or_: str, tag: str) -> str:
+    """SHA del commit al que apunta el tag."""
+    d = api_get(host, f"/repos/{or_}/tags/{tag}")
+    sha = str((d.get("commit") or {}).get("sha", "")) if isinstance(d, dict) else ""
+    if sha:
+        return sha
+    ref = api_get(host, f"/repos/{or_}/git/refs/tags/{tag}")
+    obj = ref.get("object", {}) if isinstance(ref, dict) else {}
     if obj.get("type") == "tag":
-        tag_obj = gh_api(f"repos/{owner_repo_str}/git/tags/{obj.get('sha')}")
-        return str(tag_obj.get("object", {}).get("sha", ""))
+        tag_obj = api_get(host, f"/repos/{or_}/git/tags/{obj.get('sha')}")
+        return str((tag_obj.get("object") or {}).get("sha", ""))
     return str(obj.get("sha", ""))
 
 
-def run_publica_tag(or_: str, run: dict, tag: str) -> bool:
-    """¿Este run de workflow_dispatch se lanzo para ese tag?
+def tasks_del_repo(host: str, or_: str, workflow: str, head_sha: str, max_paginas: int = 20) -> list[dict]:
+    """Tasks (jobs) de un workflow para un commit.
 
-    La API no expone los `inputs` del dispatch. El log del job de release si: el workflow imprime
-    `TAG_INPUT: <tag>` al desplegar el paso de empaquetado.
+    Forgejo 11 no expone `/actions/runs`; `/actions/tasks` devuelve una fila por job con `workflow_id`,
+    `head_sha`, `run_number`, `name` y `status`. Se pagina de 50 en 50 (lo mas nuevo primero) hasta agotar
+    o hasta el tope; si se agota el tope se devuelve lo visto y el evaluador dira que falta el run.
     """
-    rid = str(run.get("id", ""))
-    if not rid:
-        return False
-    p = subprocess.run(["gh", "run", "view", rid, "--repo", or_, "--log"], capture_output=True, text=True, timeout=120)
-    if p.returncode != 0:
-        return False
-    return re.search(r"TAG_INPUT:\s*" + re.escape(tag) + r"\b", p.stdout) is not None
+    out: list[dict] = []
+    for pagina in range(1, max_paginas + 1):
+        d = api_get(host, f"/repos/{or_}/actions/tasks?page={pagina}&limit=50")
+        filas = d.get("workflow_runs", []) if isinstance(d, dict) else (d or [])
+        if not filas:
+            break
+        for t in filas:
+            if str(t.get("workflow_id", "")) != workflow:
+                continue
+            if head_sha and str(t.get("head_sha", "")) != head_sha:
+                continue
+            out.append(t)
+        if len(filas) < 50:
+            break
+    return out
 
 
-def jobs_de_run(or_: str, run_id: str) -> list:
-    return gh_api_list(f"repos/{or_}/actions/runs/{run_id}/jobs")
+def _conclusion(estados: list[str]) -> str:
+    """Conclusion del run a partir del estado de sus jobs (Forgejo da estado por job, no por run)."""
+    if not estados:
+        return ""
+    if any(e in ("failure", "error", "cancelled") for e in estados):
+        return "failure"
+    if all(e == "success" for e in estados):
+        return "success"
+    return next((e for e in estados if e != "success"), "running")
+
+
+def runs_de_tag(host: str, or_: str, sha: str) -> list[dict]:
+    """Runs del workflow Release para el commit del tag, en la forma que espera `evaluar()`."""
+    por_run: dict[str, dict] = {}
+    for t in tasks_del_repo(host, or_, WORKFLOW_RELEASE, sha):
+        clave = str(t.get("run_number") or t.get("id"))
+        r = por_run.setdefault(clave, {"id": clave, "created_at": str(t.get("created_at", "")), "jobs": []})
+        r["jobs"].append({"name": str(t.get("name", "")), "conclusion": str(t.get("status", ""))})
+    for r in por_run.values():
+        r["conclusion"] = _conclusion([j["conclusion"] for j in r["jobs"]])
+    return list(por_run.values())
+
+
+def __smoke_ok(run: dict) -> bool:
+    return any(
+        (JOB_SMOKE in str(j.get("name", "")) or str(j.get("name", "")).strip().lower() == "smoke")
+        and str(j.get("conclusion", "")) == "success"
+        for j in run.get("jobs", []) or []
+    )
 
 
 def medir_repo(raiz: str) -> dict:
-    """Arma la medida real de un repo con gh. La evaluacion es la misma que en --offline."""
+    """Arma la medida real de un repo con la API de Forgejo. La evaluacion es la misma que en --offline."""
     nombre = os.path.basename(raiz.rstrip("/"))
     if not os.path.exists(os.path.join(raiz, ".github", "workflows", "release.yml")):
         return {"repo": nombre, "release_yml": False}
 
-    or_ = owner_repo(raiz)
-    release = gh_api(f"repos/{or_}/releases/latest")
+    host, or_ = owner_repo(raiz)
+    release = api_get(host, f"/repos/{or_}/releases/latest")
     tag = str(release.get("tag_name", ""))
     if not tag:
         return {"repo": nombre, "release_yml": True, "tag": "", "sha": "", "run": None, "sin_release": True}
 
-    sha = commit_del_tag(or_, tag)
-    base = f"repos/{or_}/actions/workflows/release.yml/runs"
-
-    candidatos = list(gh_api_list(f"{base}?head_sha={sha}&per_page=10"))
-    for run in gh_api_list(f"{base}?event=workflow_dispatch&per_page=10"):
-        if any(str(r.get("id")) == str(run.get("id")) for r in candidatos):
-            continue
-        if run_publica_tag(or_, run, tag):
-            candidatos.append(run)
-            break  # el mas reciente que publico ese tag: los anteriores se repitieron por lo mismo.
-
+    sha = commit_del_tag(host, or_, tag)
+    candidatos = runs_de_tag(host, or_, sha)
     if not candidatos:
         return {"repo": nombre, "release_yml": True, "tag": tag, "sha": sha, "run": None}
 
     # Si hay varios runs para el tag, manda el que tenga el smoke en verde; si ninguno lo tiene,
     # el mas reciente (para decir que le falta o que fallo).
-    def con_jobs(run: dict) -> dict:
-        jobs = jobs_de_run(or_, str(run.get("id", "")))
-        return {
-            "conclusion": str(run.get("conclusion") or run.get("status") or ""),
-            "jobs": [{"name": str(j.get("name", "")), "conclusion": str(j.get("conclusion") or j.get("status") or "")} for j in jobs],
-        }
-
-    candidatos.sort(key=lambda r: str(r.get("created_at", "")), reverse=True)
-    elegido = con_jobs(candidatos[0])
+    candidatos.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+    elegido = candidatos[0]
     for run in candidatos[1:]:
-        alt = con_jobs(run)
-        if str(alt["conclusion"]) == "success" and any(JOB_SMOKE in j["name"] and j["conclusion"] == "success" for j in alt["jobs"]):
-            elegido = alt
+        if str(run.get("conclusion")) == "success" and __smoke_ok(run):
+            elegido = run
             break
     return {"repo": nombre, "release_yml": True, "tag": tag, "sha": sha, "run": elegido}
 
@@ -161,7 +225,7 @@ def evaluar(m: dict) -> tuple[str, str]:
         return "FALLO", f"FALLO {nombre}: el run del Release de {m['tag']} termino en '{run.get('conclusion')}'"
 
     jobs = run.get("jobs", []) or []
-    smoke = [j for j in jobs if JOB_SMOKE in str(j.get("name", ""))]
+    smoke = [j for j in jobs if JOB_SMOKE in str(j.get("name", "")) or str(j.get("name", "")).strip().lower() == "smoke"]
     if not smoke:
         return "FALLO", f"FALLO {nombre}: el run de {m['tag']} no tiene el job '{JOB_SMOKE}' (lane ausente)"
     fallidos = [j for j in smoke if str(j.get("conclusion", "")) != "success"]
@@ -178,7 +242,7 @@ def repos_aplicables(directorio: str) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repos", default=os.path.expanduser("~/repos"))
-    ap.add_argument("--offline", default="", help="fixture JSON en vez de consultar gh")
+    ap.add_argument("--offline", default="", help="fixture JSON en vez de consultar la API de Forgejo")
     args = ap.parse_args()
 
     fallos = 0
@@ -191,7 +255,7 @@ def main() -> int:
         for raiz in repos_aplicables(args.repos):
             try:
                 medidas.append(medir_repo(raiz))
-            except Exception as e:  # noqa: BLE001 -- un fallo de gh se dice por repo y no corta los demas
+            except Exception as e:  # noqa: BLE001 -- un fallo de Forgejo se dice por repo y no corta los demas
                 print(f"FALLO {os.path.basename(raiz)}: {e}")
                 fallos += 1
 

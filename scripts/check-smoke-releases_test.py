@@ -54,6 +54,13 @@ def entrada(repo="convoca-core", tag="v2.6.6", sha="abc1234", release_yml=True, 
         r = {"conclusion": "failure", "jobs": [
             {"name": "release / Empaquetar, publicar y verificar", "conclusion": "failure"},
         ]}
+    elif run == "smoke_por_id":
+        # Forgejo puede nombrar el task del job reutilizable por su id (`smoke`) y no por su `name:`.
+        r = {"conclusion": "success", "jobs": [
+            {"name": "Inicio", "conclusion": "success"},
+            {"name": "release", "conclusion": "success"},
+            {"name": "smoke", "conclusion": "success"},
+        ]}
     else:
         r = None
     return {"repo": repo, "tag": tag, "sha": sha, "release_yml": release_yml, "run": r}
@@ -85,6 +92,25 @@ def main() -> int:
 
     rc, out = corre({"convoca-core": entrada(), "convoca-enroll": entrada(repo="convoca-enroll", run="rojo")})
     caso("uno rojo entre verdes", rc == 1 and "convoca-enroll" in out and "convoca-core: v2.6.6 con smoke" in out, f"rc={rc}")
+
+    rc, out = corre({"convoca-core": entrada(run="smoke_por_id")})
+    caso("smoke con el id del job", rc == 0 and "smoke en success" in out, f"rc={rc} {out.strip()[:90]}")
+
+    # El remote origin se lee de Forgejo y el host tiene que conservar el puerto (:3001), o la API
+    # responde la web (404) en vez del JSON.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("guardian_smoke", GUARDIAN)
+    assert spec is not None and spec.loader is not None
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    casos_remoto = [
+        ("https://bionas.tail765684.ts.net:3001/josecnr91/convoca-core.git", ("bionas.tail765684.ts.net:3001", "josecnr91/convoca-core")),
+        ("https://github.com/josecarlosnieto91/convoca-core", ("github.com", "josecarlosnieto91/convoca-core")),
+        ("git@bionas.tail765684.ts.net:josecnr91/convoca-core.git", ("bionas.tail765684.ts.net", "josecnr91/convoca-core")),
+    ]
+    for url, esperado in casos_remoto:
+        obtenido = g.parsear_remoto(url)
+        caso("remote origin", obtenido == esperado, f"{url} -> {obtenido}")
 
     if fallos:
         print(f"\n{fallos} caso(s) mal")

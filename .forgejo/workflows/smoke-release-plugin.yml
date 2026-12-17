@@ -92,10 +92,11 @@ jobs:
           wp --info
 
       # Forgejo: los releases se leen por la API de Forgejo, no con `gh` (health-check#72).
+      # Se lee SIN token: los repos son públicos y el `github.token` del job está limitado al repo que
+      # lo lanza (Forgejo responde 404 al leer los releases de los otros seis).
       - name: Descargar el ZIP de release (el objetivo y el resto del ecosistema)
         env:
           API_URL: ${{ github.server_url }}/api/v1
-          TK: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
@@ -104,18 +105,18 @@ jobs:
           bajar() {
             local repo="$1" tag="$2" json url
             json="$(mktemp)"
-            curl -sSf -H "Authorization: token $TK" \
+            curl -sSf \
               "$API_URL/repos/$OWNER/$repo/releases/tags/$tag" -o "$json"
             url="$(python3 -c 'import json,sys;r=json.load(open(sys.argv[1]));print(next(a["browser_download_url"] for a in r["assets"] if a["name"].endswith(".zip")))' "$json")"
             rm -f "$json"
-            curl -sSfL -H "Authorization: token $TK" -o "$ZIPS/$(basename "$url")" "$url"
+            curl -sSfL -o "$ZIPS/$(basename "$url")" "$url"
             echo "$repo → $tag ($(basename "$url"))"
           }
           # El objetivo tiene que estar publicado en el tag exacto que se acaba de publicar.
           bajar "$SLUG" "$TAG"
           for repo in convoca-core convoca-members convoca-gateway convoca-shifts convoca-publisher convoca-assistant convoca-theme; do
             [ "$repo" = "$SLUG" ] && continue
-            OTRO_TAG="$(curl -sSf -H "Authorization: token $TK" "$API_URL/repos/$OWNER/$repo/releases?limit=1" \
+            OTRO_TAG="$(curl -sSf "$API_URL/repos/$OWNER/$repo/releases?limit=1" \
               | python3 -c 'import json,sys;r=json.load(sys.stdin);print(r[0]["tag_name"] if r else "")')"
             [ -n "$OTRO_TAG" ] || { echo "::error::$repo no tiene releases publicados"; exit 1; }
             bajar "$repo" "$OTRO_TAG"
