@@ -19,7 +19,7 @@
 #       admin_page: convoca-enroll
 #       namespace: convoca-enroll/v1
 #
-# Los repos son públicos: el GITHUB_TOKEN del llamador basta para leer los releases de los demás.
+# Los repos son públicos y se leen por la API de Forgejo con `github.token` (health-check#72).
 name: Smoke del paquete publicado
 
 on:
@@ -55,7 +55,6 @@ jobs:
       WP_VERSION: '7.1.3'
       SLUG: ${{ inputs.slug }}
       TAG: ${{ inputs.tag }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     services:
       mysql:
         image: mariadb:11.4
