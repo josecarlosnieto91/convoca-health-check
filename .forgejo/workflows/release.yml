@@ -99,7 +99,7 @@ jobs:
           CONVOCA_HC_LOCAL: '1'
         run: |
           set +e
-          OUTPUT=$(wp eval-file /home/runner/work/convoca-health-check/convoca-health-check/health/health-check.php --allow-root 2>&1)
+          OUTPUT=$(wp eval-file $GITHUB_WORKSPACE/health/health-check.php --allow-root 2>&1)
           EXIT=$?
           echo "$OUTPUT"
           FAILS=$(echo "$OUTPUT" | grep -c "\[FAIL\]")

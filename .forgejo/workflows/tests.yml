@@ -335,13 +335,13 @@ jobs:
           set +e
           # Verificar que wp-cli y el health-check están disponibles
           which wp || echo "wp NO encontrado en PATH"
-          ls -la /home/runner/work/convoca-health-check/convoca-health-check/health/health-check.php || echo "health-check.php NO existe"
+          ls -la $GITHUB_WORKSPACE/health/health-check.php || echo "health-check.php NO existe"
           wp --version --allow-root 2>&1 | head -1
           # Si el paso anterior no dejó WordPress, el fallo se explica aquí en vez
           # de dejar un «This does not seem to be a WordPress installation» opaco.
           wp core is-installed --allow-root || { echo "::error::El paso de instalación no dejó un WordPress en /tmp/wp"; exit 1; }
           # Ejecutar el health check capturando salida y exit code por separado
-          OUTPUT=$(wp eval-file /home/runner/work/convoca-health-check/convoca-health-check/health/health-check.php --allow-root 2>&1)
+          OUTPUT=$(wp eval-file $GITHUB_WORKSPACE/health/health-check.php --allow-root 2>&1)
           EXIT=$?
           echo "EXIT_CODE: $EXIT"
           echo "$OUTPUT"
