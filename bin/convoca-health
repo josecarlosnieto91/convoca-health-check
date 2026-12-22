@@ -4,7 +4,7 @@
 # Uso:
 #   convoca-health                      # ejecuta contra el WP por defecto
 #   convoca-health --path=/ruta/al/wp   # WP en otra ruta
-#   convoca-health --ssh=andromeda --path=/var/www/.../public
+#   convoca-health --ssh=servidor.example --path=/var/www/sitio.example/public
 #
 # Código de salida: 0 = todos los checks PASS (puede haber WARN y SKIP);
 # 1 = hay al menos un FAIL. Es el código de salida de la propia batería, no una
@@ -57,7 +57,7 @@ run_ssh() {
   ssh "$SSH_TARGET" "rm -rf $REMOTO && mkdir -p $REMOTO/lib" || return 2
   scp -q "$SCRIPT" "$SSH_TARGET:$REMOTO/health-check.php" || return 2
   scp -q -r "$SCRIPT_DIR/../lib/." "$SSH_TARGET:$REMOTO/lib/" || return 2
-  # Esperar a que scp termine antes de wp (fish en Andromeda)
+  # Esperar a que scp termine antes de wp (fish en el servidor)
   sleep 2
   ssh "$SSH_TARGET" "env $ENTORNO sudo -n wp eval-file $REMOTO/health-check.php --allow-root $WP_ARGS 2>&1"
   local SALIDA=$?

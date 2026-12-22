@@ -18,15 +18,15 @@
 # banco de pruebas y borra todo lo que crea.
 #
 # Uso:
-#   SITIO_HOST=andromeda SITIO_RUTA=/var/www/demo.getconvoca.app/public SITIO_USUARIO=http \
-#   SITIO_NOMBRE=demo.getconvoca.app bash scripts/verificar-concurrencia-inscripcion.sh [nº de peticiones]
+#   SITIO_HOST=servidor.example SITIO_RUTA=/var/www/sitio.example/public SITIO_USUARIO=http \
+#   SITIO_NOMBRE=sitio.example bash scripts/verificar-concurrencia-inscripcion.sh [nº de peticiones]
 # =====================================================================================
 set -u
 
-SITIO_HOST="${SITIO_HOST:-andromeda}"
-SITIO_RUTA="${SITIO_RUTA:-/var/www/demo.getconvoca.app/public}"
+SITIO_HOST="${SITIO_HOST:-servidor.example}"
+SITIO_RUTA="${SITIO_RUTA:-/var/www/sitio.example/public}"
 SITIO_USUARIO="${SITIO_USUARIO:-http}"
-SITIO_NOMBRE="${SITIO_NOMBRE:-demo.getconvoca.app}"
+SITIO_NOMBRE="${SITIO_NOMBRE:-sitio.example}"
 PETICIONES="${1:-3}"
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

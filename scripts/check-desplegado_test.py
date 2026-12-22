@@ -19,9 +19,12 @@ Sale 1 si algun caso no se comporta como dice el guardian.
 """
 from __future__ import annotations
 
+import base64
 import importlib.util
+import json
 import os
 import sys
+import tempfile
 
 RUTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check-desplegado.py")
 spec = importlib.util.spec_from_file_location("check_desplegado", RUTA)
@@ -66,6 +69,45 @@ CASOS = (
 )
 
 
+def probar_config_privada() -> int:
+    """Los hosts/rutas reales no viven en el repo: se cargan de configuración privada."""
+    fallos = 0
+    fuente = open(RUTA, encoding="utf-8").read().lower()
+    # Palabras prohibidas en base64 para no volver a escribirlas en el repo público.
+    prohibidos = [base64.b64decode(x).decode() for x in (
+        "YW5kcm9tZWRh", "b3Jpb24tYmlvZGV2YXM=", "bHVnZw==", "YmlvZGV2YXM=", "L2RhdG9zL3d3dw==")]
+    prohibidos = [t for t in prohibidos if t in fuente]
+    bien = not prohibidos
+    print(f"{'OK  ' if bien else 'FALLO'} sin hosts ni rutas reales en el guardián"
+          + (f" (encontrado: {', '.join(prohibidos)})" if prohibidos else ""))
+    fallos += 0 if bien else 1
+
+    entorno_previo = {k: os.environ.get(k) for k in (
+        "CONVOCA_DESPLEGADO_SITIOS", "CONVOCA_DESPLEGADO_SITIOS_FILE")}
+    try:
+        for k in entorno_previo:
+            os.environ.pop(k, None)
+        os.environ["HOME"] = tempfile.mkdtemp()
+        vacios = guardian.cargar_sitios(tempfile.mkdtemp()) if hasattr(guardian, "cargar_sitios") else None
+        configurados = None
+        if hasattr(guardian, "cargar_sitios"):
+            os.environ["CONVOCA_DESPLEGADO_SITIOS"] = json.dumps(
+                {"demo": ["servidor.example", "/ruta/al/wp", "http"]}
+            )
+            configurados = guardian.cargar_sitios(tempfile.mkdtemp())
+        bien = (vacios == {} and configurados == {
+            "demo": ("servidor.example", "/ruta/al/wp", "http")})
+        print(f"{'OK  ' if bien else 'FALLO'} sitios desde configuración privada")
+        fallos += 0 if bien else 1
+    finally:
+        for k, v in entorno_previo.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    return fallos
+
+
 def main() -> int:
     fallos = 0
     for nombre, salida, n_plugins, n_temas, n_artefactos in CASOS:
@@ -83,11 +125,13 @@ def main() -> int:
               f"{len(artefactos)} artefactos")
         fallos += 0 if bien else 1
 
+    fallos += probar_config_privada()
+
     print()
     if fallos:
-        print(f"FALLAN {fallos} de {len(CASOS)} casos.")
+        print(f"FALLAN {fallos} de {len(CASOS) + 2} casos.")
         return 1
-    print(f"RESUMEN: {len(CASOS)} casos, el parser no puede dar por bueno un sitio que no ha leido.")
+    print(f"RESUMEN: {len(CASOS) + 2} casos, el parser no puede dar por bueno un sitio que no ha leido.")
     return 0
 
 

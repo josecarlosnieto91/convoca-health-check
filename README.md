@@ -11,10 +11,10 @@ depender de auditorías manuales.
 ./bin/convoca-health
 
 # Ruta específica
-./bin/convoca-health --path=/var/www/demo.getconvoca.app/public
+./bin/convoca-health --path=/var/www/sitio.example/public
 
-# En un servidor remoto vía SSH (Andromeda usa fish → bash explícito)
-./bin/convoca-health --ssh=andromeda --path=/var/www/demo.getconvoca.app/public
+# En un servidor remoto vía SSH (si el shell remoto es fish → bash explícito)
+./bin/convoca-health --ssh=servidor.example --path=/var/www/sitio.example/public
 ```
 
 ## Salida

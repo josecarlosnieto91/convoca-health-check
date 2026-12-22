@@ -23,12 +23,16 @@ from pathlib import Path
 GUARDIAN = Path(__file__).with_name("check-data-hygiene.py")
 
 
-def ejecutar(raiz: str, clientes: str = "") -> tuple[int, str]:
+def ejecutar(raiz: str, clientes: str = "", extras: dict | None = None) -> tuple[int, str]:
     entorno = dict(os.environ)
     entorno.pop("CONVOCA_HYGIENE_CLIENTES_FILE", None)
     # HOME aislado: si no, el guardián lee la lista real del puesto de trabajo
     # (~/.convoca/higiene-clientes.txt) y la prueba deja de medir lo que dice medir.
     entorno["HOME"] = tempfile.mkdtemp()
+    for clave in ("CONVOCA_HYGIENE_DOMINIOS_PERMITIDOS", "CONVOCA_HYGIENE_EXCEPCIONES"):
+        entorno.pop(clave, None)
+    if extras:
+        entorno.update(extras)
     if clientes:
         entorno["CONVOCA_HYGIENE_CLIENTES"] = clientes
     else:
@@ -103,6 +107,37 @@ class GuardianDeHigieneTest(unittest.TestCase):
         codigo, salida = ejecutar(self.dir, clientes="")
 
         self.assertEqual(0, codigo, salida)
+
+    def test_el_guardian_no_expone_datos_reales_de_clientes(self) -> None:
+        fuente = GUARDIAN.read_text(encoding="utf-8").lower()
+        import base64
+
+        # En base64 para no volver a escribir los datos reales en el repo público.
+        prohibidos = [base64.b64decode(x).decode() for x in (
+            "am9zZWNhcmxvc25pZXRvcmFtb3MuY29t",
+            "bHVnZw==",
+            "YmlvZGV2YXM=",
+            "b3Jpb24tYmlvZGV2YXM=",
+            "YW5kcm9tZWRh",
+        )]
+        for prohibido in prohibidos:
+            self.assertNotIn(prohibido, fuente, f"el repo público no puede contener {prohibido}")
+
+    def test_excepciones_y_dominios_privados_salen_del_entorno(self) -> None:
+        self.escribir("i.php", "$u = apply_filters( 'convoca_theme_acme_url', $u );\n")
+        self.escribir("j.php", "// https://intranet.privado-real.com/panel\n")
+
+        codigo, salida = ejecutar(
+            self.dir,
+            clientes="acme",
+            extras={
+                "CONVOCA_HYGIENE_EXCEPCIONES": "convoca_theme_acme_url",
+                "CONVOCA_HYGIENE_DOMINIOS_PERMITIDOS": "intranet.privado-real.com",
+            },
+        )
+
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("OK:", salida)
 
 
 if __name__ == "__main__":

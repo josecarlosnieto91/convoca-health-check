@@ -11,15 +11,15 @@
 # comparación, no se supone).
 #
 # Uso:
-#   SITIO_HOST=andromeda SITIO_RUTA=/var/www/demo.getconvoca.app/public SITIO_USUARIO=http \
+#   SITIO_HOST=servidor.example SITIO_RUTA=/var/www/sitio.example/public SITIO_USUARIO=http \
 #     bash scripts/verificar-clave-gateway.sh
 #
 # Sale 0 si el check se comporta; 1 si no. Deja el negativo probado en cada ejecución.
 # =====================================================================================
 set -u
 
-SITIO_HOST="${SITIO_HOST:-andromeda}"
-SITIO_RUTA="${SITIO_RUTA:-/var/www/demo.getconvoca.app/public}"
+SITIO_HOST="${SITIO_HOST:-servidor.example}"
+SITIO_RUTA="${SITIO_RUTA:-/var/www/sitio.example/public}"
 SITIO_USUARIO="${SITIO_USUARIO:-http}"
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
