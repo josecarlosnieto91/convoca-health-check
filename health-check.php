@@ -607,6 +607,39 @@ function hc_enroll() {
     wp_delete_post($act_id, true);
 }
 
+/**
+ * Decide si la clave del Gateway es utilizable y cómo decirlo (H-096).
+ *
+ * Una clave `enc:` no se da por buena por el prefijo: si falta `Redsys_Client` no se puede descifrar
+ * (autoload roto) y se dice; si está, se mide lo que devuelve `secret_key()`.
+ *
+ * @param mixed $key         Clave guardada.
+ * @param bool  $clase_existe Si está cargada `\Convoca\Gateway\Redsys_Client`.
+ * @param mixed $descifrada  Lo que devuelve `secret_key()`.
+ * @return array{0:bool,1:string}
+ */
+function hc_gateway_clave_utilizable($key, $clase_existe, $descifrada) {
+    $key = (string) $key;
+    $efectiva = '';
+
+    if (strpos($key, 'enc:') === 0) {
+        if (!$clase_existe) {
+            return [false, 'no se puede descifrar: clase Redsys_Client ausente'];
+        }
+        $efectiva = (string) $descifrada;
+    }
+
+    // Sin muestras de la clave (health-check#53): solo si sirve y cuánto mide.
+    return [
+        '' !== $efectiva,
+        sprintf(
+            'longitud efectiva %d%s',
+            strlen($efectiva),
+            $key ? ', hay una clave guardada' : ', sin guardar'
+        ),
+    ];
+}
+
 function hc_gateway() {
     hc_section('Convoca Gateway');
     $settings = get_option('convoca_gateway_settings', []);
@@ -645,32 +678,20 @@ function hc_gateway() {
         hc_out('Gateway', 'Aviso de privacidad configurado', true, 'texto propio + enlace');
     }
 
-    $key = $settings['secret_key'] ?? '';
+    $key = (string) ($settings['secret_key'] ?? '');
     // La clave tiene que PODER DESCIFRARSE, no solo empezar por «enc:». Antes este check miraba el
     // prefijo, así que daba PASS en la demo sobre una clave con longitud efectiva 0 —imposible de
     // descifrar, pagos bloqueados— mientras el propio plugin lo avisaba en su registro. Un check que
     // mira la FORMA y no la CAPACIDAD deja pasar justo el fallo que debería cazar: es el mismo defecto
     // que el de los números de la documentación, en otra ropa.
-    $key_efectiva = '';
-    if ( strpos( $key, 'enc:' ) === 0 ) {
-        $key_efectiva = class_exists( '\Convoca\Gateway\Redsys_Client' )
-            ? (string) \Convoca\Gateway\Redsys_Client::secret_key()
-            : $key; // Sin el plugin del gateway cargado no se puede descifrar: no se suspende por eso.
-    }
-    hc_cfg(
-        'Gateway',
-        'Clave secreta utilizable (se descifra)',
-        '' !== $key_efectiva,
-        // Sin muestras de la clave (health-check#53). Antes se imprimían los ocho primeros caracteres
-        // del valor guardado, que empieza por `enc:` más cuatro del texto cifrado: material del secreto
-        // en `stdout` y en `hc_results`, y esos resultados acaban en los registros del CI. Un secreto no
-        // se describe; se dice si sirve o no y cuánto mide.
-        sprintf(
-            'longitud efectiva %d%s',
-            strlen( $key_efectiva ),
-            $key ? ', hay una clave guardada' : ', sin guardar'
-        )
-    );
+    //
+    // Y si falta la clase `Redsys_Client` (autoload roto), una clave `enc:` NO se mide por su prefijo:
+    // no se puede descifrar y eso es un fallo explícito. Va con `hc_out`, no `hc_cfg`, para que en
+    // modo local tampoco se degrade a WARN (H-096).
+    $clase_redsys = class_exists('\\Convoca\\Gateway\\Redsys_Client');
+    $descifrada   = $clase_redsys ? (string) \Convoca\Gateway\Redsys_Client::secret_key() : '';
+    [$key_ok, $key_detalle] = hc_gateway_clave_utilizable($key, $clase_redsys, $descifrada);
+    hc_out('Gateway', 'Clave secreta utilizable (se descifra)', $key_ok, $key_detalle);
 
     $scs = hc_shortcodes();
     foreach (['convoca_pago', 'convoca_pago_ok', 'convoca_pago_ko'] as $sc) {
