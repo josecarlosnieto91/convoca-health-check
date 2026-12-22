@@ -45,6 +45,16 @@ function human_readable_diff( $seconds ) {
 }
 
 /**
+ * Quita caracteres de control (incluidos CR y LF) antes de pintar datos no confiables (H-095).
+ *
+ * @param mixed $texto Texto.
+ * @return string
+ */
+function hco_texto( $texto ) {
+	return (string) preg_replace( '/[\x00-\x08\x0A\x0B\x0C\x0D\x0E-\x1F\x7F]/', '', (string) $texto );
+}
+
+/**
  * Cron de Convoca: cuántos hay y cuáles van atrasados.
  *
  * Un evento atrasado más de una hora es un problema: el cron del sitio no está corriendo.
@@ -103,7 +113,7 @@ function hco_cron(): int {
 			$status = 'OK';
 		}
 
-		printf( "  [%s] %-42s next=%s\n", $status, $ev['hook'], human_readable_diff( $delta ) );
+		printf( "  [%s] %-42s next=%s\n", $status, hco_texto( $ev['hook'] ), human_readable_diff( $delta ) );
 	}
 
 	echo '  Total eventos cron Convoca: ' . count( $convoca_events ) . "\n";
@@ -124,7 +134,7 @@ function hco_licencias(): int {
 		return 0;
 	}
 
-	echo '  Estado: ' . \Convoca\Core\License_Manager::get_status_label() . "\n";
+	echo '  Estado: ' . esc_html( hco_texto( \Convoca\Core\License_Manager::get_status_label() ) ) . "\n";
 
 	$license = \Convoca\Core\License_Manager::get_license();
 
@@ -134,7 +144,7 @@ function hco_licencias(): int {
 				continue;
 			}
 
-			$clave = strtolower( (string) $k );
+			$clave = strtolower( hco_texto( (string) $k ) );
 			if ( in_array( $clave, array( 'key', 'clave', 'license_key', 'licencia' ), true ) ) {
 				$texto = (string) $v;
 				$v     = '' === $texto ? '' : substr( $texto, 0, 4 ) . '…';
@@ -142,7 +152,8 @@ function hco_licencias(): int {
 				$v = '***';
 			}
 
-			echo "  {$k}: " . ( is_bool( $v ) ? var_export( $v, true ) : esc_html( (string) $v ) ) . "\n";
+			$valor = is_bool( $v ) ? hco_texto( var_export( $v, true ) ) : esc_html( hco_texto( (string) $v ) );
+			echo '  ' . hco_texto( $k ) . ': ' . $valor . "\n";
 		}
 	}
 
@@ -168,10 +179,11 @@ function hco_logs(): int {
 	$fails = 0;
 
 	foreach ( (array) ( $stats['by_level'] ?? array() ) as $level => $count ) {
-		$mark = 'error' === $level ? '⚠️' : '';
-		echo "  {$mark} {$level}: {$count}\n";
+		$nivel = hco_texto( $level );
+		$mark  = 'error' === $nivel ? '⚠️' : '';
+		echo "  {$mark} {$nivel}: " . (int) $count . "\n";
 
-		if ( 'error' === $level && (int) $count > 0 ) {
+		if ( 'error' === $nivel && (int) $count > 0 ) {
 			++$fails;
 		}
 	}
@@ -184,7 +196,7 @@ function hco_logs(): int {
 
 		foreach ( array_slice( $stats['by_context'], 0, 5 ) as $ctx ) {
 			if ( is_array( $ctx ) && isset( $ctx['context'] ) ) {
-				echo "    {$ctx['context']}: {$ctx['count']}\n";
+				echo '    ' . hco_texto( $ctx['context'] ) . ': ' . (int) ( $ctx['count'] ?? 0 ) . "\n";
 			}
 		}
 	}
@@ -335,7 +347,7 @@ function hco_rest(): int {
 		// pintaba un ⚠️ y **no** contaba como fallo, así que un endpoint inalcanzable dejaba la
 		// comprobación en verde.
 		if ( is_wp_error( $r ) ) {
-			printf( "  [❌] %-8s sin respuesta: %s  %d ms\n", $rt[0], $r->get_error_message(), $ms );
+			printf( "  [❌] %-8s sin respuesta: %s  %d ms\n", hco_texto( $rt[0] ), hco_texto( $r->get_error_message() ), $ms );
 			++$fails;
 			continue;
 		}
@@ -356,7 +368,7 @@ function hco_rest(): int {
 
 		$detalle = $protegido_de_verdad ? ' (protegido)' : '';
 
-		printf( "  [%s] %-8s HTTP %s%s  %d ms\n", $ok ? 'OK' : '❌', $rt[0], $code, $detalle, $ms );
+		printf( "  [%s] %-8s HTTP %s%s  %d ms\n", $ok ? 'OK' : '❌', hco_texto( $rt[0] ), $code, $detalle, $ms );
 
 		if ( ! $ok ) {
 			++$fails;

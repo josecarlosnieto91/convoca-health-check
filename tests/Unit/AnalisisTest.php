@@ -147,6 +147,36 @@ final class AnalisisTest extends TestCase {
 	}
 
 	/**
+	 * `hc_texto` elimina también CR y LF: no pueden inyectar o borrar líneas del log (H-095).
+	 */
+	public function test_hc_texto_elimina_cr_y_lf(): void {
+		$this->assertSame( 'abc', hc_texto( "a\rb\nc" ) );
+		$this->assertSame( 'sin[31m control', hc_texto( "sin\x1b[31m control" ), 'el ESC se va; CR/LF no sobreviven' );
+	}
+
+	/**
+	 * Las entradas del historial con saltos de línea no inyectan líneas falsas en la salida.
+	 */
+	public function test_las_migraciones_limpian_crlf(): void {
+		Migration_History::$historial = array(
+			array(
+				'plugin' => "convoca\n[FAIL] falso",
+				'from'   => "1\r2",
+				'to'     => '2',
+				'status' => "ok\r\n[PASS] falso",
+			),
+		);
+
+		ob_start();
+		hc_migrations();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( "\n[FAIL] falso", $salida );
+		$this->assertStringNotContainsString( "\n[PASS] falso", $salida );
+		$this->assertStringNotContainsString( "\r", $salida );
+	}
+
+	/**
 	 * Sin migraciones fallidas, la comprobación pasa y dice cuántas hay en el historial.
 	 */
 	public function test_sin_migraciones_fallidas_pasa(): void {

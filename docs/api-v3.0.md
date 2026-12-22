@@ -33,8 +33,8 @@ hooks, REST endpoints, shortcodes) requiere actualizar el baseline
 
 | Documento | Fuente | Regenerar con |
 |-----------|--------|---------------|
-| `docs/openapi.yaml` | Código REST | `python3 scripts/api-extract.py` + generador OpenAPI |
-| `docs/hooks-inventario.md` | Código hooks/shortcodes | generador de hooks |
+| `docs/openapi.yaml` | Código REST | `python3 scripts/build-openapi.py` (usa `api-extract.py`; `--check` valida) |
+| `docs/hooks-inventario.md` | Inventario `api/api-v3.0.json` | `python3 scripts/build-hooks-inventory-doc.py` (`--check` valida) |
 
 > Toda la documentación sale del código. No se mantiene a mano.
 

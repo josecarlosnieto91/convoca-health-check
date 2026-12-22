@@ -10,7 +10,7 @@ devolviendo 500 por una libreria que no estaba donde el codigo la buscaba), el t
 Que comprueba, en cada sitio:
 
   1. Cada plugin/tema de Convoca instalado tiene la version del ultimo tag del repo local (`git describe`).
-     Solo se comparan los que estan instalados: Lugg no lleva courses y eso no es un fallo.
+     Solo se comparan los que estan instalados: un sitio que no lleva courses no es un fallo.
   2. En la tienda, los ficheros de la API de licencias dan el mismo md5 que `~/repos/convoca-license-api`.
      La API es copia literal del repo; si divergen, lo que cobra y activa no es lo que se prueba.
   3. Ni plugins ni temas sirven artefactos de desarrollo: `.specify`, `.git`, `node_modules`, `tests/`,
@@ -19,7 +19,10 @@ Que comprueba, en cada sitio:
 
 Lo que NO hace: empaquetar, desplegar ni arreglar. Mide y habla.
 
-Uso: check-desplegado.py [--sitios demo,tienda,lugg,biodevas] [--quiet]
+Uso: check-desplegado.py [--sitios sitio1,sitio2] [--quiet]
+Los sitios se configuran fuera del repositorio (que es público):
+CONVOCA_DESPLEGADO_SITIOS (JSON nombre -> [host, ruta, usuario]) o
+CONVOCA_DESPLEGADO_SITIOS_FILE, o ../convoca-dev/desplegado-sitios.json / ~/.convoca/desplegado-sitios.json.
 Sale 0 si todo cuadra; 1 con el detalle de lo que no.
 """
 from __future__ import annotations
@@ -32,13 +35,14 @@ import re
 import subprocess
 import sys
 
-# host ssh, ruta del WordPress, usuario con el que corre php (para `wp`)
-SITIOS = {
-    "demo": ("andromeda", "/var/www/demo.getconvoca.app/public", "http"),
-    "tienda": ("andromeda", "/var/www/getconvoca.app/public", "http"),
-    "lugg": ("orion-biodevas", "/datos/www/lugg.biodevas.org", "www-data"),
-    "biodevas": ("orion-biodevas", "/datos/www/biodevas.org", "www-data"),
-}
+# Los hosts, rutas y usuarios de los sitios NO viven en este repositorio (es público).
+# Se leen de configuración privada: variable CONVOCA_DESPLEGADO_SITIOS (JSON nombre -> [host, ruta, usuario]),
+# fichero apuntado por CONVOCA_DESPLEGADO_SITIOS_FILE, ../convoca-dev/desplegado-sitios.json
+# o ~/.convoca/desplegado-sitios.json.
+RUTAS_SITIOS = (
+    os.path.join("..", "convoca-dev", "desplegado-sitios.json"),
+    os.path.join(os.path.expanduser("~"), ".convoca", "desplegado-sitios.json"),
+)
 
 # repos que son tema y su slug instalado
 TEMAS = {"convoca-theme": "convoca", "convoca-brand": "convoca-brand"}
@@ -60,6 +64,53 @@ API_FICHEROS = [
     ("lib/manifiesto.php", "lib/manifiesto.php"),
 ]
 API_REPO = "convoca-license-api"
+
+
+def _normalizar_sitios(datos) -> dict[str, tuple[str, str, str]]:
+    if not isinstance(datos, dict):
+        raise RuntimeError("la configuración de sitios debe ser un objeto JSON {nombre: [host, ruta, usuario]}")
+    sitios: dict[str, tuple[str, str, str]] = {}
+    for nombre, valor in datos.items():
+        if isinstance(valor, dict):
+            host, ruta, usuario = valor.get("host", ""), valor.get("ruta", ""), valor.get("usuario", "")
+        elif isinstance(valor, (list, tuple)) and len(valor) == 3:
+            host, ruta, usuario = valor
+        else:
+            raise RuntimeError(f"sitio {nombre}: se esperaban [host, ruta, usuario]")
+        if not all(isinstance(x, str) and x.strip() for x in (host, ruta, usuario)):
+            raise RuntimeError(f"sitio {nombre}: host, ruta y usuario no pueden estar vacíos")
+        sitios[str(nombre)] = (host.strip(), ruta.strip(), usuario.strip())
+    return sitios
+
+
+def _leer_sitios_de(ruta: str) -> dict[str, tuple[str, str, str]]:
+    try:
+        with open(ruta, encoding="utf-8") as fh:
+            return _normalizar_sitios(json.load(fh))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"no se pudo leer la configuración de sitios {ruta}: {exc}") from exc
+
+
+def cargar_sitios(raiz: str = ".") -> dict[str, tuple[str, str, str]]:
+    """Sitios configurados fuera del repo público."""
+    desde_env = os.environ.get("CONVOCA_DESPLEGADO_SITIOS", "")
+    if desde_env.strip():
+        try:
+            return _normalizar_sitios(json.loads(desde_env))
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(f"CONVOCA_DESPLEGADO_SITIOS no es JSON válido: {exc}") from exc
+
+    ruta_env = os.environ.get("CONVOCA_DESPLEGADO_SITIOS_FILE", "").strip()
+    if ruta_env:
+        if not os.path.isfile(ruta_env):
+            raise RuntimeError(f"CONVOCA_DESPLEGADO_SITIOS_FILE no existe: {ruta_env}")
+        return _leer_sitios_de(ruta_env)
+
+    for relativa in RUTAS_SITIOS:
+        for candidata in (os.path.join(raiz, relativa), relativa):
+            if os.path.isfile(candidata):
+                return _leer_sitios_de(candidata)
+    return {}
 
 
 def version_publicada(repo: str) -> str:
@@ -167,9 +218,25 @@ def md5_remoto(host: str, rutas: list[str]) -> dict[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sitios", default=",".join(SITIOS))
+    ap.add_argument("--sitios", default=None,
+                    help="lista separada por comas (por defecto, los configurados fuera del repo)")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
+
+    try:
+        sitios = cargar_sitios()
+    except RuntimeError as exc:
+        print(f"FALLO configuración: {exc}")
+        return 2
+
+    if args.sitios is None:
+        if not sitios:
+            print("FALLO: no hay sitios configurados. Define CONVOCA_DESPLEGADO_SITIOS, "
+                  "CONVOCA_DESPLEGADO_SITIOS_FILE o ~/.convoca/desplegado-sitios.json.")
+            return 2
+        nombres = list(sitios)
+    else:
+        nombres = [s.strip() for s in args.sitios.split(",") if s.strip()]
 
     fallos: list[str] = []
     comparados = 0
@@ -182,11 +249,11 @@ def main() -> int:
         if v:
             publicadas[repo] = v
 
-    for nombre in [s.strip() for s in args.sitios.split(",") if s.strip()]:
-        if nombre not in SITIOS:
-            fallos.append(f"FALLO {nombre}: sitio desconocido (validos: {', '.join(SITIOS)})")
+    for nombre in nombres:
+        if nombre not in sitios:
+            fallos.append(f"FALLO {nombre}: sitio desconocido (validos: {', '.join(sitios) or 'ninguno'})")
             continue
-        host, ruta, usuario = SITIOS[nombre]
+        host, ruta, usuario = sitios[nombre]
         try:
             plugins, temas, artefactos, vendor_temas = leer_sitio(host, ruta, usuario)
         except (RuntimeError, OSError) as exc:

@@ -183,6 +183,39 @@ final class PasarelaYTurnosTest extends TestCase {
 	}
 
 	/**
+	 * En modo local una clave que no descifra sigue siendo FAIL, no WARN (H-096).
+	 */
+	public function test_una_clave_que_no_descifra_en_modo_local_es_fail(): void {
+		$GLOBALS['hc_local'] = true;
+		$GLOBALS['hc_test']['opciones']['convoca_gateway_settings']['secret_key'] = 'enc:basura';
+		\Convoca\Gateway\Redsys_Client::$clave = '';
+
+		ob_start();
+		hc_gateway();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '[FAIL] Gateway :: Clave secreta utilizable', $salida );
+		$this->assertStringNotContainsString( '[WARN] Gateway :: Clave secreta utilizable', $salida );
+	}
+
+	/**
+	 * Si falta la clase del cliente, una clave `enc:` no puede dar PASS por tener el prefijo.
+	 */
+	public function test_clave_enc_sin_clase_redsys_es_fallida_explicita(): void {
+		$r = hc_gateway_clave_utilizable( 'enc:AAAA', false, '' );
+
+		$this->assertFalse( $r[0] );
+		$this->assertStringContainsString( 'no se puede descifrar', $r[1] );
+		$this->assertStringContainsString( 'clase', $r[1] );
+		$this->assertStringContainsString( 'ausente', $r[1] );
+
+		$clave_prueba = 'clave-de-24-caracteres';
+		$ok = hc_gateway_clave_utilizable( 'enc:AAAA', true, $clave_prueba );
+		$this->assertTrue( $ok[0] );
+		$this->assertStringContainsString( 'longitud efectiva ' . strlen( $clave_prueba ), $ok[1] );
+	}
+
+	/**
 	 * Sin texto de privacidad es un AVISO, no un fallo: el sitio informa con el texto por defecto.
 	 */
 	public function test_sin_texto_de_privacidad_es_aviso(): void {

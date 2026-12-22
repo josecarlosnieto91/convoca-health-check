@@ -7,7 +7,7 @@
 1. Clona el repositorio
 2. Asegúrate de tener WP-CLI disponible en el host donde ejecutes la batería
 3. Ejecuta la batería contra la demo:
-   `./bin/convoca-health --ssh=andromeda --path=/var/www/demo.getconvoca.app/public`
+   `./bin/convoca-health --ssh=servidor.example --path=/var/www/sitio.example/public`
 4. Asegúrate de que todo pasa antes de hacer cambios
 
 ## Entorno de desarrollo
@@ -19,7 +19,7 @@ La batería se ejecuta contra una instalación real de WordPress (local o remota
 ./bin/convoca-health --path=/ruta/al/wp
 
 # Remoto vía SSH
-./bin/convoca-health --ssh=andromeda --path=/var/www/demo.getconvoca.app/public
+./bin/convoca-health --ssh=servidor.example --path=/var/www/sitio.example/public
 
 # Directo con WP-CLI (sin wrapper)
 wp eval-file health-check.php --path=/ruta/al/wp

@@ -130,7 +130,7 @@ function hc_tls_verify(): bool {
  * @return string
  */
 function hc_texto($texto) {
-    return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', (string) $texto);
+    return (string) preg_replace('/[\x00-\x08\x0A\x0B\x0C\x0D\x0E-\x1F\x7F]/', '', (string) $texto);
 }
 
 function hc_out($component, $name, $ok, $detail = '') {
@@ -174,6 +174,29 @@ function hc_skip($component, $name, $detail = '') {
     $GLOBALS['hc_skip']++;
 }
 
+/**
+ * Resultados de la batería serializados en JSON (H-094).
+ *
+ * El wrapper lo pide con CONVOCA_HC_JSON_RESUMEN=1 para no tener que adivinar desde texto plano si un
+ * paréntesis pertenece al nombre de la comprobación o al detalle.
+ *
+ * @return string
+ */
+function hc_resultados_json() {
+    return (string) json_encode(
+        [
+            'checks' => array_values((array) $GLOBALS['hc_results']),
+            'counts' => [
+                'PASS' => (int) $GLOBALS['hc_pass'],
+                'WARN' => (int) $GLOBALS['hc_warn'],
+                'SKIP' => (int) $GLOBALS['hc_skip'],
+                'FAIL' => (int) $GLOBALS['hc_fail'],
+            ],
+        ],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+}
+
 // ¿Está activo el plugin? Un componente cuyo plugin no está activo se salta.
 function hc_plugin_active($slug) {
     if (!function_exists('is_plugin_active')) {
@@ -214,6 +237,47 @@ function hc_skip_side_effects($component) {
 
 function hc_section($title) {
     echo "\n== $title ==\n";
+}
+
+/**
+ * Comprueba si una ruta REST está protegida (401/403) y devuelve (protegida, detalle).
+ *
+ * En modo local no hay servidor web detrás de `home_url()`: se despacha la petición dentro de WordPress
+ * (`rest_do_request`), que es donde vive el permiso de la ruta. Fuera del modo local se pregunta por HTTP y
+ * se distingue un fallo de transporte (`WP_Error`) de una respuesta real sin protección.
+ *
+ * @param string $metodo Método HTTP (GET/POST).
+ * @param string $ruta   Ruta REST, por ejemplo `/convoca/v1/admin/metrics`.
+ * @return array{0:bool,1:string}
+ */
+function hc_rest_protegido($metodo, $ruta) {
+    $metodo = strtoupper((string) $metodo);
+
+    if ($GLOBALS['hc_local'] && function_exists('rest_do_request') && class_exists('WP_REST_Request')) {
+        $respuesta = rest_do_request(new \WP_REST_Request($metodo, $ruta));
+
+        if (is_wp_error($respuesta)) {
+            return [false, 'ruta no registrada: ' . $respuesta->get_error_message()];
+        }
+
+        $code = (int) $respuesta->get_status();
+        return [in_array($code, [401, 403], true), 'HTTP ' . $code . ' (interno)'];
+    }
+
+    $args = ['timeout' => 10, 'sslverify' => hc_tls_verify()];
+    if ('POST' === $metodo) {
+        $args['body'] = [];
+        $r = wp_remote_post(home_url('/wp-json' . $ruta), $args);
+    } else {
+        $r = wp_remote_get(home_url('/wp-json' . $ruta), $args);
+    }
+
+    if (is_wp_error($r)) {
+        return [false, 'sin respuesta: ' . $r->get_error_message()];
+    }
+
+    $code = (int) wp_remote_retrieve_response_code($r);
+    return [in_array($code, [401, 403], true), 'HTTP ' . $code];
 }
 
 // Namespaces REST registrados
@@ -379,46 +443,10 @@ function hc_core() {
         }
     }
 
-    // REST admin/metrics protegido (health-check#47).
-    //
-    // Esto era `hc_cfg`, que en modo local degrada un fallo a WARN —y los WARN no hacen fallar el
-    // exit code—: un endpoint de administración **abierto** en un sitio local pasaba el CI. Que un
-    // sitio sea local no hace menos grave que sus métricas estén en abierto: es el mismo código que
-    // va a producción. Va como `hc_out` (fail), sin modo.
-    //
-    // Y se distingue «el sitio no responde» de «responde y no está protegido»: con `WP_Error` el
-    // código era `''`, así que un sitio caído se leía igual que un endpoint desprotegido.
-    //
-    // En modo local no hay servidor web detrás de `home_url()`: preguntar por HTTP medía el servidor,
-    // no la protección, y el CI se quedaba en rojo por un puerto cerrado. Ahí se despacha la petición
-    // DENTRO de WordPress (`rest_do_request`), que es donde vive el permiso de la ruta.
-    $protegido = false;
-    $detalle   = '';
-
-    if ( $GLOBALS['hc_local'] && function_exists( 'rest_do_request' ) && class_exists( 'WP_REST_Request' ) ) {
-        $respuesta = rest_do_request( new \WP_REST_Request( 'GET', '/convoca/v1/admin/metrics' ) );
-
-        // Sin la ruta registrada, WordPress devuelve un `WP_Error`, no una respuesta con código: leerle
-        // `get_status()` sería un fatal dentro del propio chequeo.
-        if ( is_wp_error( $respuesta ) ) {
-            $detalle = 'ruta no registrada: ' . $respuesta->get_error_message();
-        } else {
-            $code      = (int) $respuesta->get_status();
-            $protegido = in_array( $code, [401, 403], true );
-            $detalle   = 'HTTP ' . $code . ' (interno)';
-        }
-    } else {
-        $r = wp_remote_get(home_url('/wp-json/convoca/v1/admin/metrics'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-
-        if (is_wp_error($r)) {
-            $detalle = 'sin respuesta: ' . $r->get_error_message();
-        } else {
-            $code      = (int) wp_remote_retrieve_response_code($r);
-            $protegido = in_array($code, [401, 403], true);
-            $detalle   = 'HTTP ' . $code;
-        }
-    }
-
+    // REST admin/metrics protegido (health-check#47, H-088).
+    // Va como `hc_out` (fail, sin modo): que un sitio sea local no hace menos grave que sus métricas
+    // estén en abierto. La lógica común despacha por dentro en local y distingue `WP_Error` de transporte.
+    [$protegido, $detalle] = hc_rest_protegido('GET', '/convoca/v1/admin/metrics');
     hc_out('Core', 'REST /admin/metrics protegido', $protegido, $detalle);
 }
 
@@ -437,9 +465,9 @@ function hc_members() {
         hc_out('Members', "Shortcode $sc", in_array($sc, $scs), '');
     }
 
-    // REST protegido
-    $r = wp_remote_get(home_url('/wp-json/convoca-members/v1/me'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-    hc_cfg('Members', 'REST /me protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
+    // REST protegido (H-088): hc_out, no hc_cfg, para que un endpoint abierto no degrade a WARN en local.
+    [$protegido, $detalle] = hc_rest_protegido('GET', '/convoca-members/v1/me');
+    hc_out('Members', 'REST /me protegido', $protegido, $detalle);
 
     // Estados válidos
     if (class_exists('Convoca\Members\Estados')) {
@@ -579,6 +607,39 @@ function hc_enroll() {
     wp_delete_post($act_id, true);
 }
 
+/**
+ * Decide si la clave del Gateway es utilizable y cómo decirlo (H-096).
+ *
+ * Una clave `enc:` no se da por buena por el prefijo: si falta `Redsys_Client` no se puede descifrar
+ * (autoload roto) y se dice; si está, se mide lo que devuelve `secret_key()`.
+ *
+ * @param mixed $key         Clave guardada.
+ * @param bool  $clase_existe Si está cargada `\Convoca\Gateway\Redsys_Client`.
+ * @param mixed $descifrada  Lo que devuelve `secret_key()`.
+ * @return array{0:bool,1:string}
+ */
+function hc_gateway_clave_utilizable($key, $clase_existe, $descifrada) {
+    $key = (string) $key;
+    $efectiva = '';
+
+    if (strpos($key, 'enc:') === 0) {
+        if (!$clase_existe) {
+            return [false, 'no se puede descifrar: clase Redsys_Client ausente'];
+        }
+        $efectiva = (string) $descifrada;
+    }
+
+    // Sin muestras de la clave (health-check#53): solo si sirve y cuánto mide.
+    return [
+        '' !== $efectiva,
+        sprintf(
+            'longitud efectiva %d%s',
+            strlen($efectiva),
+            $key ? ', hay una clave guardada' : ', sin guardar'
+        ),
+    ];
+}
+
 function hc_gateway() {
     hc_section('Convoca Gateway');
     $settings = get_option('convoca_gateway_settings', []);
@@ -617,32 +678,20 @@ function hc_gateway() {
         hc_out('Gateway', 'Aviso de privacidad configurado', true, 'texto propio + enlace');
     }
 
-    $key = $settings['secret_key'] ?? '';
+    $key = (string) ($settings['secret_key'] ?? '');
     // La clave tiene que PODER DESCIFRARSE, no solo empezar por «enc:». Antes este check miraba el
     // prefijo, así que daba PASS en la demo sobre una clave con longitud efectiva 0 —imposible de
     // descifrar, pagos bloqueados— mientras el propio plugin lo avisaba en su registro. Un check que
     // mira la FORMA y no la CAPACIDAD deja pasar justo el fallo que debería cazar: es el mismo defecto
     // que el de los números de la documentación, en otra ropa.
-    $key_efectiva = '';
-    if ( strpos( $key, 'enc:' ) === 0 ) {
-        $key_efectiva = class_exists( '\Convoca\Gateway\Redsys_Client' )
-            ? (string) \Convoca\Gateway\Redsys_Client::secret_key()
-            : $key; // Sin el plugin del gateway cargado no se puede descifrar: no se suspende por eso.
-    }
-    hc_cfg(
-        'Gateway',
-        'Clave secreta utilizable (se descifra)',
-        '' !== $key_efectiva,
-        // Sin muestras de la clave (health-check#53). Antes se imprimían los ocho primeros caracteres
-        // del valor guardado, que empieza por `enc:` más cuatro del texto cifrado: material del secreto
-        // en `stdout` y en `hc_results`, y esos resultados acaban en los registros del CI. Un secreto no
-        // se describe; se dice si sirve o no y cuánto mide.
-        sprintf(
-            'longitud efectiva %d%s',
-            strlen( $key_efectiva ),
-            $key ? ', hay una clave guardada' : ', sin guardar'
-        )
-    );
+    //
+    // Y si falta la clase `Redsys_Client` (autoload roto), una clave `enc:` NO se mide por su prefijo:
+    // no se puede descifrar y eso es un fallo explícito. Va con `hc_out`, no `hc_cfg`, para que en
+    // modo local tampoco se degrade a WARN (H-096).
+    $clase_redsys = class_exists('\\Convoca\\Gateway\\Redsys_Client');
+    $descifrada   = $clase_redsys ? (string) \Convoca\Gateway\Redsys_Client::secret_key() : '';
+    [$key_ok, $key_detalle] = hc_gateway_clave_utilizable($key, $clase_redsys, $descifrada);
+    hc_out('Gateway', 'Clave secreta utilizable (se descifra)', $key_ok, $key_detalle);
 
     $scs = hc_shortcodes();
     foreach (['convoca_pago', 'convoca_pago_ok', 'convoca_pago_ko'] as $sc) {
@@ -827,9 +876,9 @@ function hc_publisher() {
 
     hc_cfg('Publisher', 'Tabla retry_queue', $tabla_encontrada === $table, '');
 
-    // REST protegido
-    $r = wp_remote_get(home_url('/wp-json/convoca-publisher/v1/status'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-    hc_cfg('Publisher', 'REST /status protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
+    // REST protegido (H-088): hc_out para que un endpoint abierto no degrade a WARN en modo local.
+    [$protegido, $detalle] = hc_rest_protegido('GET', '/convoca-publisher/v1/status');
+    hc_out('Publisher', 'REST /status protegido', $protegido, $detalle);
 
     // Async al publicar (solo si auto_publish)
     if (get_option('convoca_publisher_auto_publish') && !hc_skip_side_effects('Publisher')) {
@@ -948,9 +997,9 @@ function hc_assistant() {
     $upload = wp_upload_dir();
     hc_cfg('Assistant', 'Índice JSON', file_exists($upload['basedir'] . '/convoca-assistant/index.json'), 'index.json');
 
-    // Rebuild protegido
-    $r = wp_remote_post(home_url('/wp-json/convoca/v1/assistant/rebuild-index'), ['timeout' => 10, 'sslverify' => hc_tls_verify(), 'body' => []]);
-    hc_cfg('Assistant', 'Rebuild protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
+    // Rebuild protegido (H-088): hc_out y despacho interno en modo local.
+    [$protegido, $detalle] = hc_rest_protegido('POST', '/convoca/v1/assistant/rebuild-index');
+    hc_out('Assistant', 'Rebuild protegido', $protegido, $detalle);
 }
 
 // El tema solo se mide si el sitio usa el tema Convoca. Un sitio que a propósito
@@ -1231,7 +1280,14 @@ function hc_migrations() {
     $recent = array_slice( $history, -3 );
     foreach ( $recent as $h ) {
         $mark = ( $h['status'] ?? '' ) === 'failed' ? '⚠️' : '✅';
-        printf( "  %s %s %s→%s (%s)\n", $mark, $h['plugin'] ?? '?', $h['from'] ?? '?', $h['to'] ?? '?', $h['status'] ?? '?' );
+        printf(
+            "  %s %s %s→%s (%s)\n",
+            $mark,
+            hc_texto( $h['plugin'] ?? '?' ),
+            hc_texto( $h['from'] ?? '?' ),
+            hc_texto( $h['to'] ?? '?' ),
+            hc_texto( $h['status'] ?? '?' )
+        );
     }
 }
 
@@ -1636,6 +1692,9 @@ if ( ! defined( 'CONVOCA_HC_LIBRARY' ) ) {
 	    echo "    · SIN comprobar: " . ($GLOBALS['hc_warn'] + $GLOBALS['hc_skip']) . " ({$GLOBALS['hc_warn']} WARN · {$GLOBALS['hc_skip']} SKIP) — no entran en la cobertura\n";
 	}
 	echo "============================================\n";
+	if ( getenv( 'CONVOCA_HC_JSON_RESUMEN' ) === '1' ) {
+		echo "\n__CONVOCA_HC_JSON__" . hc_resultados_json() . "\n";
+	}
 
 	// Exit code: 0 solo si NO hay ningún FAIL. Se sale con 1 por defecto (sin
 	// depender de --exit-code ni de HC_EXIT), y eso es lo que documenta el README.

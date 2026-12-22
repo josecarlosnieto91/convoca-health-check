@@ -4,7 +4,7 @@
 # Uso:
 #   convoca-health                      # ejecuta contra el WP por defecto
 #   convoca-health --path=/ruta/al/wp   # WP en otra ruta
-#   convoca-health --ssh=andromeda --path=/var/www/.../public
+#   convoca-health --ssh=servidor.example --path=/var/www/sitio.example/public
 #
 # Código de salida: 0 = todos los checks PASS (puede haber WARN y SKIP);
 # 1 = hay al menos un FAIL. Es el código de salida de la propia batería, no una
@@ -20,6 +20,8 @@ WP_PATH="${WP_PATH:-}"
 SSH_TARGET=""
 FORMAT="text"
 UNSAFE=0
+LOCAL=0
+INSECURE=0
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$SCRIPT_DIR/../health-check.php"
 
@@ -28,7 +30,8 @@ for arg in "$@"; do
     --path=*) WP_PATH="${arg#*=}" ;;
     --ssh=*) SSH_TARGET="${arg#*=}" ;;
     --format=*) FORMAT="${arg#*=}" ;;
-    --local) SSH_TARGET="" ;;
+    --local) SSH_TARGET=""; LOCAL=1 ;;
+    --insecure) INSECURE=1 ;;
     --safe) ;; # compatibilidad: el modo seguro es el de por defecto
     --unsafe) UNSAFE=1 ;;
     *) echo "Argumento desconocido: $arg" >&2; exit 2 ;;
@@ -43,7 +46,10 @@ esac
 WP_ARGS=""
 [ -n "$WP_PATH" ] && WP_ARGS="--path=$WP_PATH"
 ENTORNO=""
-[ "$UNSAFE" = "1" ] && ENTORNO="CONVOCA_HC_UNSAFE=1"
+[ "$UNSAFE" = "1" ] && ENTORNO="$ENTORNO CONVOCA_HC_UNSAFE=1"
+[ "$LOCAL" = "1" ] && ENTORNO="$ENTORNO CONVOCA_HC_LOCAL=1"
+[ "$INSECURE" = "1" ] && ENTORNO="$ENTORNO CONVOCA_HC_INSECURE=1"
+[ "$FORMAT" = "json" ] && ENTORNO="$ENTORNO CONVOCA_HC_JSON_RESUMEN=1"
 
 run_local() {
   env $ENTORNO wp eval-file "$SCRIPT" $WP_ARGS
@@ -57,7 +63,7 @@ run_ssh() {
   ssh "$SSH_TARGET" "rm -rf $REMOTO && mkdir -p $REMOTO/lib" || return 2
   scp -q "$SCRIPT" "$SSH_TARGET:$REMOTO/health-check.php" || return 2
   scp -q -r "$SCRIPT_DIR/../lib/." "$SSH_TARGET:$REMOTO/lib/" || return 2
-  # Esperar a que scp termine antes de wp (fish en Andromeda)
+  # Esperar a que scp termine antes de wp (fish en el servidor)
   sleep 2
   ssh "$SSH_TARGET" "env $ENTORNO sudo -n wp eval-file $REMOTO/health-check.php --allow-root $WP_ARGS 2>&1"
   local SALIDA=$?
@@ -79,11 +85,28 @@ STATUS=$?
 if [ "$FORMAT" = "json" ]; then
   printf '%s' "$OUTPUT" | php -r '
     $in = stream_get_contents( STDIN );
+    if ( preg_match( "/__CONVOCA_HC_JSON__(\{[^\n]*\})/", $in, $mm ) ) {
+        $exacto = json_decode( $mm[1], true );
+        if ( is_array( $exacto ) && isset( $exacto["checks"], $exacto["counts"] ) ) {
+            echo json_encode( $exacto, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), "\n";
+            exit( 0 );
+        }
+    }
     $checks = array();
     $cuenta = array( "PASS" => 0, "WARN" => 0, "SKIP" => 0, "FAIL" => 0 );
     foreach ( preg_split( "/\R/", (string) $in ) as $linea ) {
-        if ( preg_match( "/^\s*\[(PASS|WARN|SKIP|FAIL)\]\s+([^:]+) :: (.+?)(?:\s+\((.*)\))?$/u", $linea, $m ) ) {
-            $checks[] = array( "status" => $m[1], "component" => trim( $m[2] ), "name" => trim( $m[3] ), "detail" => $m[4] ?? "" );
+        if ( preg_match( "/^\s*\[(PASS|WARN|SKIP|FAIL)\]\s+([^:]+) :: (.+)$/u", $linea, $m ) ) {
+            $resto   = trim( $m[3] );
+            $nombre  = $resto;
+            $detalle = "";
+            if ( preg_match( "/^(.*)\s+\(([^()]*)\)$/u", $resto, $partes ) ) {
+                $posible = trim( $partes[2] );
+                if ( ! preg_match( "/^[0-9]+(?:\/[0-9]+)?$/", $posible ) ) {
+                    $nombre  = trim( $partes[1] );
+                    $detalle = $partes[2];
+                }
+            }
+            $checks[] = array( "status" => $m[1], "component" => trim( $m[2] ), "name" => $nombre, "detail" => $detalle );
             $cuenta[ $m[1] ]++;
         }
     }

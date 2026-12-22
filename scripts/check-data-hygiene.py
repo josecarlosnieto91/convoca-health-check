@@ -106,7 +106,7 @@ DOMINIOS_PERMITIDOS = {
     "mybusiness.googleapis.com", "open-api.tiktok.com", "upload.twitter.com",
     "fusejs.io", "kiro.me", "www.apache.org", "apache.org",
     "i.creativecommons.org", "creativecommons.org", "www.instagram.com", "instagram.com",
-    "asociacion.org", "demo.getconvoca.app", "josecarlosnietoramos.com",
+    "asociacion.org",
     "www.youtube.com", "youtube.com",
     # Fuentes y librerías de terceros.
     "fonts.googleapis.com", "fonts.gstatic.com", "www.jsdelivr.com", "cdn.jsdelivr.net",
@@ -148,7 +148,7 @@ RX_CORREO = re.compile(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", re.I)
 def dominio_permitido(dom: str) -> bool:
     """¿Este dominio es de fiar (producto, estándar o servicio que el producto usa)?"""
     d = dom.lower()
-    if d in DOMINIOS_PERMITIDOS:
+    if d in DOMINIOS_PERMITIDOS or d in dominios_privados():
         return True
     # Subdominios del propio producto: docs. / demo. / mg. / api.
     if d.endswith(".getconvoca.app"):
@@ -170,14 +170,34 @@ def correo_permitido(correo: str) -> bool:
     return c.endswith("@mg.getconvoca.app") or c in {"hola@mg.getconvoca.app"}
 
 
-# API publicada que contiene el nombre de una instalación y NO se puede renombrar sin romper
-# a quien ya la usa (filtro `convoca_theme_<nombre>_url` y su alias `{<nombre>_url}`, marcados
-# como deprecated en el tema). Excepción aceptada y documentada; el inventario de la API tiene
-# que nombrarlas o documentaría una API que no existe.
-EXCEPCIONES_PRODUCTO = (
-    "convoca_theme_lugg_url",
-    "{lugg_url}",
-)
+def _lista_privada(nombre_env: str, nombre_fichero: str) -> list[str]:
+    """Lista configurada fuera del repo público (variable o fichero apuntado por variable)."""
+    directa = [p.strip().lower() for p in re.split(r"[,\r\n]+", os.environ.get(nombre_env, "")) if p.strip()]
+    if directa:
+        return directa
+    ruta = os.environ.get(nombre_fichero, "").strip()
+    if ruta and os.path.isfile(ruta):
+        with open(ruta, encoding="utf-8", errors="replace") as fh:
+            return _lista_desde_texto(fh.read())
+    return []
+
+
+def dominios_privados() -> set[str]:
+    """Dominios adicionales admitidos (configuración privada)."""
+    return set(_lista_privada("CONVOCA_HYGIENE_DOMINIOS_PERMITIDOS",
+                              "CONVOCA_HYGIENE_DOMINIOS_PERMITIDOS_FILE"))
+
+
+def excepciones_producto() -> tuple[str, ...]:
+    """Excepciones de API publicada que no se pueden renombrar (configuración privada)."""
+    return tuple(_lista_privada("CONVOCA_HYGIENE_EXCEPCIONES",
+                               "CONVOCA_HYGIENE_EXCEPCIONES_FILE"))
+
+
+# API publicada que contiene el nombre de una instalación y NO se puede renombrar sin romper a
+# quien ya la usa. La lista de excepciones NO vive en este repositorio público: se configura con
+# CONVOCA_HYGIENE_EXCEPCIONES (o su fichero). Por defecto no hay ninguna.
+EXCEPCIONES_PRODUCTO: tuple[str, ...] = ()
 
 
 # Frontera de un nombre de cliente: lo de al lado no puede ser una letra ni un dígito.
@@ -230,11 +250,11 @@ def main() -> int:
                 if IGNORE in linea:
                     continue
                 baja = linea.lower()
-                for excepcion in EXCEPCIONES_PRODUCTO:
+                for excepcion in tuple(EXCEPCIONES_PRODUCTO) + excepciones_producto():
                     baja = baja.replace(excepcion, "")
                 # Frontera «no alfanumérica», no `\b`: con `\b` no se cazaba lo que de verdad
-                # viaja en el código (`_biodevas_event_price`, `convoca_theme_lugg_url`,
-                # `{lugg_url}`) porque `_` es carácter de palabra y no hay frontera; medido, el
+                # viaja en el código (`_cliente_event_price`, `convoca_theme_cliente_url`,
+                # `{cliente_url}`) porque `_` es carácter de palabra y no hay frontera; medido, el
                 # guardián daba por limpio un fichero con los seis ganchos del nombre viejo.
                 # Pero la subcadena pura tampoco vale: dentro de un hash o un base64 aparece
                 # «ucam» por azar (le pasó a un fixture del asistente). `_` y `-` separan.
