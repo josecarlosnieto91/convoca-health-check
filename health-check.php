@@ -174,6 +174,29 @@ function hc_skip($component, $name, $detail = '') {
     $GLOBALS['hc_skip']++;
 }
 
+/**
+ * Resultados de la batería serializados en JSON (H-094).
+ *
+ * El wrapper lo pide con CONVOCA_HC_JSON_RESUMEN=1 para no tener que adivinar desde texto plano si un
+ * paréntesis pertenece al nombre de la comprobación o al detalle.
+ *
+ * @return string
+ */
+function hc_resultados_json() {
+    return (string) json_encode(
+        [
+            'checks' => array_values((array) $GLOBALS['hc_results']),
+            'counts' => [
+                'PASS' => (int) $GLOBALS['hc_pass'],
+                'WARN' => (int) $GLOBALS['hc_warn'],
+                'SKIP' => (int) $GLOBALS['hc_skip'],
+                'FAIL' => (int) $GLOBALS['hc_fail'],
+            ],
+        ],
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+    );
+}
+
 // ¿Está activo el plugin? Un componente cuyo plugin no está activo se salta.
 function hc_plugin_active($slug) {
     if (!function_exists('is_plugin_active')) {
@@ -1641,6 +1664,9 @@ if ( ! defined( 'CONVOCA_HC_LIBRARY' ) ) {
 	    echo "    · SIN comprobar: " . ($GLOBALS['hc_warn'] + $GLOBALS['hc_skip']) . " ({$GLOBALS['hc_warn']} WARN · {$GLOBALS['hc_skip']} SKIP) — no entran en la cobertura\n";
 	}
 	echo "============================================\n";
+	if ( getenv( 'CONVOCA_HC_JSON_RESUMEN' ) === '1' ) {
+		echo "\n__CONVOCA_HC_JSON__" . hc_resultados_json() . "\n";
+	}
 
 	// Exit code: 0 solo si NO hay ningún FAIL. Se sale con 1 por defecto (sin
 	// depender de --exit-code ni de HC_EXIT), y eso es lo que documenta el README.

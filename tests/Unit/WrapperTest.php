@@ -26,14 +26,14 @@ final class WrapperTest extends TestCase {
 		$this->dir = sys_get_temp_dir() . '/hc-wrapper-' . bin2hex( random_bytes( 4 ) );
 		mkdir( $this->dir, 0700, true );
 		$wp = $this->dir . '/wp';
-		file_put_contents(
-			$wp,
-			"#!/usr/bin/env bash\nprintf '%s\\n' \"SAFE=\${CONVOCA_HC_SAFE:-0} UNSAFE=\${CONVOCA_HC_UNSAFE:-0}\" > \"$this->dir/entorno\"\n" .
-			"printf '%s\\n' '== Convoca Health Check =='\n" .
-			"printf '%s\\n' '  [PASS] Núcleo :: Constantes (ok)'\n" .
-			"printf '%s\\n' '  [FAIL] Pagos :: Clave (rota)'\n" .
-			"exit 1\n"
-		);
+		$guion = "#!/usr/bin/env bash\n"
+			. "printf '%s\\n' \"SAFE=\${CONVOCA_HC_SAFE:-0} UNSAFE=\${CONVOCA_HC_UNSAFE:-0}\" > \"" . $this->dir . "/entorno\"\n"
+			. "printf '%s\\n' \"LOCAL=\${CONVOCA_HC_LOCAL:-0} INSECURE=\${CONVOCA_HC_INSECURE:-0} JSON=\${CONVOCA_HC_JSON_RESUMEN:-0}\" > \"" . $this->dir . "/entorno_extra\"\n"
+			. "printf '%s\\n' '== Convoca Health Check =='\n"
+			. "printf '%s\\n' '  [PASS] Núcleo :: Constantes (ok)'\n"
+			. "printf '%s\\n' '  [FAIL] Pagos :: Clave (rota)'\n"
+			. "exit 1\n";
+		file_put_contents( $wp, $guion );
 		chmod( $wp, 0755 );
 	}
 
@@ -95,6 +95,72 @@ final class WrapperTest extends TestCase {
 	public function test_el_modo_seguro_es_el_de_por_defecto(): void {
 		$this->ejecutar( '--local --safe' );
 		$this->assertSame( 'SAFE=0 UNSAFE=0', trim( (string) file_get_contents( $this->dir . '/entorno' ) ) );
+	}
+
+	/**
+	 * El wrapper reenvía las banderas documentadas como variables de entorno.
+	 */
+	public function test_local_e_insecure_se_reenvian_al_wp(): void {
+		$r = $this->ejecutar( '--local --insecure' );
+
+		$this->assertSame( 1, $r['codigo'], $r['salida'] );
+		$extra = trim( (string) file_get_contents( $this->dir . '/entorno_extra' ) );
+		$this->assertStringContainsString( 'LOCAL=1', $extra );
+		$this->assertStringContainsString( 'INSECURE=1', $extra );
+		$this->assertStringContainsString( 'JSON=0', $extra );
+	}
+
+	/**
+	 * Con `--format=json` se pide el resumen serializado desde PHP.
+	 */
+	public function test_json_pide_el_resumen_al_php(): void {
+		$this->ejecutar( '--local --format=json' );
+		$extra = trim( (string) file_get_contents( $this->dir . '/entorno_extra' ) );
+		$this->assertStringContainsString( 'JSON=1', $extra );
+	}
+
+	/**
+	 * Un nombre con paréntesis no se trunca en `--format=json`.
+	 */
+	public function test_json_no_trunca_nombres_con_parentesis(): void {
+		$wp = $this->dir . '/wp';
+		file_put_contents(
+			$wp,
+			"#!/usr/bin/env bash\n" .
+			"printf '%s\\n' '  [PASS] Members :: Estados definidos (6)'\n" .
+			"exit 0\n"
+		);
+		chmod( $wp, 0755 );
+
+		$r = $this->ejecutar( '--local --format=json' );
+		$j = json_decode( $r['salida'], true );
+
+		$this->assertSame( 0, $r['codigo'], $r['salida'] );
+		$this->assertIsArray( $j, $r['salida'] );
+		$this->assertSame( 'Estados definidos (6)', $j['checks'][0]['name'] ?? '', $r['salida'] );
+		$this->assertSame( '', $j['checks'][0]['detail'] ?? 'x', $r['salida'] );
+	}
+
+	/**
+	 * Si el PHP manda el resumen delimitado, el wrapper lo usa tal cual.
+	 */
+	public function test_json_usa_el_resumen_delimitado_de_php(): void {
+		$wp = $this->dir . '/wp';
+		file_put_contents(
+			$wp,
+			"#!/usr/bin/env bash\n" .
+			"printf '%s\\n' '  [PASS] Members :: algo raro (x) y (y)'\n" .
+			"printf '%s\\n' '__CONVOCA_HC_JSON__{\"checks\":[{\"status\":\"PASS\",\"component\":\"Members\",\"name\":\"Nombre (con paréntesis) y (más)\",\"detail\":\"d\"}],\"counts\":{\"PASS\":1,\"WARN\":0,\"SKIP\":0,\"FAIL\":0}}'\n" .
+			"exit 0\n"
+		);
+		chmod( $wp, 0755 );
+
+		$r = $this->ejecutar( '--local --format=json' );
+		$j = json_decode( $r['salida'], true );
+
+		$this->assertIsArray( $j, $r['salida'] );
+		$this->assertSame( 'Nombre (con paréntesis) y (más)', $j['checks'][0]['name'] ?? '' );
+		$this->assertSame( 'd', $j['checks'][0]['detail'] ?? '' );
 	}
 
 	/**
