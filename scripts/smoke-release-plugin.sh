@@ -121,6 +121,12 @@ if [ -n "$THEME_EXPECT" ]; then
 	nota "tema $tslug activo, versión $treal"
 fi
 
+# La clave del gateway se siembra con su formato (`enc:` + encrypt_key): el check de H-096 da FAIL
+# si una clave guardada no descifra, y un WordPress recién instalado no es un fallo del paquete.
+if wp plugin is-active convoca-gateway >/dev/null 2>&1; then
+	wp eval 'update_option("convoca_gateway_settings", array_merge((array) get_option("convoca_gateway_settings", array()), array("secret_key" => \Convoca\Gateway\Redsys_Client::encrypt_key("clave-de-prueba-no-real"))));' >/dev/null || fallo "no se pudo sembrar la clave del gateway"
+fi
+
 echo "== 3/5 Batería health-check contra el paquete instalado =="
 set +e
 HC_OUT="$(CONVOCA_HC_LOCAL=1 wp eval-file "$HEALTH_DIR/health-check.php" 2>&1)"
