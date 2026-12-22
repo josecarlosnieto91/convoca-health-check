@@ -1,6 +1,6 @@
 {
   "name": "convoca-health-check",
-  "version": "1.0.0",
+  "version": "1.0.9",
   "description": "Batería de validación permanente del ecosistema Convoca. Un único comando valida todas las funcionalidades públicas y las integraciones entre plugins, sin depender de auditorías manuales.",
   "main": "playwright.config.js",
   "scripts": {

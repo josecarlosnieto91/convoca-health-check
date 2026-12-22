@@ -36,16 +36,35 @@ if [[ -z $version && -f style.css ]]; then
     version=$(grep -m1 -E '^[[:space:]]*Version:' style.css | sed -E 's/.*Version:[[:space:]]*//' | tr -d '\r' | xargs)
     fuente="style.css"; slug="theme"
 fi
+# Repos sin cabecera de plugin/tema (esta herramienta): la versión vive en package.json.
+if [[ -z $version && -f package.json ]]; then
+    version=$(grep -oE '"version"[[:space:]]*:[[:space:]]*"[^"]+"' package.json | head -1 \
+        | sed -E 's/.*"version"[[:space:]]*:[[:space:]]*"([^"]+)"/\1/' | tr -d '\r' | xargs)
+    if [[ -n $version ]]; then
+        fuente="package.json"; slug="package"
+    fi
+fi
 if [[ -z $version ]]; then
-    echo "· $nombre: sin cabecera de versión, nada que comprobar"
+    echo "· $nombre: sin cabecera de versión ni package.json, nada que comprobar"
     exit 0
 fi
 
+# Si la versión sale de package.json, también tiene que coincidir con el último tag vX.Y.Z.
+if [[ "$fuente" == "package.json" ]] && git -C "$REPO" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    tag=$(git -C "$REPO" tag --list 'v[0-9]*' --sort=-v:refname 2>/dev/null | head -1)
+    tag="${tag#v}"
+    if [[ -n $tag && $tag != "$version" ]]; then
+        echo "✗ tag ($tag) ≠ package.json ($version)"; fallos=$((fallos+1))
+    fi
+fi
+
 # --- 2. Stable tag ---------------------------------------------------------------
+etiqueta="cabecera"
+[[ "$fuente" == "package.json" ]] && etiqueta="package.json"
 if [[ -f readme.txt ]]; then
     stable=$(grep -m1 -E '^[[:space:]]*Stable tag:' readme.txt | sed -E 's/.*Stable tag:[[:space:]]*//' | tr -d '\r' | xargs)
     if [[ -n $stable && $stable != "$version" ]]; then
-        echo "✗ Stable tag ($stable) ≠ cabecera ($version)"; fallos=$((fallos+1))
+        echo "✗ Stable tag ($stable) ≠ $etiqueta ($version)"; fallos=$((fallos+1))
     fi
 fi
 
@@ -53,7 +72,7 @@ fi
 if [[ -f CHANGELOG.md ]]; then
     chlog=$(grep -m1 -oE '^## \[?[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
     if [[ -n $chlog && $chlog != "$version" ]]; then
-        echo "✗ CHANGELOG ($chlog) ≠ cabecera ($version)"; fallos=$((fallos+1))
+        echo "✗ CHANGELOG ($chlog) ≠ $etiqueta ($version)"; fallos=$((fallos+1))
     fi
 fi
 
