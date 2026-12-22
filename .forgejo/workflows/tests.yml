@@ -330,10 +330,10 @@ jobs:
       - name: Semilla de la pasarela de prueba
         run: |
           # El check de la clave secreta es FAIL si no se puede descifrar (H-096): el WordPress de
-          # prueba necesita llave de cifrado y una clave guardada, como un sitio real configurado.
+          # prueba necesita una clave guardada con el formato del gateway (`enc:` + encrypt_key),
+          # como un sitio real configurado.
           cd /tmp/wp
-          wp config set CONVOCA_ENCRYPTION_KEY 'UVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVE=' --type=constant --allow-root
-          wp eval 'update_option("convoca_gateway_settings", array_merge((array) get_option("convoca_gateway_settings", array()), array("secret_key" => \Convoca\Core\Cifrado::cifrar("clave-de-prueba-no-real"))));' --allow-root
+          wp eval 'update_option("convoca_gateway_settings", array_merge((array) get_option("convoca_gateway_settings", array()), array("secret_key" => \Convoca\Gateway\Redsys_Client::encrypt_key("clave-de-prueba-no-real"))));' --allow-root
 
       - name: Ejecutar Health Check local (modo --local)
         working-directory: /tmp/wp
