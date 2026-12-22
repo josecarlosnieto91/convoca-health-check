@@ -20,11 +20,11 @@ El stack local de Sonar está **parado a propósito desde el 13/12/2026**: su ú
 26/10/2026, no lo llama el CI y ocupaba 1,2 GiB de RAM. Cómo se levanta y cómo se analiza, en
 `sonar/README.md`.
 
-La puerta de CI se publica como workflow reutilizable en `.github/workflows/quality.yml`; cada repo la llama:
+La puerta de CI se publica como workflow reutilizable en `.forgejo/workflows/quality.yml`; cada repo la llama:
 
 ```yaml
   calidad:
-    uses: josecarlosnieto91/convoca-health-check/.github/workflows/quality.yml@main
+    uses: josecnr91/convoca-health-check/.forgejo/workflows/quality.yml@main
 ```
 
 y aporta su `.quality/baseline.json` (`phpstan_errors`, `phpmd_total`, `semgrep_errors`,

@@ -56,7 +56,7 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 | Integraciones | 9 | namespaces REST, Members←Gateway, Enroll←Gateway |
 | Acceso al panel | 4 | usuarios, roles, capacidades, acceso directo |
 | Contratos | 3 | hooks declarados, oyentes y nombres retirados |
-| Migraciones | 2 | versión de esquema y migraciones pendientes |
+| Migraciones | 2 | historial de migraciones fallidas y últimas 3 entradas |
 | Higiene | 4 | listas de clientes y datos de prueba |
 | Seguridad | 1 | correo bloqueado en modo safe |
 
@@ -73,11 +73,19 @@ artefactos prohibidos. El workflow descarga ese empaquetador, genera el ZIP, lo 
 
 ## CI
 
-GitHub Actions ejecuta la batería diariamente (cron 06:30 UTC) y bajo demanda
-(`workflow_dispatch`). Requiere secrets:
+Los workflows viven en `.forgejo/workflows/` y los ejecuta Forgejo Actions:
 
-- `ANDROMEDA_SSH_KEY` — clave SSH privada para conectar a Andromeda
-- `ANDROMEDA_KNOWN_HOSTS` — host keys de Andromeda
+- `.forgejo/workflows/tests.yml` — push a `main`, pull requests y `workflow_dispatch`: PHPUnit de los plugins,
+  congelación de API, contratos de los guardianes, health-check local sobre un WordPress de test y e2e con Playwright.
+- `coverage.yml` — suelo de cobertura.
+- `quality.yml` — gate de calidad reutilizable para los demás repos.
+- `release.yml` — solo `workflow_dispatch` manual (no lo dispara un tag); construye y publica los ZIP y,
+  si hay credenciales de WordPress.org, despliega por SVN.
+- `smoke-release-plugin.yml` — smoke reutilizable del paquete publicado.
+
+No hay un cron diario en los workflows del repositorio: el chequeo diario de los sitios se lanza en el host
+de producción y el aviso se gestiona fuera de aquí. Los secrets se configuran en Forgejo y no se listan en
+el repositorio.
 
 ## Desarrollo
 
@@ -160,7 +168,7 @@ npm test               # e2e con Playwright (e2e/)
 
 El CI del plugin mide el árbol del repositorio y el release mide que el ZIP lleve `vendor/` y la
 versión; ninguno **instala** el ZIP. `scripts/smoke-release-plugin.sh` (llamado por
-`.github/workflows/smoke-release-plugin.yml`, `workflow_call`) instala en un WordPress limpio con
+`.forgejo/workflows/smoke-release-plugin.yml`, `workflow_call`) instala en un WordPress limpio con
 MariaDB los ZIP publicados de todo el ecosistema y comprueba: plugins activos con la versión del
 tag, temas, la batería `health-check.php --local` sin FAILs, HTTP real (portada, login, `/wp-json/`
 con los namespaces `convoca/*`, panel de administración con sesión de verdad) y el `debug.log` sin
@@ -174,7 +182,7 @@ contenedor desechable y la base `convoca_smoke`.
 ## Versión
 
 La versión vive en `package.json` (`version`), no en una cabecera de plugin: `bin/verificar-version.sh`
-informa «sin cabecera de versión» y sale 0. El tag `vX.Y.Z` sella esa versión, pero **ojo**: un tag
-`v*` dispara `.github/workflows/release.yml`, que construye y publica (incluido el deploy SVN a
-WordPress.org si están los secretos). Etiquetar este repositorio es una acción de release, no un
-trámite.
+compara `package.json` con la primera versión de `CHANGELOG.md` y con el último tag `vX.Y.Z` (el hook
+pre-commit lo ejecuta en cada commit). El release se lanza a mano con `workflow_dispatch` desde
+`.forgejo/workflows/release.yml`, que recibe la versión como input; etiquetar no dispara el release
+automáticamente.
