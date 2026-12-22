@@ -306,7 +306,8 @@ if ( ! function_exists( 'wp_remote_get' ) ) {
 	function wp_remote_get( $url, $args = array() ) {
 		hc_test_store();
 		$GLOBALS['hc_test']['http'][] = array( 'url' => $url, 'args' => $args );
-		return (array) ( $GLOBALS['hc_test']['respuesta_http'] ?? array( 'response' => array( 'code' => 200 ) ) );
+		$respuesta                     = $GLOBALS['hc_test']['respuesta_http'] ?? array( 'response' => array( 'code' => 200 ) );
+		return $respuesta instanceof WP_Error ? $respuesta : (array) $respuesta;
 	}
 
 	/**
@@ -678,7 +679,8 @@ if ( ! function_exists( 'wp_remote_post' ) ) {
 			}
 		}
 
-		return (array) ( $GLOBALS['hc_test']['respuesta_post'] ?? array( 'response' => array( 'code' => 400 ) ) );
+		$respuesta = $GLOBALS['hc_test']['respuesta_post'] ?? array( 'response' => array( 'code' => 400 ) );
+		return $respuesta instanceof WP_Error ? $respuesta : (array) $respuesta;
 	}
 }
 

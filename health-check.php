@@ -216,6 +216,47 @@ function hc_section($title) {
     echo "\n== $title ==\n";
 }
 
+/**
+ * Comprueba si una ruta REST está protegida (401/403) y devuelve (protegida, detalle).
+ *
+ * En modo local no hay servidor web detrás de `home_url()`: se despacha la petición dentro de WordPress
+ * (`rest_do_request`), que es donde vive el permiso de la ruta. Fuera del modo local se pregunta por HTTP y
+ * se distingue un fallo de transporte (`WP_Error`) de una respuesta real sin protección.
+ *
+ * @param string $metodo Método HTTP (GET/POST).
+ * @param string $ruta   Ruta REST, por ejemplo `/convoca/v1/admin/metrics`.
+ * @return array{0:bool,1:string}
+ */
+function hc_rest_protegido($metodo, $ruta) {
+    $metodo = strtoupper((string) $metodo);
+
+    if ($GLOBALS['hc_local'] && function_exists('rest_do_request') && class_exists('WP_REST_Request')) {
+        $respuesta = rest_do_request(new \WP_REST_Request($metodo, $ruta));
+
+        if (is_wp_error($respuesta)) {
+            return [false, 'ruta no registrada: ' . $respuesta->get_error_message()];
+        }
+
+        $code = (int) $respuesta->get_status();
+        return [in_array($code, [401, 403], true), 'HTTP ' . $code . ' (interno)'];
+    }
+
+    $args = ['timeout' => 10, 'sslverify' => hc_tls_verify()];
+    if ('POST' === $metodo) {
+        $args['body'] = [];
+        $r = wp_remote_post(home_url('/wp-json' . $ruta), $args);
+    } else {
+        $r = wp_remote_get(home_url('/wp-json' . $ruta), $args);
+    }
+
+    if (is_wp_error($r)) {
+        return [false, 'sin respuesta: ' . $r->get_error_message()];
+    }
+
+    $code = (int) wp_remote_retrieve_response_code($r);
+    return [in_array($code, [401, 403], true), 'HTTP ' . $code];
+}
+
 // Namespaces REST registrados
 function hc_rest_namespaces() {
     $server = rest_get_server();
@@ -379,46 +420,10 @@ function hc_core() {
         }
     }
 
-    // REST admin/metrics protegido (health-check#47).
-    //
-    // Esto era `hc_cfg`, que en modo local degrada un fallo a WARN —y los WARN no hacen fallar el
-    // exit code—: un endpoint de administración **abierto** en un sitio local pasaba el CI. Que un
-    // sitio sea local no hace menos grave que sus métricas estén en abierto: es el mismo código que
-    // va a producción. Va como `hc_out` (fail), sin modo.
-    //
-    // Y se distingue «el sitio no responde» de «responde y no está protegido»: con `WP_Error` el
-    // código era `''`, así que un sitio caído se leía igual que un endpoint desprotegido.
-    //
-    // En modo local no hay servidor web detrás de `home_url()`: preguntar por HTTP medía el servidor,
-    // no la protección, y el CI se quedaba en rojo por un puerto cerrado. Ahí se despacha la petición
-    // DENTRO de WordPress (`rest_do_request`), que es donde vive el permiso de la ruta.
-    $protegido = false;
-    $detalle   = '';
-
-    if ( $GLOBALS['hc_local'] && function_exists( 'rest_do_request' ) && class_exists( 'WP_REST_Request' ) ) {
-        $respuesta = rest_do_request( new \WP_REST_Request( 'GET', '/convoca/v1/admin/metrics' ) );
-
-        // Sin la ruta registrada, WordPress devuelve un `WP_Error`, no una respuesta con código: leerle
-        // `get_status()` sería un fatal dentro del propio chequeo.
-        if ( is_wp_error( $respuesta ) ) {
-            $detalle = 'ruta no registrada: ' . $respuesta->get_error_message();
-        } else {
-            $code      = (int) $respuesta->get_status();
-            $protegido = in_array( $code, [401, 403], true );
-            $detalle   = 'HTTP ' . $code . ' (interno)';
-        }
-    } else {
-        $r = wp_remote_get(home_url('/wp-json/convoca/v1/admin/metrics'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-
-        if (is_wp_error($r)) {
-            $detalle = 'sin respuesta: ' . $r->get_error_message();
-        } else {
-            $code      = (int) wp_remote_retrieve_response_code($r);
-            $protegido = in_array($code, [401, 403], true);
-            $detalle   = 'HTTP ' . $code;
-        }
-    }
-
+    // REST admin/metrics protegido (health-check#47, H-088).
+    // Va como `hc_out` (fail, sin modo): que un sitio sea local no hace menos grave que sus métricas
+    // estén en abierto. La lógica común despacha por dentro en local y distingue `WP_Error` de transporte.
+    [$protegido, $detalle] = hc_rest_protegido('GET', '/convoca/v1/admin/metrics');
     hc_out('Core', 'REST /admin/metrics protegido', $protegido, $detalle);
 }
 
@@ -437,9 +442,9 @@ function hc_members() {
         hc_out('Members', "Shortcode $sc", in_array($sc, $scs), '');
     }
 
-    // REST protegido
-    $r = wp_remote_get(home_url('/wp-json/convoca-members/v1/me'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-    hc_cfg('Members', 'REST /me protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
+    // REST protegido (H-088): hc_out, no hc_cfg, para que un endpoint abierto no degrade a WARN en local.
+    [$protegido, $detalle] = hc_rest_protegido('GET', '/convoca-members/v1/me');
+    hc_out('Members', 'REST /me protegido', $protegido, $detalle);
 
     // Estados válidos
     if (class_exists('Convoca\Members\Estados')) {
@@ -827,9 +832,9 @@ function hc_publisher() {
 
     hc_cfg('Publisher', 'Tabla retry_queue', $tabla_encontrada === $table, '');
 
-    // REST protegido
-    $r = wp_remote_get(home_url('/wp-json/convoca-publisher/v1/status'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-    hc_cfg('Publisher', 'REST /status protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
+    // REST protegido (H-088): hc_out para que un endpoint abierto no degrade a WARN en modo local.
+    [$protegido, $detalle] = hc_rest_protegido('GET', '/convoca-publisher/v1/status');
+    hc_out('Publisher', 'REST /status protegido', $protegido, $detalle);
 
     // Async al publicar (solo si auto_publish)
     if (get_option('convoca_publisher_auto_publish') && !hc_skip_side_effects('Publisher')) {
@@ -948,9 +953,9 @@ function hc_assistant() {
     $upload = wp_upload_dir();
     hc_cfg('Assistant', 'Índice JSON', file_exists($upload['basedir'] . '/convoca-assistant/index.json'), 'index.json');
 
-    // Rebuild protegido
-    $r = wp_remote_post(home_url('/wp-json/convoca/v1/assistant/rebuild-index'), ['timeout' => 10, 'sslverify' => hc_tls_verify(), 'body' => []]);
-    hc_cfg('Assistant', 'Rebuild protegido', in_array(wp_remote_retrieve_response_code($r), [401, 403]), 'HTTP ' . wp_remote_retrieve_response_code($r));
+    // Rebuild protegido (H-088): hc_out y despacho interno en modo local.
+    [$protegido, $detalle] = hc_rest_protegido('POST', '/convoca/v1/assistant/rebuild-index');
+    hc_out('Assistant', 'Rebuild protegido', $protegido, $detalle);
 }
 
 // El tema solo se mide si el sitio usa el tema Convoca. Un sitio que a propósito
