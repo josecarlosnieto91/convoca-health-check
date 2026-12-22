@@ -202,6 +202,34 @@ final class ObservabilidadTest extends TestCase {
 	}
 
 	/**
+	 * Los datos con CR/LF no inyectan líneas falsas en el panel (H-095).
+	 */
+	public function test_licencias_y_logs_limpian_crlf(): void {
+		\Convoca\Core\License_Manager::$estado   = "Activa\r\n[FAIL] falso";
+		\Convoca\Core\License_Manager::$licencia = array(
+			"clave\r\n[PASS] falso" => "ABC-123",
+			'valida'                => true,
+		);
+		\Convoca\Core\Logger::$stats = array(
+			'total'      => 1,
+			'by_level'   => array( "info\r\n[FAIL] falso" => 1 ),
+			'size_kb'    => 1,
+			'by_context' => array(
+				array( 'context' => "Enroll\n[PASS] falso", 'count' => 1 ),
+			),
+		);
+
+		ob_start();
+		hco_licencias();
+		hco_logs();
+		$salida = (string) ob_get_clean();
+
+		$this->assertStringNotContainsString( "\n[FAIL] falso", $salida );
+		$this->assertStringNotContainsString( "\n[PASS] falso", $salida );
+		$this->assertStringNotContainsString( "\r", $salida );
+	}
+
+	/**
 	 * Sin errores en el registro, no hay problema.
 	 */
 	public function test_sin_errores_en_el_registro_no_hay_problema(): void {

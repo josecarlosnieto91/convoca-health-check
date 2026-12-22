@@ -130,7 +130,7 @@ function hc_tls_verify(): bool {
  * @return string
  */
 function hc_texto($texto) {
-    return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', (string) $texto);
+    return (string) preg_replace('/[\x00-\x08\x0A\x0B\x0C\x0D\x0E-\x1F\x7F]/', '', (string) $texto);
 }
 
 function hc_out($component, $name, $ok, $detail = '') {
@@ -1259,7 +1259,14 @@ function hc_migrations() {
     $recent = array_slice( $history, -3 );
     foreach ( $recent as $h ) {
         $mark = ( $h['status'] ?? '' ) === 'failed' ? '⚠️' : '✅';
-        printf( "  %s %s %s→%s (%s)\n", $mark, $h['plugin'] ?? '?', $h['from'] ?? '?', $h['to'] ?? '?', $h['status'] ?? '?' );
+        printf(
+            "  %s %s %s→%s (%s)\n",
+            $mark,
+            hc_texto( $h['plugin'] ?? '?' ),
+            hc_texto( $h['from'] ?? '?' ),
+            hc_texto( $h['to'] ?? '?' ),
+            hc_texto( $h['status'] ?? '?' )
+        );
     }
 }
 
