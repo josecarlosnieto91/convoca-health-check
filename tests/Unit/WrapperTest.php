@@ -170,4 +170,22 @@ final class WrapperTest extends TestCase {
 		$this->ejecutar( '--local --unsafe' );
 		$this->assertSame( 'SAFE=0 UNSAFE=1', trim( (string) file_get_contents( $this->dir . '/entorno' ) ) );
 	}
+
+	/**
+	 * `-h`/`--help` sale 0 y documenta todos los modos (health-check#84).
+	 */
+	public function test_help_documenta_los_modos(): void {
+		foreach ( array( '--help', '-h' ) as $bandera ) {
+			$r = $this->ejecutar( $bandera );
+			$this->assertSame( 0, $r['codigo'], $r['salida'] );
+			foreach ( array( '--path=', '--ssh=', '--format=text|json', '--local', '--safe', '--unsafe', '--insecure', 'Código de salida' ) as $opcion ) {
+				$this->assertStringContainsString( $opcion, $r['salida'], $r['salida'] );
+			}
+		}
+
+		$readme = (string) file_get_contents( dirname( __DIR__, 2 ) . '/README.md' );
+		$this->assertStringContainsString( 'Opciones y modos', $readme );
+		$this->assertStringContainsString( '--format=text\\|json', $readme );
+		$this->assertStringContainsString( '--unsafe', $readme );
+	}
 }

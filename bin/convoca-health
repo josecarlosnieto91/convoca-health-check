@@ -25,8 +25,33 @@ INSECURE=0
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$SCRIPT_DIR/../health-check.php"
 
+uso() {
+  cat <<'EOF'
+convoca-health — valida el ecosistema Convoca contra un WordPress (WP-CLI).
+
+Uso:
+  convoca-health [--path=/ruta/al/wp] [--ssh=host] [--format=text|json] [--local]
+                 [--safe|--unsafe] [--insecure]
+
+Opciones:
+  --path=RUTA         Ruta del WordPress (por defecto, la que use wp).
+  --ssh=HOST          Ejecuta en HOST por SSH (sube health-check.php y lib/).
+  --format=text|json  Salida en texto (por defecto) o JSON con checks y counts.
+  --local             Modo local: reescribe localhost:8080 -> localhost y pasa a
+                      WARN los checks de configuración del sitio.
+  --safe              Modo seguro (por defecto): no crea datos de prueba.
+  --unsafe            Crea datos de prueba y ejecuta los flujos de integración.
+  --insecure          No verifica TLS en las llamadas HTTP internas (solo local).
+  -h, --help          Muestra esta ayuda.
+
+Código de salida: 0 = sin FAIL; 1 = hay FAIL; 2 = argumento o formato inválido.
+Requiere: WP-CLI (wp) en el PATH local o en el servidor remoto.
+EOF
+}
+
 for arg in "$@"; do
   case "$arg" in
+    -h|--help) uso; exit 0 ;;
     --path=*) WP_PATH="${arg#*=}" ;;
     --ssh=*) SSH_TARGET="${arg#*=}" ;;
     --format=*) FORMAT="${arg#*=}" ;;

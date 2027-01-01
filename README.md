@@ -17,6 +17,24 @@ depender de auditorías manuales.
 ./bin/convoca-health --ssh=servidor.example --path=/var/www/sitio.example/public
 ```
 
+### Opciones y modos
+
+| Opción | Qué hace |
+|---|---|
+| `--path=RUTA` | Ruta del WordPress (por defecto, la que use `wp`). |
+| `--ssh=HOST` | Ejecuta en `HOST` por SSH; sube `health-check.php` y `lib/`. |
+| `--format=text\|json` | Salida en texto (por defecto) o JSON con `checks` y `counts`. |
+| `--local` | Modo local: reescribe `localhost:8080` → `localhost` y pasa a WARN los checks de configuración del sitio. |
+| `--safe` | Modo seguro, **el de por defecto**: no crea datos de prueba. |
+| `--unsafe` | Crea datos de prueba (posts, socios, inscripciones) y ejecuta los flujos de integración. Úsalo solo en sitios de prueba. |
+| `--insecure` | No verifica TLS en las llamadas HTTP internas (solo en entornos locales con certificado propio). |
+| `-h`, `--help` | Muestra la ayuda con todas las opciones y códigos de salida. |
+
+```bash
+./bin/convoca-health --help
+./bin/convoca-health --local --format=json
+```
+
 ## Salida
 
 ```
