@@ -108,6 +108,28 @@ class GuardianDeHigieneTest(unittest.TestCase):
 
         self.assertEqual(0, codigo, salida)
 
+    def test_los_artifact_actions_de_forgejo_no_son_dominio_ajeno(self) -> None:
+        # health-check#99: el test de ReleaseWorkflowTest.php cita las URLs reales de los
+        # artifact actions de Forgejo; es infraestructura de CI, no un dato de cliente.
+        os.makedirs(Path(self.dir) / "tests" / "Unit")
+        self.escribir(
+            os.path.join("tests", "Unit", "ReleaseWorkflowTest.php"),
+            "<?php\n"
+            "$this->assertStringContainsString( 'https://code.forgejo.org/forgejo/upload-artifact@v5', $wf );\n"
+            "$this->assertSame( 2, substr_count( $wf, 'https://code.forgejo.org/forgejo/download-artifact@v5' ) );\n",
+        )
+
+        codigo, salida = ejecutar(self.dir, clientes="")
+
+        self.assertEqual(0, codigo, salida)
+        self.assertIn("OK:", salida)
+
+        # Se permite ese dominio exacto, no cualquier dominio que lo contenga.
+        self.escribir("k.php", "// https://code.forgejo.org.ajeno.com/panel\n")
+        codigo, salida = ejecutar(self.dir, clientes="")
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("code.forgejo.org.ajeno.com", salida)
+
     def test_el_guardian_no_expone_datos_reales_de_clientes(self) -> None:
         fuente = GUARDIAN.read_text(encoding="utf-8").lower()
         import base64
