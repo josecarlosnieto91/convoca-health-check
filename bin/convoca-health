@@ -113,7 +113,7 @@ run_ssh() {
 }
 
 if [ "$FORMAT" = "text" ]; then
-  echo "== Convoca Health Check =="
+  : # La cabecera la pinta health-check.php (un solo título; health-check#91).
 fi
 
 if [ -n "$SSH_TARGET" ]; then

@@ -211,6 +211,14 @@ final class WrapperTest extends TestCase {
 	}
 
 	/**
+	 * El título de la cabecera sale una sola vez (health-check#91).
+	 */
+	public function test_no_duplica_la_cabecera(): void {
+		$r = $this->ejecutar( '--local' );
+		$this->assertSame( 1, substr_count( $r['salida'], '== Convoca Health Check ==' ), $r['salida'] );
+	}
+
+	/**
 	 * Sin resultados de la batería, `--format=json` reporta el error y no emite counts (health-check#85).
 	 */
 	public function test_json_sin_resultados_reporta_error_sin_counts(): void {

@@ -53,6 +53,10 @@ $GLOBALS['hc_results'] = [];
 $GLOBALS['hc_local'] = getenv('CONVOCA_HC_LOCAL') === '1'
     || in_array('--local', $_SERVER['argv'] ?? [], true);
 
+// URL original del sitio ANTES de reescribir direcciones: la cabecera y los detalles deben enseñar
+// la dirección real (http://localhost:8080), no la reescrita para las llamadas internas (health-check#91).
+$GLOBALS['hc_url_original'] = function_exists('home_url') ? (string) home_url() : '';
+
 // En el entorno de desarrollo la direccion canonica del sitio lleva el puerto con el que
 // se entra desde el anfitrion (8080), pero dentro del contenedor el sitio escucha en el 80.
 // Sin esto, todas las comprobaciones HTTP fallan por la direccion y no por el codigo, que
@@ -63,6 +67,28 @@ if ($GLOBALS['hc_local'] && !function_exists('hc_reescribe_direccion')) {
     }
     add_filter('home_url', 'hc_reescribe_direccion');
     add_filter('site_url', 'hc_reescribe_direccion');
+}
+
+/**
+ * Dirección que se enseña en cabecera y detalles: la original del sitio, no la reescrita de `--local`.
+ *
+ * En `--local` los filtros de `home_url`/`site_url` quitan el puerto para que las llamadas internas
+ * lleguen al contenedor; pero el informe tiene que decir la URL del sitio (health-check#91).
+ *
+ * @param string $url URL (posiblemente reescrita).
+ * @return string
+ */
+function hc_url_mostrada($url) {
+    $url      = (string) $url;
+    $original = (string) ($GLOBALS['hc_url_original'] ?? '');
+    if ('' === $original) {
+        return $url;
+    }
+    $filtrada = function_exists('home_url') ? (string) home_url() : '';
+    if ('' !== $filtrada && $filtrada !== $original && 0 === strpos($url, $filtrada)) {
+        return $original . substr($url, strlen($filtrada));
+    }
+    return $url;
 }
 
 // Modo sin efectos secundarios: POR DEFECTO. NO crea miembros/posts de prueba y los
@@ -772,7 +798,7 @@ function hc_gateway() {
             continue;
         }
         $r = wp_remote_get($url, ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-        hc_cfg('Gateway', "Página de retorno [$sc]", !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200, hc_detalle_http($r) . ' ' . $url);
+        hc_cfg('Gateway', "Página de retorno [$sc]", !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200, hc_detalle_http($r) . ' ' . hc_url_mostrada($url));
     }
 
     // CPT pago
@@ -1673,7 +1699,7 @@ function hc_panel() {
 if ( ! defined( 'CONVOCA_HC_LIBRARY' ) ) {
 	echo "============================================\n";
 	echo "  CONVOCA HEALTH CHECK\n";
-	echo "  " . home_url() . "\n";
+	echo "  " . hc_url_mostrada(home_url()) . "\n";
 	echo "  " . date('Y-m-d H:i:s') . "\n";
 	echo "============================================\n";
 

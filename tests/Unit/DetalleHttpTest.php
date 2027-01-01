@@ -52,4 +52,25 @@ final class DetalleHttpTest extends TestCase {
 			'las seis líneas deben usar hc_detalle_http()'
 		);
 	}
+
+	/**
+	 * La URL que se enseña es la original, no la reescrita de `--local` (health-check#91).
+	 */
+	public function test_url_mostrada_restaura_la_direccion_original(): void {
+		$original            = $GLOBALS['hc_url_original'] ?? null;
+		$home                = $GLOBALS['hc_test']['home'] ?? null;
+		$GLOBALS['hc_url_original'] = 'http://localhost:8080';
+		$GLOBALS['hc_test']['home'] = 'http://localhost';
+		try {
+			$this->assertSame(
+				'http://localhost:8080/pago-correcto/',
+				hc_url_mostrada( 'http://localhost/pago-correcto/' )
+			);
+			$this->assertSame( 'http://localhost:8080', hc_url_mostrada( 'http://localhost' ) );
+			$this->assertSame( 'https://otro.example/x', hc_url_mostrada( 'https://otro.example/x' ) );
+		} finally {
+			$GLOBALS['hc_url_original'] = $original;
+			$GLOBALS['hc_test']['home'] = $home;
+		}
+	}
 }
