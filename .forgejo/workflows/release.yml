@@ -132,9 +132,14 @@ jobs:
     steps:
       # Forgejo: checkout de otro repo con el token del job da 404; git clone público sí.
       - name: Clonar plugin, scripts y empaquetador
+        env:
+          SLUG: ${{ matrix.repo }}
         run: |
           set -euo pipefail
-          git clone -q --depth 1 "https://bionas.tail765684.ts.net:3001/josecnr91/${{ matrix.repo }}.git" src
+          # El directorio lleva el nombre del slug: pack-plugin.py deriva el slug de
+          # os.path.basename(repo) y busca <slug>*.php. Con el directorio llamado `src` el
+          # slug era `src` y no encontraba src*.php (los 8 build del run 591 murieron así).
+          git clone -q --depth 1 "https://bionas.tail765684.ts.net:3001/josecnr91/$SLUG.git" "$SLUG"
           git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-health-check.git qa
           git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-release.git packager
 
@@ -150,12 +155,36 @@ jobs:
           tools: composer
 
       - name: Empaquetar con convoca-release
+        env:
+          SLUG: ${{ matrix.repo }}
         run: |
-          python3 packager/pack-plugin.py src --out-dir dist
-          f=$(ls dist/*-wporg.zip | head -1)
-          mv "$f" "dist/${{ matrix.repo }}.zip"
-          python3 qa/scripts/validate-release-zip.py "dist/${{ matrix.repo }}.zip"
-          printf '%s\n' "${{ github.sha }}" > "dist/${{ matrix.repo }}.commit"
+          set -euo pipefail
+          if [ "$SLUG" = "convoca-theme" ]; then
+            # convoca-theme es un tema FSE (style.css + functions.php; no tiene convoca-theme.php):
+            # pack-plugin.py solo empaqueta plugins (busca <slug>*.php) y con un tema falla siempre.
+            # Receta de tema de convoca-release/scripts/convoca-paquetes.sh: `git archive` del HEAD,
+            # `rsync --exclude-from=.distignore` como única fuente de exclusiones, versión de
+            # style.css y ZIP con el directorio del tema en la raíz (como lo espera WordPress).
+            TEMA="$(mktemp -d)"
+            mkdir -p "$TEMA/src" "$TEMA/out/$SLUG"
+            git -C "$SLUG" archive HEAD | tar -x -C "$TEMA/src"
+            # La imagen del runner (act-22.04) trae zip pero no rsync: se instala si falta,
+            # igual que en release-plugin.yml.
+            command -v rsync >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq rsync)
+            ( cd "$SLUG" && rsync -a --exclude-from=.distignore "$TEMA/src/" "$TEMA/out/$SLUG/" )
+            version="$(grep -m1 -oE '^Version: *[0-9.]+' "$TEMA/out/$SLUG/style.css" | grep -oE '[0-9.]+' || true)"
+            [ -n "$version" ] || { echo "::error::no se encontró Version: en $SLUG/style.css"; exit 1; }
+            echo "$SLUG: versión $version"
+            ( cd "$TEMA/out" && zip -qr "$TEMA/$SLUG.zip" "$SLUG" )
+            mkdir -p dist
+            mv "$TEMA/$SLUG.zip" "dist/$SLUG.zip"
+          else
+            python3 packager/pack-plugin.py "$SLUG" --out-dir dist
+            f=$(ls dist/*-wporg.zip | head -1)
+            mv "$f" "dist/$SLUG.zip"
+          fi
+          python3 qa/scripts/validate-release-zip.py "dist/$SLUG.zip"
+          printf '%s\n' "${{ github.sha }}" > "dist/$SLUG.commit"
 
       - name: Upload ZIP
         uses: actions/upload-artifact@v4
