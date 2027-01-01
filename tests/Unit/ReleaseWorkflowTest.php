@@ -36,4 +36,18 @@ final class ReleaseWorkflowTest extends TestCase {
 		$this->assertStringContainsString( '/releases', $wf );
 		$this->assertStringContainsString( '/assets?name=', $wf, 'los ZIP y .commit se suben como assets' );
 	}
+
+	/**
+	 * Los artifact actions de GitHub (@actions/artifact v2) fallan en Forgejo con
+	 * GHESNotSupportedError antes de enviar nada: el release usa los forks de Forgejo.
+	 */
+	public function test_los_artefactos_usan_los_forks_de_forgejo(): void {
+		$wf = $this->workflow();
+
+		$this->assertStringNotContainsString( 'uses: actions/upload-artifact@', $wf );
+		$this->assertStringNotContainsString( 'uses: actions/download-artifact@', $wf );
+		$this->assertStringContainsString( 'https://code.forgejo.org/forgejo/upload-artifact@v5', $wf );
+		$this->assertSame( 2, substr_count( $wf, 'https://code.forgejo.org/forgejo/download-artifact@v5' ), 'publish y svn-deploy' );
+		$this->assertSame( 2, substr_count( $wf, 'merge-multiple: true' ), 'el layout plano de dist/ depende de merge-multiple' );
+	}
 }
