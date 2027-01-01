@@ -11,12 +11,12 @@ hooks, REST endpoints, shortcodes) requiere actualizar el baseline
 
 | Recurso | Cantidad |
 |---------|----------|
-| Hooks | 294 |
+| Hooks | 297 |
 | REST endpoints | 60 |
 | Shortcodes | 29 |
 | Meta keys | 300 |
-| Opciones | 85 |
-| **Total elementos API** | **383** (hooks+REST+shortcodes) |
+| Opciones | 88 |
+| **Total elementos API** | **386** (hooks+REST+shortcodes) |
 
 > Estos números **se comprueban**: `scripts/check-api-doc.py` los compara con el inventario real y el
 > job `api-freeze` del CI cae si no cuadran. Antes no los miraba nadie, y el documento llegó a declarar
@@ -185,6 +185,27 @@ shortcode ni meta key cambia (294 / 60 / 29 / 300).
 | Corregido | tabla «Inventario congelado» (opciones 83 → **85**) | docs/api-v3.0.md |
 
 `api/api-v3.0.json` (baseline congelado de hooks, REST y shortcodes) no cambia.
+
+### 2027-01-01 — tres filtros del tema y tres opciones del banco 2027 (297 hooks, 88 opciones)
+
+Motivo: al fusionar en `main` los merges del banco 2027 del 1/1/2027 el job `API v3.0 freeze` cayó
+(`convoca-theme` mergeó **#83** a las 18:15:09, `0a7d091`; `convoca-members` fusionó su rama del banco
+a las 18:46:10, `18a4a81`). El inventario real pasa de 294 a **297 hooks**, de 85 a **88 opciones** y
+de 383 a **386 elementos**. REST (60), shortcodes (29) y meta keys (300) no cambian.
+
+| Cambio | Elemento | Dónde |
+|--------|----------|-------|
+| Añadido | `convoca_theme_contact_email` (filtro del token `{contact_email}`) | convoca-theme (`functions.php`, `patterns/contact-banner.php`) |
+| Añadido | `convoca_theme_hay_plugin_seo` (¿hay Yoast / Rank Math / AIOSEO?) | convoca-theme (`functions.php`) |
+| Añadido | `convoca_theme_meta_description` (descripción propia si no hay plugin de SEO) | convoca-theme (`functions.php`) |
+| Añadido al inventario | opción `convoca_templates_reset_lock` (cerrojo de una hora del restablecimiento de plantillas) | convoca-theme |
+| Añadido al inventario | opciones `convoca_email_templates_locale` y `convoca_email_templates_version` (idioma y versión de las plantillas de correo guardadas) | convoca-members |
+| Corregido | tabla «Inventario congelado» (hooks 294 → **297**, opciones 85 → **88**, elementos 383 → **386**) | docs/api-v3.0.md |
+
+Los tres filtros son **compatibles**: existían en el tema y se disparaban; solo faltaban en la lista.
+El baseline `api/api-v3.0.json` se regeneró con `scripts/api-freeze-update.py` y `docs/hooks-inventario.md`
+con `scripts/build-hooks-inventory-doc.py`; el detalle por hook del baseline refleja además los ficheros
+y oyentes de los merges del banco 2027 de `enroll`, `gateway` y `members` (sin altas ni bajas de hooks).
 
 ## Reglas para cambios futuros
 
