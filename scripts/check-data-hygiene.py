@@ -85,6 +85,10 @@ DOMINIOS_PERMITIDOS = {
     # Plataformas cuyas páginas de credenciales enlaza el panel del publicador: son
     # direcciones públicas de servicio (BotFather de Telegram, portal de X), no datos de nadie.
     "t.me",
+    # Infraestructura de CI: los artifact actions de Forgejo (`upload-artifact` /
+    # `download-artifact`) los sirve code.forgejo.org; release.yml los usa y su test los afirma
+    # (health-check#99). No es un dato de cliente.
+    "code.forgejo.org",
     "developer.x.com",
     # El producto.
     "getconvoca.app", "www.getconvoca.app", "convoca.local",
