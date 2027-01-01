@@ -68,6 +68,22 @@ case "$FORMAT" in
   *) echo "Formato desconocido: $FORMAT (usa text o json)" >&2; exit 2 ;;
 esac
 
+# Antes del banner y de ejecutar nada: sin WP-CLI (o sin ssh/scp en modo remoto) el fallo crudo
+# de shell era un exit 127 después del banner, sin decir qué faltaba (health-check#85).
+if [ -n "$SSH_TARGET" ]; then
+  for herramienta in ssh scp; do
+    command -v "$herramienta" >/dev/null 2>&1 || {
+      echo "ERROR: falta $herramienta en el PATH para usar --ssh=$SSH_TARGET." >&2
+      exit 2
+    }
+  done
+else
+  command -v wp >/dev/null 2>&1 || {
+    echo "ERROR: falta wp (WP-CLI) en el PATH. Instala wp-cli o usa --ssh=<host> donde esté." >&2
+    exit 2
+  }
+fi
+
 WP_ARGS=""
 [ -n "$WP_PATH" ] && WP_ARGS="--path=$WP_PATH"
 ENTORNO=""
@@ -108,7 +124,9 @@ fi
 STATUS=$?
 
 if [ "$FORMAT" = "json" ]; then
-  printf '%s' "$OUTPUT" | php -r '
+  # Un solo intérprete PHP: con resumen o marcadores emite JSON por stdout (exit 0); si no hay
+  # ningún marcador, escribe el error por stderr y sale 2 sin emitir counts (health-check#85).
+  SALIDA_JSON="$(printf '%s' "$OUTPUT" | php -r '
     $in = stream_get_contents( STDIN );
     if ( preg_match( "/__CONVOCA_HC_JSON__(\{[^\n]*\})/", $in, $mm ) ) {
         $exacto = json_decode( $mm[1], true );
@@ -135,8 +153,19 @@ if [ "$FORMAT" = "json" ]; then
             $cuenta[ $m[1] ]++;
         }
     }
+    if ( ! $checks ) {
+        $motivo = trim( preg_replace( "/\s+/u", " ", (string) $in ) );
+        fwrite( STDERR, "ERROR: la batería no devolvió resultados" . ( "" !== $motivo ? ": " . substr( $motivo, 0, 300 ) : " (salida vacía)" ) . "\n" );
+        exit( 2 );
+    }
     echo json_encode( array( "checks" => $checks, "counts" => $cuenta ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), "\n";
-  '
+  ')"
+  CODIGO_JSON=$?
+  if [ "$CODIGO_JSON" -eq 0 ]; then
+    printf '%s\n' "$SALIDA_JSON"
+  else
+    [ "$STATUS" -eq 0 ] && STATUS=1
+  fi
 else
   echo "$OUTPUT"
 fi

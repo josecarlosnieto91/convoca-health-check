@@ -172,6 +172,27 @@ final class WrapperTest extends TestCase {
 	}
 
 	/**
+	 * Ejecuta el wrapper separando stdout y stderr.
+	 *
+	 * @param string      $args Argumentos.
+	 * @param string|null $path PATH alternativo (o null para el de la prueba con el `wp` falso).
+	 * @return array{salida:string,error:string,codigo:int}
+	 */
+	private function ejecutar_canales( string $args, ?string $path = null ): array {
+		$out  = $this->dir . '/stdout.txt';
+		$err  = $this->dir . '/stderr.txt';
+		$ruta = null === $path ? escapeshellarg( $this->dir ) . ':$PATH' : escapeshellarg( $path );
+		$cmd  = 'PATH=' . $ruta . ' /bin/bash ' . escapeshellarg( dirname( __DIR__, 2 ) . '/bin/convoca-health' ) . ' ' . $args
+			. ' >' . escapeshellarg( $out ) . ' 2>' . escapeshellarg( $err );
+		exec( $cmd, $lineas, $codigo );
+		return array(
+			'salida' => (string) file_get_contents( $out ),
+			'error'  => (string) file_get_contents( $err ),
+			'codigo' => (int) $codigo,
+		);
+	}
+
+	/**
 	 * `-h`/`--help` sale 0 y documenta todos los modos (health-check#84).
 	 */
 	public function test_help_documenta_los_modos(): void {
@@ -187,5 +208,48 @@ final class WrapperTest extends TestCase {
 		$this->assertStringContainsString( 'Opciones y modos', $readme );
 		$this->assertStringContainsString( '--format=text\\|json', $readme );
 		$this->assertStringContainsString( '--unsafe', $readme );
+	}
+
+	/**
+	 * Sin resultados de la batería, `--format=json` reporta el error y no emite counts (health-check#85).
+	 */
+	public function test_json_sin_resultados_reporta_error_sin_counts(): void {
+		$wp = $this->dir . '/wp';
+		file_put_contents(
+			$wp,
+			"#!/usr/bin/env bash\n" .
+			"printf '%s\\n' 'Error: This does not seem to be a WordPress installation.'\n" .
+			"exit 1\n"
+		);
+		chmod( $wp, 0755 );
+
+		$r = $this->ejecutar_canales( '--local --format=json --path=/tmp/no-existe-wp' );
+
+		$this->assertNotSame( 0, $r['codigo'], $r['salida'] . $r['error'] );
+		$this->assertStringNotContainsString( 'counts', $r['salida'] );
+		$this->assertStringContainsString( 'ERROR: la batería no devolvió resultados', $r['error'] );
+		$this->assertStringContainsString( 'WordPress installation', $r['error'] );
+	}
+
+	/**
+	 * Sin `wp` (o sin `ssh`/`scp` en modo remoto) se avisa por stderr y sale 2 antes del banner.
+	 */
+	public function test_sin_wp_ni_ssh_avisa_antes_del_banner(): void {
+		$sin = sys_get_temp_dir() . '/hc-sinwp-' . bin2hex( random_bytes( 4 ) );
+		mkdir( $sin, 0700, true );
+		symlink( '/usr/bin/dirname', $sin . '/dirname' );
+		try {
+			$r = $this->ejecutar_canales( '--local', $sin );
+			$this->assertSame( 2, $r['codigo'], $r['error'] );
+			$this->assertStringContainsString( 'ERROR: falta wp (WP-CLI)', $r['error'] );
+			$this->assertStringNotContainsString( '== Convoca Health Check ==', $r['salida'] . $r['error'] );
+
+			$r = $this->ejecutar_canales( '--ssh=servidor.example', $sin );
+			$this->assertSame( 2, $r['codigo'], $r['error'] );
+			$this->assertStringContainsString( 'ERROR: falta ssh', $r['error'] );
+		} finally {
+			unlink( $sin . '/dirname' );
+			rmdir( $sin );
+		}
 	}
 }
