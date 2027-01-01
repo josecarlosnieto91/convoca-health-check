@@ -37,28 +37,50 @@ depender de auditorías manuales.
 
 ## Salida
 
+Ejecución real del 1/1/2027 en `convoca-dev` (WordPress 7.2, PHP 8.5.14), en modo `--local`:
+
 ```
+$ ./bin/convoca-health --local
 ============================================
   CONVOCA HEALTH CHECK
-  https://demo.getconvoca.app
+  http://localhost:8080
+  2027-01-01 11:31:37
 ============================================
 == Convoca Core ==
   [PASS] Core :: Archivos de admin (admin-appearance.php)
-  [PASS] Core :: Rate limiter bloquea abuso (persona P,P,P,B · conexión bloquea en la 24 de 24)
+  [PASS] Core :: Rate limiter cierra la cuenta en el acceso (persona P,P,P,B · 3 permitidos y el 4.º no)
   ...
-== Integraciones ==
-  [PASS] Integraciones :: 6 namespaces REST
-  [PASS] Integraciones :: Members←Gateway activa membresía (estado=activo cuota=activa)
-  [PASS] Integraciones :: Enroll←Gateway confirma inscripción (estado=confirmada)
 ============================================
-  RESUMEN: <N> PASS / <N> FAIL / <N> WARN  (5.3s)
-  (no se declara «cobertura»: la batería no mide líneas; cuenta puntos de comprobación)
+  RESUMEN: 87 PASS / 0 FAIL / 7 WARN / 1 SKIP
+  Cobertura: 91.6% de todo lo que había que comprobar  (1.3s)
+    · de lo comprobable: 100% (87 de 87)
+    · SIN comprobar: 8 (7 WARN · 1 SKIP) — no entran en la cobertura
 ============================================
 ```
 
-Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
+Modo sitio (el mismo WordPress sin `--local`; los 12 FAIL son llamadas HTTP que no salen del
+contenedor, con el motivo de transporte en el detalle y no un `(HTTP )` vacío):
 
-## Cobertura
+```
+$ ./bin/convoca-health
+...
+  [FAIL] Enroll :: REST /actividades público (sin respuesta: cURL error 7: Failed to connect to localhost port 8080 ...)
+============================================
+  RESUMEN: 75 PASS / 12 FAIL / 7 WARN / 1 SKIP
+  Cobertura: 78.9% de todo lo que había que comprobar  (0.4s)
+    · de lo comprobable: 86.2% (75 de 87)
+    · SIN comprobar: 8 (7 WARN · 1 SKIP) — no entran en la cobertura
+============================================
+```
+
+La línea `Cobertura:` cuenta **puntos de comprobación** (PASS sobre lo comprobable), no líneas de
+código; WARN y SKIP no entran. Exit code 0 = sin FAIL. Exit code 1 = hay FAILs (para CI).
+
+## Cobertura (inventario estático de puntos de comprobación)
+
+Tabla estática de las llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en `health-check.php`
+(la comprueba `ReadmeChecksTest`). Una ejecución concreta puede ejecutar menos —los checks de un
+plugin no activo se saltan—: lo ejecutado de verdad lo dice el bloque `RESUMEN:` / `Cobertura:`.
 
 | Componente | Checks | Valida |
 |---|---|---|
@@ -79,8 +101,56 @@ Exit code 0 = todo PASS. Exit code 1 = hay FAILs (para CI).
 | Seguridad | 1 | correo bloqueado en modo safe |
 
 **Total: 126 puntos de comprobación** — llamadas a `hc_out`, `hc_cfg`, `hc_warn` y `hc_skip` en
-`health-check.php`. Algunas son condicionales: la salida real puede ejecutar menos y lo dice en su
-resumen. No se publica un porcentaje de cobertura porque la batería no mide líneas de código.
+`health-check.php`. El porcentaje que imprime la batería mide estos puntos (no líneas de código:
+`coverage.yml` mide aparte el suelo de líneas de PHPUnit).
+
+## Guardianes y herramientas
+
+| Script | Cuándo se usa | Argumentos |
+|---|---|---|
+| `bin/convoca-health` | Ejecutar la batería en local o por SSH | `--path=`, `--ssh=`, `--format=`, `--local`, `--safe`, `--unsafe`, `--insecure`, `-h` |
+| `bin/verificar-version.sh` | Una sola versión: cabecera/package.json, Stable tag, CHANGELOG, tag y constante | `[directorio]` |
+| `scripts/check-api-freeze.sh` | La API pública no cambió frente a `api/api-v3.0.json` | `API_WS=<carpeta de repos>` |
+| `scripts/api-extract.py` | Extrae el inventario de la API a `/tmp/api-inventory.json` | `WS=<carpeta>` (sin argumentos) |
+| `scripts/api-freeze-update.py` | Regenera el baseline congelado tras un cambio intencionado | `--motivo "texto"` |
+| `scripts/check-api-doc.py` | Las cifras de `docs/api-v3.0.md` cuadran con el código | `WS=<carpeta>` |
+| `scripts/check-inventory-doc.py` | `docs/hooks-inventario.md` cuadra con `api/api-v3.0.json` | `[ruta-del-repo]` |
+| `scripts/build-openapi.py` | Genera/comprueba `docs/openapi.yaml` | `--check` |
+| `scripts/build-hooks-inventory-doc.py` | Genera/comprueba `docs/hooks-inventario.md` | `--check` |
+| `scripts/check-colisiones.py` | Dos plugins no declaran la misma función o clase global | `ruta-repo …` |
+| `scripts/check-colisiones_test.py` | Contrato del guardián de colisiones | — |
+| `scripts/check-acoplamiento.py` | Un plugin no llama a clases de otro sin declararlo | `ruta-repo …` |
+| `scripts/check-acoplamiento_test.py` | Contrato del guardián de acoplamiento | — |
+| `scripts/check-hooks-listeners.py` | Ningún oyente interno sobre un hook retirado | `WS=<carpeta>` |
+| `scripts/check-wporg-requisitos.py` | Requisitos de publicación en WordPress.org | `ruta-repo …` |
+| `scripts/check-assets-vivos.py` | Ningún `.js`/`.css` viaja sin que alguien lo cargue | `[carpeta-de-repos]` |
+| `scripts/check-assets-vivos_test.py` | Contrato de recursos vivos | — |
+| `scripts/check-data-hygiene.py` | Ni nombres de clientes, ni dominios ajenos, ni correos sin permiso | `[raíz] [--also a,b]` |
+| `scripts/check-data-hygiene_test.py` | Contrato de higiene de datos | — |
+| `scripts/check-desplegado.py` | Lo desplegado coincide con lo publicado y sin artefactos | `[--sitios a,b] [--quiet]` |
+| `scripts/check-desplegado_test.py` | Contrato del parser y de la API de licencias | — |
+| `scripts/check-pot-al-dia.py` | El `.pot` de cada repo está al día | `ruta-repo …` |
+| `scripts/check-pot-al-dia_test.py` | Contrato del `.pot` | — |
+| `scripts/check-smoke-releases.py` | El smoke del release está en verde para el último tag | `[--repos DIR] [--offline FICHERO]` |
+| `scripts/check-smoke-releases_test.py` | Contrato del guardián del smoke | — |
+| `scripts/check-stable-tag.py` | `Stable tag` del `readme.txt` = versión | `ruta-repo …` |
+| `scripts/check-stable-tag_test.py` | Contrato del `Stable tag` | — |
+| `scripts/validate-release-zip.py` | El ZIP de release no lleva artefactos y sí `LICENSE` | `fichero.zip` |
+| `scripts/smoke-release-plugin.sh` | Smoke reutilizable del ZIP publicado en un WordPress limpio | `--wp-path --wp-cli --zips --expect --health-check …` |
+| `scripts/svn-deploy.sh` | Despliega un ZIP por SVN a WordPress.org | `slug zip` |
+| `scripts/verificar-clave-gateway.sh` | Una ejecución real mide que el check de la clave caza la rota | `SITIO_HOST SITIO_RUTA SITIO_USUARIO` |
+| `scripts/verificar-clave-gateway-sonda.php` | Sonda que rompe/restaura la clave desde el guion anterior | `guardar\|romper\|restaurar\|comprobar` |
+| `scripts/verificar-clave-gateway_test.py` | Contrato del guion (ssh/scp simulados) | — |
+| `scripts/verificar-concurrencia-inscripcion.sh` | Prueba real de concurrencia de inscripción en un sitio | `SITIO_HOST SITIO_RUTA SITIO_USUARIO` |
+| `scripts/verificar-concurrencia-inscripcion.php` | Script que ejecuta la sonda de concurrencia | `wp eval-file` |
+| `scripts/prueba-cobertura.php` | Prueba en negativo del cálculo de cobertura | — |
+| `scripts/scan-literal-shortcodes.php` | Escáner auxiliar de shortcodes literales | `ruta` |
+| `scripts/quality-gate_test.py` | Contrato de `quality/ci-gate.sh` y `quality/measure-quality.sh` | — |
+| `scripts/guardianes-cli_test.py` | Convención común de `--help` y errores de los guardianes | — |
+
+La convención de ayuda es la misma en todos: `-h`/`--help` sale 0 con descripción y opciones; una
+ruta inexistente o un argumento inválido da `ERROR: …` por stderr y código 2; `--traceback` no hace
+falta para diagnosticar (no se imprime traceback en errores de uso).
 
 ## Empaquetado
 
