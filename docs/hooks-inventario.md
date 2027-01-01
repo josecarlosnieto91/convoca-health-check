@@ -378,6 +378,6 @@
 | `convoca_theme_event_region` | dispara | functions.php |
 | `convoca_theme_footer_replacements` | dispara | functions.php |
 | `convoca_theme_link_labels` | dispara | inc/idioma.php |
-| `convoca_theme_lugg_url` | dispara | functions.php |
+| `convoca_theme_lugg_url` | dispara | functions.php | <!-- convoca-hygiene-ignore: alias de filtro deprecado publicado (convoca-theme pre-3.0); quitarlo rompe la compatibilidad -->
 | `convoca_theme_site_links` | dispara | inc/idioma.php |
 | `convoca_theme_volunteer_email` | dispara | functions.php |

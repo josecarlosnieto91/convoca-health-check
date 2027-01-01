@@ -164,6 +164,26 @@ class GuardianDeHigieneTest(unittest.TestCase):
 
         self.assertEqual(0, codigo, salida)
 
+    def test_un_json_puede_exentar_un_token_publicado(self) -> None:
+        # health-check#82: un alias de filtro publicado y no renombrable se exenta en el propio
+        # JSON con `_hygiene_ignore` (token -> motivo), sin romper el formato JSON.
+        self.escribir(
+            "api.json",
+            '{\n  "convoca-theme": {\n    "hooks": [\n      "convoca_theme_acme_url"\n    ],\n'
+            '    "_hygiene_ignore": {\n      "convoca_theme_acme_url": "alias publicado"\n    }\n  }\n}\n',
+        )
+
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+        self.assertEqual(0, codigo, salida)
+
+        # Sin la exención, el mismo JSON sí se caza.
+        self.escribir(
+            "api.json",
+            '{\n  "convoca-theme": {\n    "hooks": [\n      "convoca_theme_acme_url"\n    ]\n  }\n}\n',
+        )
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+        self.assertEqual(2, codigo, salida)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

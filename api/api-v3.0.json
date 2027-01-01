@@ -3150,6 +3150,9 @@
       }
     },
     "rest": [],
-    "shortcodes": []
+    "shortcodes": [],
+    "_hygiene_ignore": {
+      "convoca_theme_lugg_url": "alias de filtro deprecado publicado (convoca-theme pre-3.0); quitarlo rompe la compatibilidad"
+    }
   }
 }

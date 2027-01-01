@@ -75,6 +75,13 @@ def main():
     if os.path.isfile(BASELINE):
         old = json.load(open(BASELINE, encoding="utf-8"))
 
+    # Las exenciones de higiene justificadas (alias de filtro publicados que no se pueden renombrar)
+    # no salen del código: se conservan del baseline anterior al regenerar (health-check#82).
+    for repo in sorted(frozen):
+        ignorar = old.get(repo, {}).get("_hygiene_ignore")
+        if isinstance(ignorar, dict) and ignorar:
+            frozen[repo]["_hygiene_ignore"] = ignorar
+
     cambios = []
     for repo in sorted(set(old) | set(frozen)):
         for kind in ("hooks", "rest", "shortcodes"):
