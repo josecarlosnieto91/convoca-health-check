@@ -69,21 +69,53 @@ API_FICHEROS = [
 API_REPO = "convoca-license-api"
 
 
+class Sitio(tuple):
+    """(host, ruta, usuario) con el indicador opcional de que el sitio sirve la API de licencias.
+
+    Es una tupla para no romper a quien desempaqueta `host, ruta, usuario`; el flag `api` viaja como
+    atributo. Se activa en la configuración con `{"host": …, "ruta": …, "usuario": …, "api": true}`
+    (health-check#81).
+    """
+
+    def __new__(cls, host: str, ruta: str, usuario: str, api: bool = False):
+        obj = super().__new__(cls, (host, ruta, usuario))
+        obj.api = bool(api)
+        return obj
+
+
+# Clave histórica del sitio que sirve la API de licencias; se conserva por compatibilidad con la
+# configuración existente. Lo recomendable es marcar el sitio con `"api": true`.
+API_NOMBRE_CLASICO = "tienda"
+
+
 def _normalizar_sitios(datos) -> dict[str, tuple[str, str, str]]:
     if not isinstance(datos, dict):
         raise RuntimeError("la configuración de sitios debe ser un objeto JSON {nombre: [host, ruta, usuario]}")
     sitios: dict[str, tuple[str, str, str]] = {}
     for nombre, valor in datos.items():
+        api = False
         if isinstance(valor, dict):
             host, ruta, usuario = valor.get("host", ""), valor.get("ruta", ""), valor.get("usuario", "")
+            api = bool(valor.get("api", False))
         elif isinstance(valor, (list, tuple)) and len(valor) == 3:
             host, ruta, usuario = valor
         else:
             raise RuntimeError(f"sitio {nombre}: se esperaban [host, ruta, usuario]")
         if not all(isinstance(x, str) and x.strip() for x in (host, ruta, usuario)):
             raise RuntimeError(f"sitio {nombre}: host, ruta y usuario no pueden estar vacíos")
-        sitios[str(nombre)] = (host.strip(), ruta.strip(), usuario.strip())
+        sitios[str(nombre)] = Sitio(host.strip(), ruta.strip(), usuario.strip(), api)
     return sitios
+
+
+def sirve_api(nombre: str, sitio) -> bool:
+    """¿Este sitio compara la API de licencias? Por configuración (`api: true`) o por la clave clásica."""
+    return bool(getattr(sitio, "api", False)) or nombre == API_NOMBRE_CLASICO
+
+
+def sitios_con_api(sitios, nombres=None) -> list[str]:
+    """Nombres de los sitios que sirven la API de licencias, en el orden pedido."""
+    orden = list(sitios) if nombres is None else list(nombres)
+    return [n for n in orden if n in sitios and sirve_api(n, sitios[n])]
 
 
 def _leer_sitios_de(ruta: str) -> dict[str, tuple[str, str, str]]:
@@ -245,6 +277,7 @@ def main() -> int:
 
     fallos: list[str] = []
     comparados = 0
+    con_api = set(sitios_con_api(sitios, nombres))
 
     publicadas = {}
     for repo in ["convoca-core", "convoca-enroll", "convoca-members", "convoca-gateway",
@@ -285,25 +318,32 @@ def main() -> int:
         for ruta_vendor in vendor_temas:
             fallos.append(f"FALLO {nombre}: un tema lleva vendor/ — {ruta_vendor}")
 
-        if nombre == "tienda":
-            repo = os.path.expanduser(f"~/repos/{API_REPO}")
-            if os.path.isdir(repo):
+        if nombre in con_api:
+            api_repo = os.path.expanduser(f"~/repos/{API_REPO}")
+            if os.path.isdir(api_repo):
                 # la API vive un nivel por encima del docroot del WordPress (public/ y lib/)
                 base = os.path.dirname(ruta)
                 remotos = md5_remoto(host, [f"{base}/{srv}" for _, srv in API_FICHEROS])
                 for repo_rel, srv_rel in API_FICHEROS:
-                    local = os.path.join(repo, repo_rel)
+                    local = os.path.join(api_repo, repo_rel)
                     if not os.path.isfile(local):
-                        fallos.append(f"FALLO tienda/api: el repo no tiene {repo_rel}")
+                        fallos.append(f"FALLO {nombre}/api: el repo no tiene {repo_rel}")
                         continue
                     desplegado = remotos.get(f"{base}/{srv_rel}", "")
                     if not desplegado:
-                        fallos.append(f"FALLO tienda/api: no existe en el servidor {srv_rel}")
+                        fallos.append(f"FALLO {nombre}/api: no existe en el servidor {srv_rel}")
                         continue
                     comparados += 1
                     if desplegado != md5_local(local):
-                        fallos.append(f"FALLO tienda/api: {srv_rel} no es el del repo "
+                        fallos.append(f"FALLO {nombre}/api: {srv_rel} no es el del repo "
                                       f"({desplegado[:8]} vs {md5_local(local)[:8]})")
+            else:
+                print(f"AVISO: no se compara la API de licencias de {nombre}: no existe ~/repos/{API_REPO}",
+                      file=sys.stderr)
+
+    if not con_api:
+        print("AVISO: ningún sitio configurado sirve la API de licencias; marca el sitio con "
+              "\"api\": true en la configuración (o usa la clave «tienda»).", file=sys.stderr)
 
     if fallos:
         print("\n".join(fallos))

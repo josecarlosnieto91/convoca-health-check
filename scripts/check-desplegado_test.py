@@ -113,6 +113,70 @@ def probar_config_privada() -> int:
     return fallos
 
 
+def probar_api_por_configuracion() -> int:
+    """La API se compara por configuración (`api: true`), no solo por la clave «tienda» (health-check#81)."""
+    fallos = 0
+    con = guardian._normalizar_sitios({"sede": {"host": "h", "ruta": "/r", "usuario": "u", "api": True}})
+    sin = guardian._normalizar_sitios({"sede": ["h", "/r", "u"]})
+    clasico = guardian._normalizar_sitios({"tienda": ["h", "/r", "u"]})
+    bien = (guardian.sitios_con_api(con) == ["sede"]
+            and guardian.sitios_con_api(sin) == []
+            and guardian.sitios_con_api(clasico) == ["tienda"])
+    print(f"{'OK  ' if bien else 'FALLO'} API por configuración: renombrar la clave no apaga la comprobación en silencio")
+    fallos += 0 if bien else 1
+
+    import hashlib
+    import io
+    import contextlib
+    import shutil
+    originales = {k: getattr(guardian, k) for k in ("leer_sitio", "version_publicada", "md5_remoto", "md5_local")}
+    argv_previo = sys.argv[:]
+    env_previo = {k: os.environ.get(k) for k in ("CONVOCA_DESPLEGADO_SITIOS", "CONVOCA_DESPLEGADO_SITIOS_FILE", "HOME")}
+    home = tempfile.mkdtemp(prefix="hc-api-")
+    try:
+        for repo_rel, _srv in guardian.API_FICHEROS:
+            ruta = os.path.join(home, "repos", guardian.API_REPO, repo_rel)
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
+            with open(ruta, "w", encoding="utf-8") as fh:
+                fh.write("contenido\n")
+        md5 = hashlib.md5(b"contenido\n").hexdigest()
+        guardian.leer_sitio = lambda h, r, u: ({"convoca-core": "1.0"}, {}, [], [])
+        guardian.version_publicada = lambda repo: "1.0" if repo == "convoca-core" else ""
+        guardian.md5_remoto = lambda h, rutas: {r: md5 for r in rutas}
+        guardian.md5_local = lambda r: md5
+        os.environ["HOME"] = home
+        os.environ.pop("CONVOCA_DESPLEGADO_SITIOS_FILE", None)
+        sys.argv = ["check-desplegado.py"]
+
+        os.environ["CONVOCA_DESPLEGADO_SITIOS"] = json.dumps({"sede": ["h", "/var/www/wp", "u"]})
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida), contextlib.redirect_stderr(salida):
+            rc_sin = guardian.main()
+        aviso = "ningún sitio configurado sirve la API de licencias" in salida.getvalue()
+
+        os.environ["CONVOCA_DESPLEGADO_SITIOS"] = json.dumps(
+            {"sede": {"host": "h", "ruta": "/var/www/wp", "usuario": "u", "api": True}})
+        salida = io.StringIO()
+        with contextlib.redirect_stdout(salida), contextlib.redirect_stderr(salida):
+            rc_con = guardian.main()
+        comparo = "OK: 8 comparaciones" in salida.getvalue()
+
+        bien = rc_sin == 0 and aviso and rc_con == 0 and comparo
+        print(f"{'OK  ' if bien else 'FALLO'} clave renombrada: sin api avisa; con api compara (8 comparaciones)")
+        fallos += 0 if bien else 1
+    finally:
+        for k, v in originales.items():
+            setattr(guardian, k, v)
+        sys.argv = argv_previo
+        for k, v in env_previo.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        shutil.rmtree(home, ignore_errors=True)
+    return fallos
+
+
 def main() -> int:
     fallos = 0
     for nombre, salida, n_plugins, n_temas, n_artefactos in CASOS:
@@ -131,12 +195,13 @@ def main() -> int:
         fallos += 0 if bien else 1
 
     fallos += probar_config_privada()
+    fallos += probar_api_por_configuracion()
 
     print()
     if fallos:
-        print(f"FALLAN {fallos} de {len(CASOS) + 2} casos.")
+        print(f"FALLAN {fallos} de {len(CASOS) + 4} casos.")
         return 1
-    print(f"RESUMEN: {len(CASOS) + 2} casos, el parser no puede dar por bueno un sitio que no ha leido.")
+    print(f"RESUMEN: {len(CASOS) + 4} casos, el parser no puede dar por bueno un sitio que no ha leido.")
     return 0
 
 
