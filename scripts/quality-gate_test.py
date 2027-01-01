@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Contrato de los scripts de calidad: localización de ci.yml y medida.
+"""Contrato de los scripts de calidad: puerta con ratchet y medida.
 
-Casos (health-check#76):
-  1. `ci-gate.sh` encuentra `ci.yml` en `.forgejo/workflows/`.
-  2. `ci-gate.sh` sigue encontrándolo en `.github/workflows/`.
-  3. `measure-quality.sh` lo localiza en cualquiera de los dos directorios.
+Casos (health-check#76, #80):
+  1. Sin `.quality/baseline.json`, `ci-gate.sh` informa las métricas y NO bloquea (rc 0).
+  2. Con línea base, el ratchet sigue bloqueando si un número sube (rc 1).
+  3. `ci-gate.sh` y `measure-quality.sh` encuentran `ci.yml` en `.forgejo/workflows/`
+     y en `.github/workflows/`.
 
 Uso: python3 quality-gate_test.py
 Sale 1 si algún caso no se comporta como dicen los scripts.
@@ -83,10 +84,19 @@ def main() -> int:
         if not ok:
             fallos += 1
 
+    repo = repo_falso(".github", baseline=None)
+    try:
+        rc, out = correr_gate(repo)
+        caso("bootstrap informa y no bloquea", rc == 0 and "phpstan_errores: 3 (sin línea base)" in out,
+             f"rc={rc} {out.strip().splitlines()[-1] if out.strip() else ''}")
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
     repo = repo_falso(".forgejo", baseline=0)
     try:
         rc, out = correr_gate(repo)
-        caso("ci.yml en .forgejo", rc == 1 and "phpstan_errores: 3 > 0" in out, f"rc={rc}")
+        caso("el ratchet bloquea con base", rc == 1 and "phpstan_errores: 3 > 0" in out,
+             f"rc={rc}")
     finally:
         shutil.rmtree(repo, ignore_errors=True)
 

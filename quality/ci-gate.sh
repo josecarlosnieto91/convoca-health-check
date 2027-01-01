@@ -12,6 +12,7 @@ set -uo pipefail
 REPO="${1:-.}"; REPO="$(cd "$REPO" && pwd)"
 BASE="$REPO/.quality/baseline.json"
 FAIL=0
+BOOTSTRAP=0
 
 say() { printf '%s\n' "$*"; }
 num() { python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(d.get(sys.argv[2],0))" "$BASE" "$1" 2>/dev/null || echo 0; }
@@ -20,6 +21,7 @@ say "== quality gate: $(basename "$REPO")"
 if [ ! -f "$BASE" ]; then
   say "   aviso: sin .quality/baseline.json (modo bootstrap: informa y no bloquea)"
   BASE=/dev/null
+  BOOTSTRAP=1
 fi
 
 # Modo `fijar`: el que manda es el número del CI, y la base se escribe desde aquí.
@@ -29,7 +31,10 @@ MEDIDOS="{}"
 
 check() { # nombre actual base
   local name="$1" cur="$2" base="$3"
-  if [ "$cur" -gt "$base" ]; then
+  if [ "$BOOTSTRAP" = "1" ]; then
+    # Sin línea base se informa el número medido y no se bloquea (health-check#80).
+    say "   info  $name: $cur (sin línea base)"
+  elif [ "$cur" -gt "$base" ]; then
     say "   FALLO $name: $cur > $base (sube respecto a la base)"
     FAIL=1
   else
@@ -110,6 +115,11 @@ fi
 if [ $FAIL -ne 0 ]; then
   say "== PUERTA EN ROJO: algún número sube respecto a la línea base."
   exit 1
+fi
+
+if [ "$BOOTSTRAP" = "1" ]; then
+  say "== PUERTA OK: modo bootstrap (sin línea base, informa y no bloquea)."
+  exit 0
 fi
 
 # La base se fija desde el CI: si nadie la ha subido, se escribe aquí el número **medido**, no el que
