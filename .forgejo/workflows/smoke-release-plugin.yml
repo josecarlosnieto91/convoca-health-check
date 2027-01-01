@@ -180,7 +180,9 @@ jobs:
 
       - name: Subir el debug.log si algo falla
         if: failure()
-        uses: actions/upload-artifact@v4
+        # Fork de Forgejo: `actions/upload-artifact@v4` falla con GHESNotSupportedError
+        # en instancias que no son github.com.
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v5
         with:
           name: smoke-debug-log
           path: ${{ runner.temp }}/smoke/wordpress/wp-content/debug.log
