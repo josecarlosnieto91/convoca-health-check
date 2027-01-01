@@ -24,6 +24,34 @@
 # con el paquete roto, es decoración y hay que arreglarlo.
 set -euo pipefail
 
+uso() {
+	cat <<'EOF'
+smoke-release-plugin.sh — smoke del paquete publicado: instala los ZIP de release en un
+WordPress limpio y mide activación, versión, batería, HTTP real (portada, login, REST y
+panel con sesión) y debug.log.
+
+Uso:
+  smoke-release-plugin.sh --wp-path RUTA --wp-cli RUTA --zips DIR --expect slug=version,...
+    [--theme-expect slug=version] [--admin-page página] [--namespace ns]
+    --health-check DIR [--port 8899]
+
+Opciones:
+  --wp-path RUTA        Ruta del WordPress limpio.
+  --wp-cli RUTA         Binario o .phar de WP-CLI.
+  --zips DIR            Carpeta con los ZIP publicados y sus .commit.
+  --expect LISTA        slug=version separados por comas.
+  --theme-expect PAR    slug=version del tema (opcional).
+  --admin-page PÁGINA   Pantalla de admin a comprobar (opcional).
+  --namespace NS        Namespace REST convoca que debe estar registrado (opcional).
+  --health-check DIR    Directorio de convoca-health-check con health-check.php y lib/.
+  --port PUERTO         Puerto del servidor PHP integrado (por defecto 8899).
+  -h, --help            Muestra esta ayuda.
+
+Código de salida: 0 si el paquete publicado pasa; 1 si falla una comprobación; 2 si faltan argumentos.
+EOF
+}
+uso_error() { echo "ERROR: $*" >&2; exit 2; }
+
 WP_PATH=""
 WP_CLI=""
 ZIPS=""
@@ -36,6 +64,7 @@ PORT="8899"
 
 while [ $# -gt 0 ]; do
 	case "$1" in
+		-h|--help) uso; exit 0 ;;
 		--wp-path) WP_PATH="${2:-}"; shift 2 ;;
 		--wp-cli) WP_CLI="${2:-}"; shift 2 ;;
 		--zips) ZIPS="${2:-}"; shift 2 ;;
@@ -45,18 +74,18 @@ while [ $# -gt 0 ]; do
 		--namespace) NAMESPACE="${2:-}"; shift 2 ;;
 		--health-check) HEALTH_DIR="${2:-}"; shift 2 ;;
 		--port) PORT="${2:-}"; shift 2 ;;
-		*) echo "Argumento desconocido: $1" >&2; exit 2 ;;
+		*) echo "ERROR: argumento desconocido: $1" >&2; exit 2 ;;
 	esac
 done
 
 fallo() { echo "  [FAIL] $*" >&2; exit 1; }
 nota() { echo "  [ok] $*"; }
 
-[ -n "$WP_PATH" ] || fallo "falta --wp-path"
-[ -n "$WP_CLI" ] || fallo "falta --wp-cli"
-[ -n "$ZIPS" ] && [ -d "$ZIPS" ] || fallo "falta --zips (directorio de ZIPs de release)"
-[ -n "$EXPECT" ] || fallo "falta --expect (slug=version,...)"
-[ -d "$HEALTH_DIR" ] || fallo "falta --health-check (directorio de convoca-health-check)"
+[ -n "$WP_PATH" ] || uso_error "falta --wp-path"
+[ -n "$WP_CLI" ] || uso_error "falta --wp-cli"
+[ -n "$ZIPS" ] && [ -d "$ZIPS" ] || uso_error "falta --zips (directorio de ZIPs de release)"
+[ -n "$EXPECT" ] || uso_error "falta --expect (slug=version,...)"
+[ -d "$HEALTH_DIR" ] || uso_error "falta --health-check (directorio de convoca-health-check)"
 
 if [ "${WP_CLI%.phar}" != "$WP_CLI" ]; then
 	wp() { php "$WP_CLI" --allow-root --path="$WP_PATH" "$@"; }

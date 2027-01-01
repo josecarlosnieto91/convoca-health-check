@@ -24,6 +24,7 @@ Sale 0 si todos cuadran; 1 con el detalle de los que no.
 """
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import sys
@@ -70,9 +71,24 @@ def stable_tag(raiz: str) -> str:
     return m.group(1) if m else ""
 
 
-def main(rutas: list[str]) -> int:
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="check-stable-tag.py",
+        description="Gate: el Stable tag del readme.txt coincide con la versión del repo.",
+        epilog="Sale 0 si todos cuadran (o no tienen readme.txt); 1 con los desfases; "
+               "2 si falta una ruta o no es un directorio.",
+    )
+    ap.add_argument("rutas", nargs="*", metavar="ruta-repo", help="directorios de repositorio a revisar")
+    args = ap.parse_args(argv)
+    if not args.rutas:
+        ap.error("faltan las rutas de los repos a revisar")
+    for raiz in args.rutas:
+        if not os.path.isdir(raiz):
+            print(f"ERROR: no existe el directorio {raiz}", file=sys.stderr)
+            return 2
+
     fallos = 0
-    for raiz in rutas:
+    for raiz in args.rutas:
         nombre = os.path.basename(raiz.rstrip("/"))
         version, origen = version_del_repo(raiz)
         if not version:
@@ -108,7 +124,4 @@ def main(rutas: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print(__doc__)
-        sys.exit(2)
     sys.exit(main(sys.argv[1:]))

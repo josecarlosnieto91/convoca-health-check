@@ -18,8 +18,31 @@
 # Sale 0 si todo coincide, 1 si hay desfase.
 set -uo pipefail
 
+uso() {
+	cat <<'EOF'
+verificar-version.sh — una sola versión en todo el repo Convoca.
+
+Uso: verificar-version.sh [directorio]   (sin argumento: el actual)
+
+Comprueba que la cabecera del plugin (o style.css del tema, o package.json en esta
+herramienta) coincide con el Stable tag, con la primera versión de CHANGELOG.md,
+con el último tag (si la versión sale de package.json) y con la constante propia.
+
+Código de salida: 0 si todo coincide; 1 si hay desfase; 2 si la ruta no existe.
+EOF
+}
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+    uso
+    exit 0
+fi
+case "${1:-}" in
+    -*) echo "ERROR: opción desconocida: $1" >&2; exit 2 ;;
+esac
+
 REPO="${1:-.}"
-cd "$REPO" || { echo "no existe el directorio $REPO" >&2; exit 2; }
+[ -d "$REPO" ] || { echo "ERROR: no existe el directorio $REPO" >&2; exit 2; }
+cd "$REPO" || { echo "ERROR: no existe el directorio $REPO" >&2; exit 2; }
 nombre=$(basename "$PWD")
 fallos=0
 

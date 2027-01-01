@@ -9,6 +9,29 @@
 # /tmp/phpmd.phar. PHPStan sale del vendor del repo.
 set -uo pipefail
 
+uso() {
+  cat <<'EOF'
+ci-gate.sh — puerta de calidad con ratchet.
+
+Uso: ci-gate.sh [ruta-del-repo]
+
+Lee .quality/baseline.json del repo (si no existe, informa y NO bloquea: modo bootstrap)
+y falla solo si algún número SUBE respecto a la línea base congelada.
+Herramientas: php, composer, semgrep, gitleaks, /tmp/phpmd.phar y PHPStan del vendor.
+
+Código de salida: 0 si no sube nada (o modo bootstrap); 1 si sube; 2 si la ruta no existe.
+EOF
+}
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+  uso
+  exit 0
+fi
+if [ -n "${1:-}" ] && [ ! -d "$1" ]; then
+  echo "ERROR: no existe el directorio $1" >&2
+  exit 2
+fi
+
 REPO="${1:-.}"; REPO="$(cd "$REPO" && pwd)"
 BASE="$REPO/.quality/baseline.json"
 FAIL=0

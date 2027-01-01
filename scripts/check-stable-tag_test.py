@@ -82,10 +82,33 @@ def main() -> int:
             fallos += 1
 
     print()
+
+    # Convención común de ayuda/errores (health-check#89): --help sale 0 con ayuda útil y los
+    # errores de uso son ERROR por stderr con exit 2, nunca un traceback.
+    for bandera, esperado in (("--help", 0), ("-h", 0)):
+        p = subprocess.run([sys.executable, GUARDIAN, bandera], capture_output=True, text=True)
+        bien = p.returncode == esperado and "Stable tag" in p.stdout and "ruta-repo" in p.stdout
+        print(f"{'OK  ' if bien else 'MAL '} {bandera}: rc={p.returncode}")
+        if not bien:
+            fallos += 1
+
+    p = subprocess.run([sys.executable, GUARDIAN], capture_output=True, text=True)
+    bien = p.returncode == 2 and "ERROR" in p.stderr.upper() and "Traceback" not in p.stderr
+    print(f"{'OK  ' if bien else 'MAL '} sin args: rc={p.returncode}")
+    if not bien:
+        fallos += 1
+
+    p = subprocess.run([sys.executable, GUARDIAN, "/tmp/no-existe-stable-tag"], capture_output=True, text=True)
+    bien = p.returncode == 2 and "ERROR:" in p.stderr and "Traceback" not in (p.stdout + p.stderr)
+    print(f"{'OK  ' if bien else 'MAL '} ruta inexistente: rc={p.returncode}")
+    if not bien:
+        fallos += 1
+
+    print()
     if fallos:
-        print(f"FALLAN {fallos} de {len(CASOS)} casos.")
+        print(f"FALLAN {fallos} de {len(CASOS) + 3} casos.")
         return 1
-    print(f"RESUMEN: {len(CASOS)} casos, el guardian distingue la ausencia del olvido.")
+    print(f"RESUMEN: {len(CASOS) + 3} casos, el guardian distingue la ausencia del olvido.")
     return 0
 
 

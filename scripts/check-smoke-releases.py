@@ -288,10 +288,25 @@ def repos_aplicables(directorio: str) -> list[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--repos", default=os.path.expanduser("~/repos"))
+    ap = argparse.ArgumentParser(
+        prog="check-smoke-releases.py",
+        description="Gate: el job de smoke del paquete publicado se ejecutó y está en verde para el "
+                    "último release de cada plugin.",
+        epilog="Consulta la API de Forgejo (FORGEJO_TOKEN o `pass show nas/forgejo-api`). Sale 0 si "
+               "todos los aplicables están en verde; 1 con los que no; 2 si --repos o --offline no existen.",
+    )
+    ap.add_argument("--repos", default=os.path.expanduser("~/repos"),
+                    help="carpeta que contiene los clones locales de los plugins (por defecto ~/repos)")
     ap.add_argument("--offline", default="", help="fixture JSON en vez de consultar la API de Forgejo")
     args = ap.parse_args()
+
+    if args.offline:
+        if not os.path.isfile(args.offline):
+            print(f"ERROR: no existe el fixture {args.offline}", file=sys.stderr)
+            return 2
+    elif not os.path.isdir(args.repos):
+        print(f"ERROR: no existe la carpeta de repos {args.repos}", file=sys.stderr)
+        return 2
 
     fallos = 0
     if args.offline:

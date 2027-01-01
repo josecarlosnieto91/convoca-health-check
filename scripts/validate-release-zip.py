@@ -4,6 +4,8 @@
 Rechaza artefactos de sesión, pruebas, configuración local y ficheros que nadie
 más puede leer. También exige LICENSE. Sale 1 y no deja pasar el paquete.
 """
+import argparse
+import os
 import sys
 import zipfile
 
@@ -15,7 +17,18 @@ PROHIBIDOS = {
 OBLIGATORIOS = {"LICENSE"}
 
 
-def main(ruta: str) -> int:
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        prog="validate-release-zip.py",
+        description="Valida un ZIP de release: contenido permitido, permisos de lectura y LICENSE.",
+        epilog="Sale 0 si el ZIP es publicable; 1 si lleva artefactos prohibidos, ficheros ilegibles "
+               "o le falta LICENSE; 2 si la ruta no existe.",
+    )
+    ap.add_argument("zip", help="ruta del ZIP a validar")
+    ruta = ap.parse_args().zip
+    if not os.path.isfile(ruta):
+        print(f"ERROR: no existe el fichero {ruta}", file=sys.stderr)
+        return 2
     try:
         with zipfile.ZipFile(ruta) as zf:
             infos = zf.infolist()
@@ -49,7 +62,4 @@ def main(ruta: str) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Uso: validate-release-zip.py <zip>", file=sys.stderr)
-        sys.exit(2)
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main())

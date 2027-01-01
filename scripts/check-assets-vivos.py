@@ -73,6 +73,9 @@ def main() -> int:
     ap.add_argument("raiz", nargs="?", default=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     help="carpeta que contiene los repos de los plugins")
     args = ap.parse_args()
+    if not os.path.isdir(args.raiz):
+        print(f"ERROR: no existe el directorio {args.raiz}", file=sys.stderr)
+        return 2
 
     hallazgos = []
     revisados = 0

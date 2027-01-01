@@ -254,22 +254,34 @@ def md5_remoto(host: str, rutas: list[str]) -> dict[str, str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        prog="check-desplegado.py",
+        description="Gate: lo desplegado coincide con lo publicado (versiones, API de licencias y "
+                    "artefactos de desarrollo servidos).",
+        epilog="Configuración de sitios (fuera del repo público):\n"
+               "  CONVOCA_DESPLEGADO_SITIOS (JSON nombre -> [host, ruta, usuario]) o\n"
+               "  CONVOCA_DESPLEGADO_SITIOS_FILE, o ../convoca-dev/desplegado-sitios.json,\n"
+               "  o ~/.convoca/desplegado-sitios.json.\n"
+               "Para comparar la API de licencias marca el sitio con \"api\": true (o usa la clave «tienda»).\n"
+               "Códigos: 0 = sin hallazgos; 1 = hay hallazgos; 2 = configuración o argumento inválido.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--sitios", default=None,
                     help="lista separada por comas (por defecto, los configurados fuera del repo)")
-    ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--quiet", action="store_true",
+                    help="no imprime la línea de resumen OK cuando no hay hallazgos")
     args = ap.parse_args()
 
     try:
         sitios = cargar_sitios()
     except RuntimeError as exc:
-        print(f"FALLO configuración: {exc}")
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
     if args.sitios is None:
         if not sitios:
-            print("FALLO: no hay sitios configurados. Define CONVOCA_DESPLEGADO_SITIOS, "
-                  "CONVOCA_DESPLEGADO_SITIOS_FILE o ~/.convoca/desplegado-sitios.json.")
+            print("ERROR: no hay sitios configurados. Define CONVOCA_DESPLEGADO_SITIOS, "
+                  "CONVOCA_DESPLEGADO_SITIOS_FILE o ~/.convoca/desplegado-sitios.json.", file=sys.stderr)
             return 2
         nombres = list(sitios)
     else:
@@ -346,7 +358,7 @@ def main() -> int:
               "\"api\": true en la configuración (o usa la clave «tienda»).", file=sys.stderr)
 
     if fallos:
-        print("\n".join(fallos))
+        print("\n".join(fallos), file=sys.stderr)
         return 1
     if not args.quiet:
         print(f"   OK: {comparados} comparaciones entre lo desplegado y lo publicado, sin hallazgos")
