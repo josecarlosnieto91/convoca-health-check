@@ -969,9 +969,9 @@
       },
       "convoca_enroll_asistencia_cambiada": {
         "files": [
-          "includes/Webhook_Dispatcher.php",
+          "includes/Motor_Inscripcion.php",
           "includes/Volunteer_Hour_Tracker.php",
-          "includes/Motor_Inscripcion.php"
+          "includes/Webhook_Dispatcher.php"
         ],
         "listens": true,
         "fires": true,
@@ -1106,9 +1106,9 @@
       },
       "convoca_enroll_inscripcion_cancelada": {
         "files": [
-          "includes/Webhook_Dispatcher.php",
+          "includes/Email_Automation.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -1117,9 +1117,9 @@
       },
       "convoca_enroll_inscripcion_confirmada": {
         "files": [
-          "includes/Webhook_Dispatcher.php",
+          "includes/Email_Automation.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -1128,9 +1128,9 @@
       },
       "convoca_enroll_inscripcion_nueva": {
         "files": [
-          "includes/Webhook_Dispatcher.php",
+          "includes/Email_Automation.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -1139,9 +1139,9 @@
       },
       "convoca_enroll_inscripcion_promovida": {
         "files": [
-          "includes/Webhook_Dispatcher.php",
+          "includes/Email_Automation.php",
           "includes/Google_Sheets.php",
-          "includes/Email_Automation.php"
+          "includes/Motor_Inscripcion.php"
         ],
         "listens": true,
         "fires": true,
@@ -1435,8 +1435,8 @@
       },
       "convoca_gateway_bank_entity": {
         "files": [
-          "includes/Payment_Handler.php",
-          "includes/Admin_Settings.php"
+          "includes/Admin_Settings.php",
+          "includes/Payment_Handler.php"
         ],
         "listens": false,
         "fires": true,
@@ -1456,7 +1456,7 @@
       "convoca_gateway_payment_completed": {
         "files": [
           "convoca-gateway.php",
-          "includes/Pago_Cobros.php",
+          "includes/Admin_Payments.php",
           "includes/Dashboard_Widget.php"
         ],
         "listens": true,
@@ -1466,9 +1466,9 @@
       },
       "convoca_gateway_payment_failed": {
         "files": [
+          "includes/Email_Notifications.php",
           "includes/Pago_Cobros.php",
-          "includes/Payment_Handler.php",
-          "includes/Email_Notifications.php"
+          "includes/Payment_Handler.php"
         ],
         "listens": true,
         "fires": true,
@@ -1477,8 +1477,8 @@
       },
       "convoca_gateway_payment_refunded": {
         "files": [
-          "includes/Refunds.php",
-          "includes/Dashboard_Widget.php"
+          "includes/Dashboard_Widget.php",
+          "includes/Refunds.php"
         ],
         "listens": true,
         "fires": true,
@@ -1533,9 +1533,10 @@
       },
       "convoca_gateway_resend_email": {
         "files": [
-          "includes/Admin_Payments.php"
+          "includes/Admin_Payments.php",
+          "includes/Email_Notifications.php"
         ],
-        "listens": false,
+        "listens": true,
         "fires": true,
         "deprecated": false,
         "replaced_by": ""
@@ -1596,9 +1597,9 @@
       },
       "convoca_payment_completed": {
         "files": [
+          "includes/Admin_Payments.php",
           "includes/Pago_Cobros.php",
-          "includes/Payment_Handler.php",
-          "includes/Admin_Payments.php"
+          "includes/Payment_Handler.php"
         ],
         "listens": false,
         "fires": false,
@@ -1908,8 +1909,8 @@
       },
       "convoca_estado_changed": {
         "files": [
-          "includes/Estados.php",
-          "includes/CPT_Miembro.php"
+          "includes/CPT_Miembro.php",
+          "includes/Estados.php"
         ],
         "listens": false,
         "fires": false,
@@ -2062,6 +2063,7 @@
       },
       "convoca_members_created": {
         "files": [
+          "admin/class-admin-import-csv.php",
           "includes/Process_Member.php"
         ],
         "listens": false,
@@ -2146,8 +2148,8 @@
       },
       "convoca_members_email_objetivo_voluntariado": {
         "files": [
-          "includes/Voluntariado_Manager.php",
-          "includes/Email_Manager.php"
+          "includes/Email_Manager.php",
+          "includes/Voluntariado_Manager.php"
         ],
         "listens": true,
         "fires": true,
@@ -2263,8 +2265,8 @@
       },
       "convoca_members_estado_changed": {
         "files": [
-          "includes/Estados.php",
-          "includes/CPT_Miembro.php"
+          "includes/CPT_Miembro.php",
+          "includes/Estados.php"
         ],
         "listens": true,
         "fires": true,
@@ -2275,7 +2277,7 @@
         "files": [
           "admin/class-admin-horas.php",
           "includes/Certificate_Generator.php",
-          "includes/Voluntariado_Manager.php"
+          "includes/Hours_Manager.php"
         ],
         "listens": true,
         "fires": true,
@@ -2456,6 +2458,7 @@
       },
       "convoca_miembro_creado": {
         "files": [
+          "admin/class-admin-import-csv.php",
           "includes/Process_Member.php"
         ],
         "listens": false,
@@ -2990,6 +2993,7 @@
       "convoca_social_links",
       "convoca_theme_centro_url",
       "convoca_theme_community_url",
+      "convoca_theme_contact_email",
       "convoca_theme_copyright_extra",
       "convoca_theme_cta_heading",
       "convoca_theme_cta_label",
@@ -2998,8 +3002,10 @@
       "convoca_theme_event_country",
       "convoca_theme_event_region",
       "convoca_theme_footer_replacements",
+      "convoca_theme_hay_plugin_seo",
       "convoca_theme_link_labels",
       "convoca_theme_lugg_url",
+      "convoca_theme_meta_description",
       "convoca_theme_site_links",
       "convoca_theme_volunteer_email"
     ],
@@ -3034,6 +3040,16 @@
       "convoca_theme_community_url": {
         "files": [
           "functions.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_theme_contact_email": {
+        "files": [
+          "functions.php",
+          "patterns/contact-banner.php"
         ],
         "listens": false,
         "fires": true,
@@ -3112,6 +3128,15 @@
         "deprecated": false,
         "replaced_by": ""
       },
+      "convoca_theme_hay_plugin_seo": {
+        "files": [
+          "functions.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
       "convoca_theme_link_labels": {
         "files": [
           "inc/idioma.php"
@@ -3122,6 +3147,15 @@
         "replaced_by": ""
       },
       "convoca_theme_lugg_url": {
+        "files": [
+          "functions.php"
+        ],
+        "listens": false,
+        "fires": true,
+        "deprecated": false,
+        "replaced_by": ""
+      },
+      "convoca_theme_meta_description": {
         "files": [
           "functions.php"
         ],
@@ -3141,7 +3175,8 @@
       },
       "convoca_theme_volunteer_email": {
         "files": [
-          "functions.php"
+          "functions.php",
+          "patterns/contact-banner.php"
         ],
         "listens": false,
         "fires": true,
