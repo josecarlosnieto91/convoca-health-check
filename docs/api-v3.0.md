@@ -15,7 +15,7 @@ hooks, REST endpoints, shortcodes) requiere actualizar el baseline
 | REST endpoints | 60 |
 | Shortcodes | 29 |
 | Meta keys | 300 |
-| Opciones | 83 |
+| Opciones | 85 |
 | **Total elementos API** | **383** (hooks+REST+shortcodes) |
 
 > Estos números **se comprueban**: `scripts/check-api-doc.py` los compara con el inventario real y el
@@ -171,6 +171,20 @@ y no más (la sesión vive en un transient): tras un login o un logout en la mis
 `Member_Identity::olvidar()`.
 
 Efecto en el inventario: 244 → **248 hooks** (2 dispara + 2 escucha) y 332 → **336 elementos**.
+
+### 2027-01-01 — dos opciones nuevas del banco 2027 (83 → 85)
+
+Motivo: al fusionar en `main` las ramas del banco 2027 de `convoca-core` y `convoca-gateway`, el
+inventario real de opciones (`convoca_*`) pasa de 83 a **85**. Ningún hook, endpoint REST,
+shortcode ni meta key cambia (294 / 60 / 29 / 300).
+
+| Cambio | Elemento | Dónde |
+|--------|----------|-------|
+| Añadido al inventario | `convoca_rewrite_version` (marca de versión de reglas de reescritura) | convoca-core 2.6.7 |
+| Añadido al inventario | `convoca_gateway_diagnostic_cache` (caché del diagnóstico de la pasarela) | convoca-gateway 2.16.55 |
+| Corregido | tabla «Inventario congelado» (opciones 83 → **85**) | docs/api-v3.0.md |
+
+`api/api-v3.0.json` (baseline congelado de hooks, REST y shortcodes) no cambia.
 
 ## Reglas para cambios futuros
 
