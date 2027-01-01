@@ -21,10 +21,12 @@ Lo que NO hace: parsear el código para deducir las cadenas. Eso exige el mismo 
 verdad es la suya; aquí se vigilan los dos rastros que ese parser deja y que se pueden comprobar sin él.
 
 Uso: check-pot-al-dia.py <ruta-repo> [<ruta-repo> ...]
-Sale 0 si todos están al día; 1 con el detalle de los que no.
+Sale 0 si todos están al día (o no tienen languages/, que se dice como SKIP); 1 con los desfasados;
+2 si una ruta no existe o no es un directorio (health-check#86).
 """
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import sys
@@ -43,6 +45,8 @@ def version_declarada(texto: str) -> str:
         resto = resto.split(chr(92) + "n")[0]
         return resto.split(chr(34))[0].strip().strip(",")
     return ""
+
+
 RX_CABECERA_PLUGIN = re.compile(r"^\s*\*?\s*Version:\s*([0-9][0-9A-Za-z.\-]*)", re.MULTILINE)
 RX_VERSION_CSS = re.compile(r"^Version:\s*([0-9][0-9A-Za-z.\-]*)", re.MULTILINE)
 RX_REF = re.compile(r"^#:\s*(.+)$", re.MULTILINE)
@@ -66,11 +70,12 @@ def version_del_repo(raiz: str) -> tuple[str, str]:
     return "", ""
 
 
-def revisar(raiz: str) -> list[str]:
-    problemas = []
+def revisar(raiz: str) -> list[str] | None:
+    """Problemas del repo. `None` si no tiene languages/: no aplica (no es un OK)."""
     lang = os.path.join(raiz, "languages")
     if not os.path.isdir(lang):
-        return problemas
+        return None
+    problemas = []
     pots = [f for f in sorted(os.listdir(lang)) if f.endswith(".pot")]
     if not pots:
         problemas.append("no hay ningún .pot en languages/")
@@ -100,15 +105,33 @@ def revisar(raiz: str) -> list[str]:
     return problemas
 
 
-def main(argv: list[str]) -> int:
-    raices = argv[1:]
-    if not raices:
-        print("uso: check-pot-al-dia.py <ruta-repo> [...]")
-        return 2
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="check-pot-al-dia.py",
+        description="Gate: el .pot de cada repo está al día respecto a su versión y a sus ficheros.",
+        epilog="Sale 0 si todos están al día (o no tienen languages/); 1 con los desfasados; "
+               "2 si falta una ruta o no es un directorio.",
+    )
+    ap.add_argument("raices", nargs="*", metavar="ruta-repo", help="directorios de repositorio a revisar")
+    args = ap.parse_args(argv)
+
+    if not args.raices:
+        ap.error("faltan las rutas de los repos a revisar")
+
+    for raiz in args.raices:
+        if not os.path.isdir(raiz):
+            print(f"ERROR: no existe el directorio {raiz}", file=sys.stderr)
+            return 2
+
     fallo = False
-    for raiz in raices:
+    revisados = 0
+    for raiz in args.raices:
         nombre = os.path.basename(os.path.abspath(raiz))
         problemas = revisar(raiz)
+        if problemas is None:
+            print(f"  --  {nombre}: sin languages/, no aplica")
+            continue
+        revisados += 1
         if problemas:
             fallo = True
             print(f"FALLO {nombre}")
@@ -117,9 +140,15 @@ def main(argv: list[str]) -> int:
         else:
             print(f"  OK  {nombre}")
     print()
-    print("Los .pot estan al dia." if not fallo else "Hay .pot desfasados: ver arriba.")
-    return 1 if fallo else 0
+    if fallo:
+        print("Hay .pot desfasados: ver arriba.")
+        return 1
+    if revisados == 0:
+        print("No hay .pot que vigilar (ningún repo con languages/).")
+        return 0
+    print("Los .pot están al día.")
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main(sys.argv[1:]))
