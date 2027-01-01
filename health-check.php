@@ -119,6 +119,22 @@ function hc_tls_verify(): bool {
 }
 
 /**
+ * Detalle legible de una respuesta HTTP para los checks.
+ *
+ * Sin esto, cuando no hubo respuesta `wp_remote_retrieve_response_code()` devolvía vacío y el detalle
+ * salía como «(HTTP )»: ni decía el error de transporte ni servía para diagnosticar (health-check#87).
+ *
+ * @param mixed $r Respuesta de wp_remote_get/post.
+ * @return string «sin respuesta: <error>» o «HTTP <código>».
+ */
+function hc_detalle_http($r): string {
+    if (is_wp_error($r)) {
+        return 'sin respuesta: ' . $r->get_error_message();
+    }
+    return 'HTTP ' . (int) wp_remote_retrieve_response_code($r);
+}
+
+/**
  * Quita los caracteres de control de un texto antes de pintarlo.
  *
  * Esto sale por un terminal y acaba en los registros del CI (health-check#64). Un `\r` o una secuencia
@@ -549,7 +565,7 @@ function hc_enroll() {
 
     // REST público
     $r = wp_remote_get(home_url('/wp-json/convoca-enroll/v1/actividades'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-    hc_cfg('Enroll', 'REST /actividades público', wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r));
+    hc_cfg('Enroll', 'REST /actividades público', !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200, hc_detalle_http($r));
 
     // Motor inscripción
     hc_out('Enroll', 'Motor_Inscripcion', class_exists('Convoca\Enroll\Motor_Inscripcion') || file_exists("$dir/includes/Motor_Inscripcion.php"), '');
@@ -756,7 +772,7 @@ function hc_gateway() {
             continue;
         }
         $r = wp_remote_get($url, ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-        hc_cfg('Gateway', "Página de retorno [$sc]", wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r) . ' ' . $url);
+        hc_cfg('Gateway', "Página de retorno [$sc]", !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200, hc_detalle_http($r) . ' ' . $url);
     }
 
     // CPT pago
@@ -792,7 +808,7 @@ function hc_shifts() {
         )
     );
     $r = wp_remote_get(home_url('/wp-json/convoca-shifts/v1/turnos?' . $consulta), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
-    hc_cfg('Shifts', 'REST /turnos', wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r));
+    hc_cfg('Shifts', 'REST /turnos', !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200, hc_detalle_http($r));
 
     hc_out('Shifts', 'duplicar_semana', file_exists(WP_PLUGIN_DIR . '/convoca-shifts/includes/cpt-turno.php'), 'cpt-turno.php');
 
@@ -990,7 +1006,7 @@ function hc_assistant() {
         'headers' => ['Content-Type' => 'application/json'],
     ]);
     $body = json_decode(wp_remote_retrieve_body($r), true);
-    hc_cfg('Assistant', 'REST search 200', wp_remote_retrieve_response_code($r) === 200, 'HTTP ' . wp_remote_retrieve_response_code($r));
+    hc_cfg('Assistant', 'REST search 200', !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200, hc_detalle_http($r));
     hc_cfg('Assistant', 'Búsqueda devuelve resultados', !empty($body['results'] ?? []), 'results=' . count($body['results'] ?? []));
 
     // Índice
@@ -1039,7 +1055,7 @@ function hc_theme_clasico() {
     }
     $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     $body = wp_remote_retrieve_body($r);
-    hc_cfg('Theme', 'Home 200 + HTML', wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, 'HTTP ' . wp_remote_retrieve_response_code($r));
+    hc_cfg('Theme', 'Home 200 + HTML', !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, hc_detalle_http($r));
 }
 
 function hc_theme() {
@@ -1061,7 +1077,7 @@ function hc_theme() {
     // Home 200
     $r = wp_remote_get(home_url('/'), ['timeout' => 10, 'sslverify' => hc_tls_verify()]);
     $body = wp_remote_retrieve_body($r);
-    hc_cfg('Theme', 'Home 200 + HTML', wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, 'HTTP ' . wp_remote_retrieve_response_code($r));
+    hc_cfg('Theme', 'Home 200 + HTML', !is_wp_error($r) && wp_remote_retrieve_response_code($r) === 200 && strpos($body, '<!DOCTYPE') !== false, hc_detalle_http($r));
 }
 
 /**

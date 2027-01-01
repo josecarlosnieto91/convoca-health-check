@@ -317,6 +317,9 @@ if ( ! function_exists( 'wp_remote_get' ) ) {
 	 * @return int
 	 */
 	function wp_remote_retrieve_response_code( $r ) {
+		if ( is_wp_error( $r ) ) {
+			return 0;
+		}
 		return (int) ( $r['response']['code'] ?? 0 );
 	}
 }
@@ -643,6 +646,9 @@ if ( ! function_exists( 'wp_remote_retrieve_body' ) ) {
 	 * @return string
 	 */
 	function wp_remote_retrieve_body( $r ) {
+		if ( is_wp_error( $r ) ) {
+			return '';
+		}
 		return (string) ( $r['body'] ?? '' );
 	}
 }
