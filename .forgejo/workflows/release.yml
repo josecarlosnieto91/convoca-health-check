@@ -229,16 +229,39 @@ jobs:
             echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
           fi
 
+      # Forgejo: el token del job es de Forgejo y `gh` apunta a GitHub (401). Se publica
+      # por la API de Forgejo con `github.token`, igual que release-plugin.yml (health-check#77).
       - name: Crear release con ZIPs
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_URL: ${{ github.server_url }}/api/v1
+          TK: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
+          TAG="v${{ steps.version.outputs.VERSION }}"
+          DEST="$(mktemp -d)"
+          code="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: token $TK" \
+            "$API_URL/repos/$REPO/releases/tags/$TAG")"
+          case "$code" in
+            200) curl -sSf -H "Authorization: token $TK" \
+                   "$API_URL/repos/$REPO/releases/tags/$TAG" -o "$DEST/release.json" ;;
+            404) curl -sSf -X POST -H "Authorization: token $TK" -H 'Content-Type: application/json' \
+                   -d "{\"tag_name\":\"$TAG\",\"name\":\"Convoca $TAG\",\"body\":\"Release generada por el pipeline de distribución. Empaquetado con convoca-release/pack-plugin.py y validado antes de publicar. Cada ZIP lleva su .commit con el SHA del plugin; los ZIPs están listos para WordPress.org (< 10 MB).\"}" \
+                   "$API_URL/repos/$REPO/releases" -o "$DEST/release.json" ;;
+            *)   echo "::error::la API de Forgejo respondió $code al buscar el release $TAG"; exit 1 ;;
+          esac
+          RID="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$DEST/release.json")"
           ls -la dist/
-          gh release create "v${{ steps.version.outputs.VERSION }}" \
-            dist/*.zip dist/*.commit \
-            --repo josecarlosnieto91/convoca-health-check \
-            --title "Convoca v${{ steps.version.outputs.VERSION }}" \
-            --notes "Release generada por el pipeline de distribución.
-            Empaquetado con convoca-release/pack-plugin.py y validado antes de publicar.
-            Cada ZIP lleva su .commit con el SHA del plugin; los ZIPs están listos para
-            WordPress.org (< 10 MB)."
+          for f in dist/*.zip dist/*.commit; do
+            [ -f "$f" ] || continue
+            NOMBRE="$(basename "$f")"
+            # Si el asset ya existe se reemplaza (equivalente al --clobber de gh).
+            AID="$(python3 -c 'import json,sys;rel=json.load(open(sys.argv[1]));print(next((a["id"] for a in rel.get("assets") or [] if a["name"]==sys.argv[2]),""))' "$DEST/release.json" "$NOMBRE")"
+            if [ -n "$AID" ]; then
+              curl -sSf -X DELETE -H "Authorization: token $TK" \
+                "$API_URL/repos/$REPO/releases/$RID/assets/$AID"
+            fi
+            curl -sSf -X POST -H "Authorization: token $TK" -F "attachment=@$f" \
+              "$API_URL/repos/$REPO/releases/$RID/assets?name=$NOMBRE" -o "$DEST/asset.json"
+            python3 -c 'import json,sys;a=json.load(open(sys.argv[1]));print("asset publicado:",a["name"],a["size"],"bytes")' "$DEST/asset.json"
+          done

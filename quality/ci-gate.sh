@@ -9,9 +9,33 @@
 # /tmp/phpmd.phar. PHPStan sale del vendor del repo.
 set -uo pipefail
 
+uso() {
+  cat <<'EOF'
+ci-gate.sh — puerta de calidad con ratchet.
+
+Uso: ci-gate.sh [ruta-del-repo]
+
+Lee .quality/baseline.json del repo (si no existe, informa y NO bloquea: modo bootstrap)
+y falla solo si algún número SUBE respecto a la línea base congelada.
+Herramientas: php, composer, semgrep, gitleaks, /tmp/phpmd.phar y PHPStan del vendor.
+
+Código de salida: 0 si no sube nada (o modo bootstrap); 1 si sube; 2 si la ruta no existe.
+EOF
+}
+
+if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+  uso
+  exit 0
+fi
+if [ -n "${1:-}" ] && [ ! -d "$1" ]; then
+  echo "ERROR: no existe el directorio $1" >&2
+  exit 2
+fi
+
 REPO="${1:-.}"; REPO="$(cd "$REPO" && pwd)"
 BASE="$REPO/.quality/baseline.json"
 FAIL=0
+BOOTSTRAP=0
 
 say() { printf '%s\n' "$*"; }
 num() { python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(d.get(sys.argv[2],0))" "$BASE" "$1" 2>/dev/null || echo 0; }
@@ -20,6 +44,7 @@ say "== quality gate: $(basename "$REPO")"
 if [ ! -f "$BASE" ]; then
   say "   aviso: sin .quality/baseline.json (modo bootstrap: informa y no bloquea)"
   BASE=/dev/null
+  BOOTSTRAP=1
 fi
 
 # Modo `fijar`: el que manda es el número del CI, y la base se escribe desde aquí.
@@ -29,7 +54,10 @@ MEDIDOS="{}"
 
 check() { # nombre actual base
   local name="$1" cur="$2" base="$3"
-  if [ "$cur" -gt "$base" ]; then
+  if [ "$BOOTSTRAP" = "1" ]; then
+    # Sin línea base se informa el número medido y no se bloquea (health-check#80).
+    say "   info  $name: $cur (sin línea base)"
+  elif [ "$cur" -gt "$base" ]; then
     say "   FALLO $name: $cur > $base (sube respecto a la base)"
     FAIL=1
   else
@@ -87,9 +115,11 @@ fi
 
 # 5) PHPStan al nivel del CI: 0 errores nuevos
 CFG=""
-if [ -f "$REPO/.github/workflows/ci.yml" ]; then
-  CFG="$(grep -oE 'phpstan analyse[^#]*--configuration=[^[:space:]]+' "$REPO/.github/workflows/ci.yml" | head -1 | sed -E 's/.*--configuration=//' | tr -d '"'"'"'')"
-fi
+for CI_YML in "$REPO/.forgejo/workflows/ci.yml" "$REPO/.github/workflows/ci.yml"; do
+  [ -f "$CI_YML" ] || continue
+  CFG="$(grep -oE 'phpstan analyse[^#]*--configuration=[^[:space:]]+' "$CI_YML" | head -1 | sed -E 's/.*--configuration=//' | tr -d '"'"'"'')"
+  [ -n "$CFG" ] && break
+done
 [ -n "$CFG" ] && [ -f "$REPO/$CFG" ] || {
   for c in phpstan.neon phpstan.neon.dist phpstan.dist.neon dev-tools/phpstan.neon.dist; do
     [ -f "$REPO/$c" ] && { CFG="$c"; break; }
@@ -108,6 +138,11 @@ fi
 if [ $FAIL -ne 0 ]; then
   say "== PUERTA EN ROJO: algún número sube respecto a la línea base."
   exit 1
+fi
+
+if [ "$BOOTSTRAP" = "1" ]; then
+  say "== PUERTA OK: modo bootstrap (sin línea base, informa y no bloquea)."
+  exit 0
 fi
 
 # La base se fija desde el CI: si nadie la ha subido, se escribe aquí el número **medido**, no el que

@@ -43,11 +43,13 @@ command -v python3 >/dev/null || { echo "FALLO: falta python3" >&2; exit 1; }
 
 # Config de PHPStan: la del CI si se puede leer del workflow; si no, la primera que exista.
 resolve_phpstan_config() {
-  local repo="$1" cfg=""
-  if [ -f "$repo/.github/workflows/ci.yml" ]; then
-    cfg="$(grep -oE 'phpstan analyse[^#]*--configuration=[^[:space:]]+' "$repo/.github/workflows/ci.yml" \
+  local repo="$1" cfg="" ci_yml
+  for ci_yml in "$repo/.forgejo/workflows/ci.yml" "$repo/.github/workflows/ci.yml"; do
+    [ -f "$ci_yml" ] || continue
+    cfg="$(grep -oE 'phpstan analyse[^#]*--configuration=[^[:space:]]+' "$ci_yml" \
       | head -1 | sed -E 's/.*--configuration=//' | tr -d '"'"'"'')"
-  fi
+    [ -n "$cfg" ] && break
+  done
   if [ -n "$cfg" ] && [ -f "$repo/$cfg" ]; then printf '%s\n' "$cfg"; return 0; fi
   local c
   for c in phpstan.neon phpstan.neon.dist phpstan.dist.neon dev-tools/phpstan.neon.dist dev-tools/phpstan.neon; do

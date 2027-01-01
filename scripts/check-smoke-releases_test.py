@@ -112,6 +112,17 @@ def main() -> int:
         obtenido = g.parsear_remoto(url)
         caso("remote origin", obtenido == esperado, f"{url} -> {obtenido}")
 
+    # #76: release.yml puede vivir en .forgejo/workflows (Forgejo) o en .github/workflows (antiguos).
+    for directorio, esperado in ((".forgejo", True), (".github", True), (".gitlab", False)):
+        raiz = tempfile.mkdtemp(prefix="smoke-release-yml-")
+        os.makedirs(os.path.join(raiz, directorio, "workflows"))
+        if esperado:
+            open(os.path.join(raiz, directorio, "workflows", "release.yml"), "w").close()
+        obtenido = g.tiene_release_yml(raiz)
+        caso(f"release.yml en {directorio}", obtenido == esperado, f"-> {obtenido}")
+    vacio = tempfile.mkdtemp(prefix="smoke-release-yml-")
+    caso("sin release.yml", g.tiene_release_yml(vacio) is False, "-> False")
+
     if fallos:
         print(f"\n{fallos} caso(s) mal")
         return 1

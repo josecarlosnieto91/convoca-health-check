@@ -84,6 +84,7 @@ def render(datos):
             continue
         detalle = datos[plugin].get("hooks_detail", {})
         nombres = sorted(datos[plugin].get("hooks", {}))
+        ignorar = {str(k).lower(): str(v) for k, v in (datos[plugin].get("_hygiene_ignore") or {}).items()}
         # Sin detalle (baseline antiguo) se cae a la lista de nombres con el tipo
         # «—»: mejor un documento honesto que uno inventado.
         out.append("")
@@ -97,7 +98,10 @@ def render(datos):
                 out.append(f"| `{name}` | — | — |")
                 continue
             origen = ", ".join(data.get("files", [])) or "—"
-            out.append(f"| `{name}` | {tipo(data)} | {origen} |")
+            fila = f"| `{name}` | {tipo(data)} | {origen} |"
+            if name.lower() in ignorar:
+                fila += f" <!-- convoca-hygiene-ignore: {ignorar[name.lower()]} -->"
+            out.append(fila)
     out.append("")
     return "\n".join(out)
 

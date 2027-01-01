@@ -9,7 +9,17 @@ Distingue:
   - OPCIONES: update/get_option con prefijo convoca_
   - CPTs / Taxonomías
 """
+import argparse
 import os, re, json
+
+_cli = argparse.ArgumentParser(
+    prog="api-extract.py",
+    description="Extrae el inventario de la API pública (hooks, REST, shortcodes, meta y opciones) "
+                "y lo guarda en /tmp/api-inventory.json.",
+    epilog="Escanea los repos de WS (por defecto ~/repos). Sale 0 si genera el inventario; "
+           "2 con opciones desconocidas.",
+)
+_cli.parse_args()
 
 WS = os.environ.get("WS", os.path.expanduser("~/repos"))
 REPOS = ["convoca-core", "convoca-members", "convoca-enroll", "convoca-gateway",

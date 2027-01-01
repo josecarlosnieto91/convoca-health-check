@@ -19,6 +19,7 @@ Sale 0 si el documento cuadra, 2 si miente, 1 si no puede medir (y lo dice).
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -47,7 +48,7 @@ def inventario_real() -> dict:
     env.setdefault("WS", os.path.expanduser("~/repos"))
     if not os.path.isdir(env["WS"]):
         print(f"ERROR: no encuentro el espacio de trabajo ({env['WS']}); no puedo medir.", file=sys.stderr)
-        sys.exit(1)
+        sys.exit(2)
 
     # OJO: el extractor escribe en `/tmp/api-inventory.json` (ruta fija). No uses
     # `tempfile.gettempdir()`: en este entorno TMPDIR apunta al directorio de trabajo temporal
@@ -95,6 +96,13 @@ def declarado() -> dict:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(
+        prog="check-api-doc.py",
+        description="Guardián de docs/api-v3.0.md: sus cifras tienen que cuadrar con el inventario real del código.",
+        epilog="Lee los repos de WS (por defecto ~/repos). Sale 0 si cuadra; 2 si el documento miente "
+               "o no se puede medir; 1 si falta el extractor.",
+    )
+    ap.parse_args()
     real = inventario_real()
     dice = declarado()
 

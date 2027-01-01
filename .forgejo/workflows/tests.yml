@@ -161,6 +161,23 @@ jobs:
       - name: Contrato del guardián de higiene de datos
         run: python3 health/scripts/check-data-hygiene_test.py
 
+      # Contratos añadidos en el banco 2027: puerta de calidad, clave del gateway, .pot, recursos
+      # vivos y convención de ayuda/errores de los guardianes.
+      - name: Contrato de los scripts de calidad (bootstrap y ci.yml)
+        run: python3 health/scripts/quality-gate_test.py
+
+      - name: Contrato de verificar-clave-gateway (batería con lib/)
+        run: python3 health/scripts/verificar-clave-gateway_test.py
+
+      - name: Contrato de check-pot-al-dia
+        run: python3 health/scripts/check-pot-al-dia_test.py
+
+      - name: Contrato de check-assets-vivos
+        run: python3 health/scripts/check-assets-vivos_test.py
+
+      - name: Convención de ayuda y errores de los guardianes
+        run: python3 health/scripts/guardianes-cli_test.py
+
       - name: Dos plugins no pueden declarar la misma función global ni la misma clase
         env:
           WS: ${{ github.workspace }}/workspace

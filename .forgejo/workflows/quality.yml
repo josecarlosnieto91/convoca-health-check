@@ -6,6 +6,7 @@ on:
   workflow_call:
     inputs:
       repo_name:
+        description: Nombre del repositorio llamador (solo informativo; se muestra en el paso de checkout)
         required: false
         type: string
         default: ""
@@ -21,7 +22,7 @@ jobs:
     name: Calidad
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout del repo
+      - name: Checkout del repo ${{ inputs.repo_name }}
         uses: actions/checkout@v4
 
       - name: PHP

@@ -14,6 +14,7 @@ extractor ENCUENTRA, y falla si hay diferencias en cualquier sentido:
 Uso:  python3 scripts/check-inventory-doc.py [ruta-del-repo]
 Sale 0 si cuadra; 1 con el detalle de las diferencias.
 """
+import argparse
 import json
 import pathlib
 import re
@@ -21,13 +22,23 @@ import sys
 
 
 def main() -> int:
-    raiz = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    ap = argparse.ArgumentParser(
+        prog="check-inventory-doc.py",
+        description="Comprueba que docs/hooks-inventario.md cuadra con api/api-v3.0.json.",
+        epilog="Sale 0 si cuadra; 1 con las diferencias; 2 si la ruta no existe o faltan los ficheros.",
+    )
+    ap.add_argument("raiz", nargs="?", default=".", help="ruta del repositorio (por defecto, el actual)")
+    args = ap.parse_args()
+    raiz = pathlib.Path(args.raiz)
+    if not raiz.is_dir():
+        print(f"ERROR: no existe el directorio {args.raiz}", file=sys.stderr)
+        return 2
     doc = raiz / "docs" / "hooks-inventario.md"
     api = raiz / "api" / "api-v3.0.json"
 
     if not doc.exists() or not api.exists():
-        print(f"ERROR: falta {doc} o {api}")
-        return 1
+        print(f"ERROR: falta {doc} o {api}", file=sys.stderr)
+        return 2
 
     datos = json.loads(api.read_text(encoding="utf-8"))
     texto = doc.read_text(encoding="utf-8")

@@ -6,11 +6,11 @@ El stack (`convoca-sonar` + `convoca-sonar-db`) está **detenido desde el 13/12/
 de JC. Los volúmenes de datos se conservan intactos.
 
 Motivo: el último análisis de los 12 proyectos es del **26/10/2026**. Desde entonces el único trabajo
-del motor eran las purgas de histórico diarias, y ocupaba 1,2 GiB de RAM en Cassiopeia. La puerta de
+del motor eran las purgas de histórico diarias, y ocupaba 1,2 GiB de RAM en Cassiopeia. La puerta de <!-- convoca-hygiene-ignore: documento operativo interno; Cassiopeia es el host de desarrollo, no un cliente -->
 calidad real es el **ratchet** de `.github/workflows/quality.yml` (PHPMD + gitleaks + semgrep), que sí
 corre en CI. Sonar queda como foto periódica, no como puerta.
 
-No se puede integrar en el CI de GitHub: escucha en `127.0.0.1:9000` de Cassiopeia y un runner alojado
+No se puede integrar en el CI de GitHub: escucha en `127.0.0.1:9000` de Cassiopeia y un runner alojado <!-- convoca-hygiene-ignore: documento operativo interno; Cassiopeia es el host de desarrollo, no un cliente -->
 no lo alcanza. Integrarlo exigiría exponerlo por túnel, que no compensa.
 
 Los contenedores tienen `restart: unless-stopped` y se pararon a mano, así que **no vuelven tras un

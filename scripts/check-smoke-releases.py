@@ -11,7 +11,7 @@ son de `https://bionas.tail765684.ts.net:3001/...` y `gh api` ya no los conoce. 
 `FORGEJO_TOKEN` o de `pass show nas/forgejo-api`; el certificado del host es autofirmado y la consulta se
 hace solo desde este host.
 
-Que comprueba, en cada repo con `.github/workflows/release.yml` (los siete plugins):
+Que comprueba, en cada repo con `release.yml` (en `.forgejo/workflows/` o `.github/workflows/`):
 
   1. Cual es el ultimo release publicado (`/repos/{owner}/{repo}/releases/latest`).
   2. A que commit apunta su tag (`/repos/{owner}/{repo}/tags/{tag}`).
@@ -217,10 +217,21 @@ def __smoke_ok(run: dict) -> bool:
     )
 
 
+# Forgejo ejecuta los workflows desde `.forgejo/workflows/`; los repos antiguos los tienen en
+# `.github/workflows/`. Mirar solo `.github` daba «no aplica» a convoca-enroll (health-check#76).
+DIRECTORIOS_WORKFLOW = (".forgejo", ".github")
+
+
+def tiene_release_yml(raiz: str) -> bool:
+    """¿El repo tiene release.yml en alguno de los directorios de workflows?"""
+    return any(os.path.exists(os.path.join(raiz, d, "workflows", WORKFLOW_RELEASE))
+               for d in DIRECTORIOS_WORKFLOW)
+
+
 def medir_repo(raiz: str) -> dict:
     """Arma la medida real de un repo con la API de Forgejo. La evaluacion es la misma que en --offline."""
     nombre = os.path.basename(raiz.rstrip("/"))
-    if not os.path.exists(os.path.join(raiz, ".github", "workflows", "release.yml")):
+    if not tiene_release_yml(raiz):
         return {"repo": nombre, "release_yml": False}
 
     host, or_ = owner_repo(raiz)
@@ -277,10 +288,25 @@ def repos_aplicables(directorio: str) -> list[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--repos", default=os.path.expanduser("~/repos"))
+    ap = argparse.ArgumentParser(
+        prog="check-smoke-releases.py",
+        description="Gate: el job de smoke del paquete publicado se ejecutó y está en verde para el "
+                    "último release de cada plugin.",
+        epilog="Consulta la API de Forgejo (FORGEJO_TOKEN o `pass show nas/forgejo-api`). Sale 0 si "
+               "todos los aplicables están en verde; 1 con los que no; 2 si --repos o --offline no existen.",
+    )
+    ap.add_argument("--repos", default=os.path.expanduser("~/repos"),
+                    help="carpeta que contiene los clones locales de los plugins (por defecto ~/repos)")
     ap.add_argument("--offline", default="", help="fixture JSON en vez de consultar la API de Forgejo")
     args = ap.parse_args()
+
+    if args.offline:
+        if not os.path.isfile(args.offline):
+            print(f"ERROR: no existe el fixture {args.offline}", file=sys.stderr)
+            return 2
+    elif not os.path.isdir(args.repos):
+        print(f"ERROR: no existe la carpeta de repos {args.repos}", file=sys.stderr)
+        return 2
 
     fallos = 0
     if args.offline:
