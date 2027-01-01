@@ -13,9 +13,19 @@ Que comprueba, en cada sitio:
      Solo se comparan los que estan instalados: un sitio que no lleva courses no es un fallo.
   2. En la tienda, los ficheros de la API de licencias dan el mismo md5 que `~/repos/convoca-license-api`.
      La API es copia literal del repo; si divergen, lo que cobra y activa no es lo que se prueba.
-  3. Ni plugins ni temas sirven artefactos de desarrollo: `.specify`, `.git`, `node_modules`, `tests/`,
-     `phpunit.xml`, `.quality`, `build/*.xml`, `auth.json`, `storageState.json`, `playwright-report`,
-     `test-results`. En un tema, ademas, `vendor/` (un tema no ejecuta composer).
+  3. Ni plugins ni temas sirven artefactos de desarrollo. La lista `ARTEFACTOS` es la misma que
+     convoca-release excluye del paquete (`HARD_EXCLUDES` y `CACHES_HERRAMIENTA` de `pack-plugin.py`,
+     #15/#31): `.specify`, `.git`, `node_modules`, `tests/`, `phpunit.xml`, `.quality`, `auth.json`,
+     `storageState.json`, `playwright-report`, `test-results`, `.code-review-graph`, `.phpunit.cache`,
+     `.phpunit.result.cache`, `.coverage-floor`, `.commitlintrc.json`, `cliff.toml`, `deploy/`,
+     `assets-wporg`, `Makefile`, `__pycache__`, `.fixture.json` y las caches de
+     herramienta (`.ruff_cache`, `.pytest_cache`, `.mypy_cache`, `.eslintcache`,
+     `.php-cs-fixer.cache`). En un tema, ademas, `vendor/` (un tema no ejecuta composer).
+     Criterio con `.htaccess` (que `pack-plugin.py` tambien excluye porque wordpress.org no
+     admite ficheros de servidor en el paquete): NO se marca. En un sitio real es endurecimiento
+     de Apache —los cuatro plugins lo llevan en `includes/` y akismet trae el suyo en su raiz—,
+     no un artefacto de desarrollo; marcarlo dejaria al guardian en rojo perpetuo por un fichero
+     de seguridad. Que lo desplegado no sea identico al paquete es otra medida, no esta.
 
 Lo que NO hace: empaquetar, desplegar ni arreglar. Mide y habla.
 
@@ -32,6 +42,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 
@@ -50,11 +61,27 @@ def rutas_sitios() -> tuple[str, ...]:
 # repos que son tema y su slug instalado
 TEMAS = {"convoca-theme": "convoca", "convoca-brand": "convoca-brand"}
 
-# artefactos que no viajan a un sitio real (skill convoca-ops: no llevar el taller al cliente)
+# caches de herramientas de desarrollo (misma lista que CACHES_HERRAMIENTA de convoca-release)
+CACHES_HERRAMIENTA = [
+    ".ruff_cache", ".pytest_cache", ".mypy_cache", ".eslintcache", ".php-cs-fixer.cache",
+]
+
+# artefactos que no viajan a un sitio real (skill convoca-ops: no llevar el taller al cliente).
+# La lista sigue a convoca-release #15/#31: lo que `pack-plugin.py` excluye del paquete
+# (HARD_EXCLUDES) y `podar-artefactos.sh` quita de lo ya desplegado (JUNK) tampoco puede estar
+# servido en un sitio. Esta constante es la unica fuente: el `find` de leer_sitio() se genera de aqui.
+# `.htaccess` NO va en la lista aunque HARD_EXCLUDES lo excluya: en un sitio real es endurecimiento
+# de Apache (los plugins Convoca lo llevan en includes/ y akismet en su raiz), no un artefacto de
+# desarrollo, y marcarlo dejaria el guardian en rojo perpetuo. Ver la cabecera del modulo.
 ARTEFACTOS = [
+    # sesiones de trabajo, pruebas y configuracion local
     ".specify", ".git", "node_modules", "tests", "phpunit.xml", ".quality",
     "auth.json", "storageState.json", "playwright-report", "test-results",
-]
+    # herramientas y artefactos internos (convoca-release #15 y #31)
+    ".code-review-graph", ".phpunit.cache", ".phpunit.result.cache", ".coverage-floor",
+    ".commitlintrc.json", "cliff.toml", "deploy", "assets-wporg", "Makefile",
+    "__pycache__", ".fixture.json",
+] + CACHES_HERRAMIENTA
 
 # la API de licencias es copia literal del repo: (ruta en el repo, ruta en el servidor)
 API_FICHEROS = [
@@ -197,10 +224,21 @@ def parsear_salida(salida: str):
     return _json("PLUGINS"), _json("TEMAS"), _rutas("ARTEFACTOS"), _rutas("VENDOR_TEMAS")
 
 
+def expresion_find_artefactos(nombres=None) -> str:
+    """Expresion `find` con la lista de artefactos: la de `ARTEFACTOS` si no se pasa otra.
+
+    El `find` de `leer_sitio()` se genera de aqui para que no haya dos listas que se separen
+    (la lista del guardian y la del `find` iban por su cuenta y se quedo con 10 nombres viejos).
+    """
+    nombres = ARTEFACTOS if nombres is None else nombres
+    return " -o ".join(f"-name {shlex.quote(n)}" for n in nombres)
+
+
 def leer_sitio(host: str, ruta: str, usuario: str):
     """Devuelve (plugins, temas, artefactos) del sitio. Lanza RuntimeError si no se puede leer."""
     # ojo: el entorno inyecta una funcion `sudo` que usa $__hermes_sudo_dir y revienta con `set -u`;
     # se quita antes de activar el modo estricto.
+    artefactos_expr = expresion_find_artefactos()
     script = f"""unset -f sudo 2>/dev/null || true
 set -uo pipefail
 P={ruta}
@@ -211,9 +249,7 @@ echo; echo "==TEMAS"
 sudo -n -u "$U" wp theme list --path="$P" --allow-root --format=json 2>/dev/null
 echo; echo "==ARTEFACTOS"
 sudo -n find "$P/wp-content/plugins" "$P/wp-content/themes" -maxdepth 3 \\
-  \\( -name .specify -o -name .git -o -name node_modules -o -name tests -o -name phpunit.xml \\
-     -o -name .quality -o -name auth.json -o -name storageState.json -o -name playwright-report \\
-     -o -name test-results \\) -print 2>/dev/null | head -40
+  \\( {artefactos_expr} \\) -print 2>/dev/null | head -40
 echo; echo "==VENDOR_TEMAS"
 sudo -n find "$P/wp-content/themes" -maxdepth 2 -type d -name vendor -print 2>/dev/null | head -10
 """

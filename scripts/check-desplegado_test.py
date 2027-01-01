@@ -13,6 +13,15 @@ Casos:
   3. aviso de wp-cli antes del JSON                                  → se ignora, todo parseado
   4. avisos PHP mezclados con rutas de artefactos                    → solo las rutas
   5. sin lista de plugins                                            → vacio (y el llamador lo grita)
+  6. artefactos de desarrollo: el `find` que el guardian manda por ssh tiene que encontrar los
+     nombres que convoca-release excluye del paquete (#15/#31) en plugins y en temas, y solo esos
+     (los `.htaccess` de endurecimiento de Apache no se marcan: criterio en la cabecera del guardian).
+
+Sobre el 6: el fallo era que la lista `ARTEFACTOS` y el `find` de `leer_sitio()` se habian quedado
+con 10 nombres viejos mientras convoca-release añadia `.code-review-graph`, `assets-wporg`, `deploy/`,
+`cliff.toml`, las caches de herramienta... y la demo servia `themes/convoca/cliff.toml` con el
+guardian diciendo `OK`. Por eso la prueba no mira la lista: captura el script que el guardian envia
+y ejecuta su `find` de verdad contra un arbol de mentira.
 
 Uso: python3 check-desplegado_test.py
 Sale 1 si algun caso no se comporta como dice el guardian.
@@ -23,6 +32,8 @@ import base64
 import importlib.util
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -177,9 +188,133 @@ def probar_api_por_configuracion() -> int:
     return fallos
 
 
+# Nombres que convoca-release excluye del paquete (HARD_EXCLUDES + CACHES_HERRAMIENTA de
+# pack-plugin.py y JUNK de scripts/podar-artefactos.sh, issues #15 y #31) y que el guardian tiene
+# que cazar si estan servidos.
+ARTEFACTOS_NUEVOS = (
+    ".code-review-graph",   # herramienta interna (convoca-release #31)
+    "assets-wporg",         # banners/iconos para wordpress.org (#31)
+    "deploy",               # configuracion de servidor (#31)
+    "cliff.toml",           # changelog de git-cliff (#15); hoy servido en themes/convoca
+    ".ruff_cache",          # caches de herramienta (CACHES_HERRAMIENTA, #15 ronda 3)
+    ".pytest_cache", ".mypy_cache", ".eslintcache", ".php-cs-fixer.cache",
+    ".phpunit.cache", ".phpunit.result.cache", ".coverage-floor", ".commitlintrc.json",
+    "Makefile", "__pycache__", ".fixture.json",
+)
+# los 10 que ya estaban: al ampliar la lista no se puede perder ninguno
+ARTEFACTOS_VIEJOS = (
+    ".specify", ".git", "node_modules", "tests", "phpunit.xml", ".quality",
+    "auth.json", "storageState.json", "playwright-report", "test-results",
+)
+# los que en un arbol real son directorio (find -name los caza igual, pero asi se prueba)
+DIRECTORIOS = {
+    ".git", "node_modules", "tests", ".quality", ".specify", "playwright-report", "test-results",
+    "deploy", "assets-wporg", "__pycache__",
+}
+# control negativo: ficheros legitimos que no se pueden marcar. Los `.htaccess` son endurecimiento
+# de Apache (los cuatro plugins lo llevan en includes/ y akismet en su raiz, medido en la demo el
+# 1/1/2027): pack-plugin.py los quita del paquete, pero servidos no son artefacto de desarrollo.
+LEGITIMOS = (
+    ("plugins", "convoca-core", "convoca-core.php"),
+    ("plugins", "convoca-core", "includes/ajustes.php"),
+    ("plugins", "convoca-core", "includes/.htaccess"),
+    ("plugins", "akismet", ".htaccess"),
+    ("themes", "convoca", "style.css"),
+    ("themes", "convoca", "functions.php"),
+)
+
+
+def script_que_envia_el_guardian() -> str:
+    """Captura el script que leer_sitio() manda por ssh, sin salir a la red."""
+    enviado = {}
+
+    class Resultado:
+        stdout = f"==PLUGINS\n{PLUGINS}\n==TEMAS\n{TEMAS}\n==ARTEFACTOS\n==VENDOR_TEMAS\n"
+        stderr = ""
+
+    def run_falso(*args, **kwargs):
+        enviado["script"] = kwargs.get("input", "")
+        return Resultado()
+
+    original = guardian.subprocess.run
+    guardian.subprocess.run = run_falso
+    try:
+        guardian.leer_sitio("servidor.example", "/ruta/al/wp", "http")
+    finally:
+        guardian.subprocess.run = original
+    return enviado.get("script", "")
+
+
+def find_de_artefactos(script: str, raiz: str) -> str:
+    """El `find` de la seccion ==ARTEFACTOS del script, apuntando a `raiz` y sin sudo."""
+    lineas = script.splitlines()
+    ini = next(i for i, l in enumerate(lineas) if '"==ARTEFACTOS"' in l)
+    fin = next(i for i, l in enumerate(lineas) if i > ini and '"==VENDOR_TEMAS"' in l)
+    bloque = "\n".join(lineas[ini + 1:fin])
+    return bloque.replace("sudo -n ", "").replace('"$P', f'"{raiz}')
+
+
+def probar_artefactos() -> int:
+    """El `find` real que manda el guardian, contra un arbol con los artefactos de #15/#31."""
+    script = script_que_envia_el_guardian()
+    if "==ARTEFACTOS" not in script:
+        print("FALLO no se pudo capturar el script que envia el guardian")
+        return 1
+
+    raiz = tempfile.mkdtemp(prefix="hc-artefactos-")
+    try:
+        wc = os.path.join(raiz, "wp-content")
+        esperados = set()
+
+        def crear(tipo: str, slug: str, nombre: str) -> None:
+            ruta = os.path.join(wc, tipo, slug, nombre)
+            if nombre in DIRECTORIOS:
+                os.makedirs(ruta, exist_ok=True)
+            else:
+                os.makedirs(os.path.dirname(ruta), exist_ok=True)
+                with open(ruta, "w", encoding="utf-8") as fh:
+                    fh.write("x\n")
+            esperados.add(os.path.relpath(ruta, raiz))
+
+        for nombre in ARTEFACTOS_NUEVOS:
+            if nombre == "cliff.toml":
+                crear("themes", "convoca", nombre)      # el caso real de la demo
+            elif nombre == ".php-cs-fixer.cache":
+                crear("themes", "convoca", nombre)      # las caches tambien en un tema
+            else:
+                crear("plugins", "convoca-core", nombre)
+        for nombre in ARTEFACTOS_VIEJOS:
+            crear("plugins", "convoca-enroll", nombre)
+        for tipo, slug, rel in LEGITIMOS:
+            ruta = os.path.join(wc, tipo, slug, rel)
+            os.makedirs(os.path.dirname(ruta), exist_ok=True)
+            with open(ruta, "w", encoding="utf-8") as fh:
+                fh.write("<?php // legitimo\n")
+
+        comando = find_de_artefactos(script, raiz)
+        r = subprocess.run(["bash", "-c", f"set -u\n{comando}"], capture_output=True, text=True)
+        encontrados = {os.path.relpath(l.strip(), raiz)
+                       for l in r.stdout.splitlines() if l.strip()}
+        faltan = sorted(esperados - encontrados)
+        sobran = sorted(encontrados - esperados)
+        bien = not faltan and not sobran
+        print(f"{'OK  ' if bien else 'FALLO'} artefactos de desarrollo en plugins y temas: "
+              f"{len(esperados & encontrados)} de {len(esperados)} cazados, "
+              f"{len(sobran)} legitimos marcados")
+        for ruta in faltan:
+            print(f"       no cazado: {ruta}")
+        for ruta in sobran:
+            print(f"       marcado sin serlo: {ruta}")
+        return 0 if bien else 1
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
 def main() -> int:
     fallos = 0
+    total = 0
     for nombre, salida, n_plugins, n_temas, n_artefactos in CASOS:
+        total += 1
         plugins, temas, artefactos, vendor = guardian.parsear_salida(salida)
         bien = (len(plugins) == n_plugins and len(temas) == n_temas
                 and len(artefactos) == n_artefactos and not vendor)
@@ -195,13 +330,17 @@ def main() -> int:
         fallos += 0 if bien else 1
 
     fallos += probar_config_privada()
+    total += 2
     fallos += probar_api_por_configuracion()
+    total += 2
+    fallos += probar_artefactos()
+    total += 1
 
     print()
     if fallos:
-        print(f"FALLAN {fallos} de {len(CASOS) + 4} casos.")
+        print(f"FALLAN {fallos} de {total} casos.")
         return 1
-    print(f"RESUMEN: {len(CASOS) + 4} casos, el parser no puede dar por bueno un sitio que no ha leido.")
+    print(f"RESUMEN: {total} casos, el parser no puede dar por bueno un sitio que no ha leido.")
     return 0
 
 

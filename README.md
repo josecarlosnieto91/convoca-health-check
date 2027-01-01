@@ -127,8 +127,8 @@ plugin no activo se saltan—: lo ejecutado de verdad lo dice el bloque `RESUMEN
 | `scripts/check-assets-vivos_test.py` | Contrato de recursos vivos | — |
 | `scripts/check-data-hygiene.py` | Ni nombres de clientes, ni dominios ajenos, ni correos sin permiso | `[raíz] [--also a,b]` |
 | `scripts/check-data-hygiene_test.py` | Contrato de higiene de datos | — |
-| `scripts/check-desplegado.py` | Lo desplegado coincide con lo publicado y sin artefactos | `[--sitios a,b] [--quiet]` |
-| `scripts/check-desplegado_test.py` | Contrato del parser y de la API de licencias | — |
+| `scripts/check-desplegado.py` | Lo desplegado coincide con lo publicado y sin artefactos de desarrollo | `[--sitios a,b] [--quiet]` |
+| `scripts/check-desplegado_test.py` | Contrato del parser, la API de licencias y los artefactos de desarrollo | — |
 | `scripts/check-pot-al-dia.py` | El `.pot` de cada repo está al día | `ruta-repo …` |
 | `scripts/check-pot-al-dia_test.py` | Contrato del `.pot` | — |
 | `scripts/check-smoke-releases.py` | El smoke del release está en verde para el último tag | `[--repos DIR] [--offline FICHERO]` |
