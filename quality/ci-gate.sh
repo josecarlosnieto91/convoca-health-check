@@ -87,9 +87,11 @@ fi
 
 # 5) PHPStan al nivel del CI: 0 errores nuevos
 CFG=""
-if [ -f "$REPO/.github/workflows/ci.yml" ]; then
-  CFG="$(grep -oE 'phpstan analyse[^#]*--configuration=[^[:space:]]+' "$REPO/.github/workflows/ci.yml" | head -1 | sed -E 's/.*--configuration=//' | tr -d '"'"'"'')"
-fi
+for CI_YML in "$REPO/.forgejo/workflows/ci.yml" "$REPO/.github/workflows/ci.yml"; do
+  [ -f "$CI_YML" ] || continue
+  CFG="$(grep -oE 'phpstan analyse[^#]*--configuration=[^[:space:]]+' "$CI_YML" | head -1 | sed -E 's/.*--configuration=//' | tr -d '"'"'"'')"
+  [ -n "$CFG" ] && break
+done
 [ -n "$CFG" ] && [ -f "$REPO/$CFG" ] || {
   for c in phpstan.neon phpstan.neon.dist phpstan.dist.neon dev-tools/phpstan.neon.dist; do
     [ -f "$REPO/$c" ] && { CFG="$c"; break; }

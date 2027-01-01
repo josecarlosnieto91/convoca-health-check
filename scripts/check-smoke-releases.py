@@ -11,7 +11,7 @@ son de `https://bionas.tail765684.ts.net:3001/...` y `gh api` ya no los conoce. 
 `FORGEJO_TOKEN` o de `pass show nas/forgejo-api`; el certificado del host es autofirmado y la consulta se
 hace solo desde este host.
 
-Que comprueba, en cada repo con `.github/workflows/release.yml` (los siete plugins):
+Que comprueba, en cada repo con `release.yml` (en `.forgejo/workflows/` o `.github/workflows/`):
 
   1. Cual es el ultimo release publicado (`/repos/{owner}/{repo}/releases/latest`).
   2. A que commit apunta su tag (`/repos/{owner}/{repo}/tags/{tag}`).
@@ -217,10 +217,21 @@ def __smoke_ok(run: dict) -> bool:
     )
 
 
+# Forgejo ejecuta los workflows desde `.forgejo/workflows/`; los repos antiguos los tienen en
+# `.github/workflows/`. Mirar solo `.github` daba «no aplica» a convoca-enroll (health-check#76).
+DIRECTORIOS_WORKFLOW = (".forgejo", ".github")
+
+
+def tiene_release_yml(raiz: str) -> bool:
+    """¿El repo tiene release.yml en alguno de los directorios de workflows?"""
+    return any(os.path.exists(os.path.join(raiz, d, "workflows", WORKFLOW_RELEASE))
+               for d in DIRECTORIOS_WORKFLOW)
+
+
 def medir_repo(raiz: str) -> dict:
     """Arma la medida real de un repo con la API de Forgejo. La evaluacion es la misma que en --offline."""
     nombre = os.path.basename(raiz.rstrip("/"))
-    if not os.path.exists(os.path.join(raiz, ".github", "workflows", "release.yml")):
+    if not tiene_release_yml(raiz):
         return {"repo": nombre, "release_yml": False}
 
     host, or_ = owner_repo(raiz)
