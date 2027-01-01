@@ -97,12 +97,16 @@ final class EmpaquetadoTest extends TestCase {
 	}
 
 	/**
-	 * El workflow usa el empaquetador canónico y valida antes de subir.
+	 * El workflow empaqueta con la receta inline (el empaquetador externo es privado y el
+	 * runner no lo puede clonar) y valida antes de subir.
 	 */
-	public function test_el_workflow_usa_un_solo_empaquetador(): void {
+	public function test_el_workflow_empaqueta_inline_y_valida(): void {
 		$wf = (string) file_get_contents( dirname( __DIR__, 2 ) . '/.forgejo/workflows/release.yml' );
-		$this->assertStringContainsString( 'packager/pack-plugin.py', $wf );
+		$this->assertStringContainsString( 'composer install --no-dev', $wf, 'vendor de producción' );
+		$this->assertStringContainsString( 'git -C "$SLUG" archive HEAD', $wf, 'árbol de HEAD, no del directorio de trabajo' );
+		$this->assertStringContainsString( 'rsync -a --exclude-from="$OUT/excluir.txt"', $wf, '.distignore' );
 		$this->assertStringContainsString( 'validate-release-zip.py', $wf );
+		$this->assertStringNotContainsString( 'convoca-release.git', $wf, 'el empaquetador privado no se clona desde el runner' );
 		$this->assertStringNotContainsString( 'build-release.sh', $wf, 'no puede quedar el empaquetador antiguo' );
 	}
 }

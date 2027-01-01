@@ -131,17 +131,19 @@ jobs:
         repo: [convoca-core, convoca-members, convoca-enroll, convoca-gateway, convoca-shifts, convoca-publisher, convoca-assistant, convoca-theme]
     steps:
       # Forgejo: checkout de otro repo con el token del job da 404; git clone público sí.
-      - name: Clonar plugin, scripts y empaquetador
+      # El empaquetador externo (`convoca-release`) es un repo PRIVADO: desde el runner no se
+      # puede clonar sin credenciales (run 56: `fatal: could not read Username`), así que el
+      # paquete se construye con la receta inline de `release-plugin.yml` (público): git archive
+      # de HEAD → composer --no-dev → rsync con `.distignore` y exclusiones duras → zip → validar.
+      - name: Clonar plugin y scripts
         env:
           SLUG: ${{ matrix.repo }}
         run: |
           set -euo pipefail
-          # El directorio lleva el nombre del slug: pack-plugin.py deriva el slug de
-          # os.path.basename(repo) y busca <slug>*.php. Con el directorio llamado `src` el
-          # slug era `src` y no encontraba src*.php (los 8 build del run 591 murieron así).
+          # El directorio lleva el nombre del slug: el ZIP y las comprobaciones de versión y de
+          # vendor/ se apoyan en `<slug>/...` dentro del paquete.
           git clone -q --depth 1 "https://bionas.tail765684.ts.net:3001/josecnr91/$SLUG.git" "$SLUG"
           git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-health-check.git qa
-          git clone -q --depth 1 https://bionas.tail765684.ts.net:3001/josecnr91/convoca-release.git packager
 
       - name: Setup PHP + Composer
         uses: shivammathur/setup-php@v2
@@ -152,39 +154,91 @@ jobs:
           # se quedaba sin vendor/bin/phpunit (exit 127).
           php-version: '8.4'
           extensions: mbstring, intl, gd, iconv, zip
-          tools: composer
+          tools: composer:v2
 
-      - name: Empaquetar con convoca-release
+      - name: Empaquetar (receta inline, sin convoca-release)
         env:
           SLUG: ${{ matrix.repo }}
+          SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ "$SLUG" = "convoca-theme" ]; then
-            # convoca-theme es un tema FSE (style.css + functions.php; no tiene convoca-theme.php):
-            # pack-plugin.py solo empaqueta plugins (busca <slug>*.php) y con un tema falla siempre.
-            # Receta de tema de convoca-release/scripts/convoca-paquetes.sh: `git archive` del HEAD,
-            # `rsync --exclude-from=.distignore` como única fuente de exclusiones, versión de
-            # style.css y ZIP con el directorio del tema en la raíz (como lo espera WordPress).
-            TEMA="$(mktemp -d)"
-            mkdir -p "$TEMA/src" "$TEMA/out/$SLUG"
-            git -C "$SLUG" archive HEAD | tar -x -C "$TEMA/src"
-            # La imagen del runner (act-22.04) trae zip pero no rsync: se instala si falta,
-            # igual que en release-plugin.yml.
-            command -v rsync >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq rsync)
-            ( cd "$SLUG" && rsync -a --exclude-from=.distignore "$TEMA/src/" "$TEMA/out/$SLUG/" )
-            version="$(grep -m1 -oE '^Version: *[0-9.]+' "$TEMA/out/$SLUG/style.css" | grep -oE '[0-9.]+' || true)"
-            [ -n "$version" ] || { echo "::error::no se encontró Version: en $SLUG/style.css"; exit 1; }
-            echo "$SLUG: versión $version"
-            ( cd "$TEMA/out" && zip -qr "$TEMA/$SLUG.zip" "$SLUG" )
-            mkdir -p dist
-            mv "$TEMA/$SLUG.zip" "dist/$SLUG.zip"
-          else
-            python3 packager/pack-plugin.py "$SLUG" --out-dir dist
-            f=$(ls dist/*-wporg.zip | head -1)
-            mv "$f" "dist/$SLUG.zip"
+          TRABAJO="$(mktemp -d)"
+          OUT="$(mktemp -d)"
+          mkdir -p "$OUT/$SLUG" dist
+
+          # 1. Árbol de HEAD (no del directorio de trabajo).
+          git -C "$SLUG" archive HEAD | tar -x -C "$TRABAJO"
+
+          # 2. `vendor/` de PRODUCCIÓN: wp.org no ejecuta composer. El tema FSE no lleva vendor
+          #    (misma receta que el bloque del tema de convoca-paquetes.sh).
+          if [ -f "$TRABAJO/composer.json" ] && [ "$SLUG" != "convoca-theme" ]; then
+            ( cd "$TRABAJO" && composer install --no-dev --no-interaction --prefer-dist \
+                --no-progress --optimize-autoloader --ignore-platform-req=ext-iconv )
           fi
+
+          # 3. `.distignore` del repo como fuente de exclusiones. En los plugins se quitan sus
+          #    patrones de `vendor` (`vendor/`, `vendor/*`): el vendor de producción se acaba de
+          #    regenerar y tiene que viajar (wp.org no corre composer). El tema los conserva.
+          : > "$OUT/excluir.txt"
+          if [ -f "$TRABAJO/.distignore" ]; then
+            grep -vE '^[[:space:]]*#' "$TRABAJO/.distignore" \
+              | grep -vE '^[[:space:]]*$' > "$OUT/excluir.txt" || true
+            if [ "$SLUG" != "convoca-theme" ]; then
+              grep -vE '^[[:space:]]*/?vendor(/\*?)?/?[[:space:]]*$' "$OUT/excluir.txt" \
+                > "$OUT/excluir.sin-vendor.txt" || true
+              mv "$OUT/excluir.sin-vendor.txt" "$OUT/excluir.txt"
+            fi
+          fi
+
+          # 4. Copia limpia: `.distignore` + exclusiones duras (las de pack-plugin.py, para que
+          #    `assets-wporg/`, `deploy/`, las cachés y los artefactos de pruebas no viajen).
+          #    La imagen del runner (act-22.04) trae zip pero no rsync: se instala si falta,
+          #    igual que en release-plugin.yml.
+          command -v rsync >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq rsync)
+          rsync -a --exclude-from="$OUT/excluir.txt" \
+            --include='.env.example' --include='.env.dist' \
+            --exclude='.git' --exclude='.github' --exclude='.svn' --exclude='node_modules' \
+            --exclude='.DS_Store' --exclude='.distignore' --exclude='.htaccess' \
+            --exclude='auth.json' --exclude='storageState.json' --exclude='.fixture.json' \
+            --exclude='playwright-report' --exclude='test-results' \
+            --exclude='.phpunit.result.cache' --exclude='__pycache__' \
+            --exclude='.code-review-graph' --exclude='.phpunit.cache' --exclude='.coverage-floor' \
+            --exclude='.commitlintrc.json' --exclude='cliff.toml' --exclude='deploy' \
+            --exclude='assets-wporg' --exclude='Makefile' \
+            --exclude='.ruff_cache' --exclude='.pytest_cache' --exclude='.mypy_cache' \
+            --exclude='.eslintcache' --exclude='.php-cs-fixer.cache' \
+            --exclude='.env' --exclude='.env.*' --exclude='*.pem' --exclude='*.key' \
+            "$TRABAJO"/ "$OUT/$SLUG"/
+
+          # 5. ZIP con el directorio del slug en la raíz (como lo espera WordPress).
+          ( cd "$OUT" && zip -qr "$SLUG.zip" "$SLUG" )
+          mv "$OUT/$SLUG.zip" "dist/$SLUG.zip"
+
+          # 6. Verificación local antes de publicar: mismo validador que release-plugin.yml.
           python3 qa/scripts/validate-release-zip.py "dist/$SLUG.zip"
-          printf '%s\n' "${{ github.sha }}" > "dist/$SLUG.commit"
+
+          # 7. Versión del paquete: cabecera del plugin o `style.css` del tema.
+          if [ "$SLUG" = "convoca-theme" ]; then
+            version="$(grep -m1 -oE '^Version: *[0-9.]+' "$OUT/$SLUG/style.css" | grep -oE '[0-9.]+' || true)"
+          else
+            version="$(grep -m1 -E '^[[:space:]]*\*?[[:space:]]*Version:' "$OUT/$SLUG/$SLUG.php" \
+              | sed 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')"
+          fi
+          [ -n "$version" ] || { echo "::error::no se encontró la versión del paquete en $SLUG"; exit 1; }
+          echo "$SLUG: versión $version"
+
+          # 8. Un plugin que carga por PSR-4 tiene que llevar su vendor/ de producción (si no,
+          #    se instala sin ninguna clase propia: convoca-release#4).
+          if [ "$SLUG" != "convoca-theme" ] && grep -q '"psr-4"' "$TRABAJO/composer.json" 2>/dev/null; then
+            # Sin tubería a `grep -q`: cierra al primer acierto, `unzip` muere con SIGPIPE (141).
+            unzip -l "dist/$SLUG.zip" > "$OUT/lista.txt"
+            if ! grep -q "$SLUG/vendor/autoload.php" "$OUT/lista.txt"; then
+              echo "::error::el paquete carga por PSR-4 y NO lleva vendor/autoload.php"
+              exit 1
+            fi
+          fi
+
+          printf '%s\n' "$SHA" > "dist/$SLUG.commit"
 
       - name: Upload ZIP
         uses: actions/upload-artifact@v4
@@ -286,7 +340,7 @@ jobs:
             200) curl -sSf -H "Authorization: token $TK" \
                    "$API_URL/repos/$REPO/releases/tags/$TAG" -o "$DEST/release.json" ;;
             404) curl -sSf -X POST -H "Authorization: token $TK" -H 'Content-Type: application/json' \
-                   -d "{\"tag_name\":\"$TAG\",\"name\":\"Convoca $TAG\",\"body\":\"Release generada por el pipeline de distribución. Empaquetado con convoca-release/pack-plugin.py y validado antes de publicar. Cada ZIP lleva su .commit con el SHA del plugin; los ZIPs están listos para WordPress.org (< 10 MB).\"}" \
+                   -d "{\"tag_name\":\"$TAG\",\"name\":\"Convoca $TAG\",\"body\":\"Release generada por el pipeline de distribución. Empaquetado con la receta de release-plugin.yml (git archive de HEAD, composer --no-dev y rsync con .distignore) y validado antes de publicar. Cada ZIP lleva su .commit con el SHA del plugin; los ZIPs están listos para WordPress.org (< 10 MB).\"}" \
                    "$API_URL/repos/$REPO/releases" -o "$DEST/release.json" ;;
             *)   echo "::error::la API de Forgejo respondió $code al buscar el release $TAG"; exit 1 ;;
           esac
