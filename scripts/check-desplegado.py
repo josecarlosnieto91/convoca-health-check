@@ -39,10 +39,13 @@ import sys
 # Se leen de configuración privada: variable CONVOCA_DESPLEGADO_SITIOS (JSON nombre -> [host, ruta, usuario]),
 # fichero apuntado por CONVOCA_DESPLEGADO_SITIOS_FILE, ../convoca-dev/desplegado-sitios.json
 # o ~/.convoca/desplegado-sitios.json.
-RUTAS_SITIOS = (
-    os.path.join("..", "convoca-dev", "desplegado-sitios.json"),
-    os.path.join(os.path.expanduser("~"), ".convoca", "desplegado-sitios.json"),
-)
+# Se resuelven DENTRO de cargar_sitios() y no al importar: expanduser("~") al importar fijaba el HOME del
+# proceso y el test no podía aislar el entorno (health-check#75).
+def rutas_sitios() -> tuple[str, ...]:
+    return (
+        os.path.join("..", "convoca-dev", "desplegado-sitios.json"),
+        os.path.join(os.path.expanduser("~"), ".convoca", "desplegado-sitios.json"),
+    )
 
 # repos que son tema y su slug instalado
 TEMAS = {"convoca-theme": "convoca", "convoca-brand": "convoca-brand"}
@@ -106,10 +109,12 @@ def cargar_sitios(raiz: str = ".") -> dict[str, tuple[str, str, str]]:
             raise RuntimeError(f"CONVOCA_DESPLEGADO_SITIOS_FILE no existe: {ruta_env}")
         return _leer_sitios_de(ruta_env)
 
-    for relativa in RUTAS_SITIOS:
-        for candidata in (os.path.join(raiz, relativa), relativa):
-            if os.path.isfile(candidata):
-                return _leer_sitios_de(candidata)
+    for relativa in rutas_sitios():
+        # Solo relativa a la raíz que se está revisando: la ruta relativa `../convoca-dev/...` contra el
+        # cwd hacía que el resultado dependiera de desde dónde se lanzara el guardián (health-check#75).
+        candidata = os.path.join(raiz, relativa)
+        if os.path.isfile(candidata):
+            return _leer_sitios_de(candidata)
     return {}
 
 

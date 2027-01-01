@@ -88,7 +88,12 @@ def probar_config_privada() -> int:
         for k in entorno_previo:
             os.environ.pop(k, None)
         os.environ["HOME"] = tempfile.mkdtemp()
-        vacios = guardian.cargar_sitios(tempfile.mkdtemp()) if hasattr(guardian, "cargar_sitios") else None
+        cwd_previo = os.getcwd()
+        os.chdir("/")
+        try:
+            vacios = guardian.cargar_sitios(tempfile.mkdtemp()) if hasattr(guardian, "cargar_sitios") else None
+        finally:
+            os.chdir(cwd_previo)
         configurados = None
         if hasattr(guardian, "cargar_sitios"):
             os.environ["CONVOCA_DESPLEGADO_SITIOS"] = json.dumps(
