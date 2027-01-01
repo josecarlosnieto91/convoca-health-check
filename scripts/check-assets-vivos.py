@@ -99,6 +99,11 @@ def main() -> int:
                               "ningún PHP del plugin lo menciona"))
 
     print(f"   recursos revisados: {revisados}")
+    if revisados == 0:
+        # Un verde vacío no mide nada: sin ningún repo esperado bajo la raíz se avisa y sale ≠ 0
+        # (health-check#92).
+        print("   AVISO: 0 recursos revisados — ¿es la raíz correcta? No hay ningún repo de plugins en esa carpeta.")
+        return 2
     if not hallazgos:
         print("   OK: todos los recursos que viajan los carga alguien.")
         return 0

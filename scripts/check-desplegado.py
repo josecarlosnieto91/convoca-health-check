@@ -226,7 +226,7 @@ sudo -n find "$P/wp-content/themes" -maxdepth 2 -type d -name vendor -print 2>/d
         raise RuntimeError(f"tiempo agotado leyendo {host}") from exc
     salida = r.stdout
     if "==PLUGINS" not in salida:
-        raise RuntimeError(f"{host}: sin respuesta util ({r.stderr.strip()[:120] or 'vacio'})")
+        raise RuntimeError(f"{host}: sin respuesta útil ({r.stderr.strip()[:120] or 'vacío'})")
 
     plugins, temas, artefactos, vendor_temas = parsear_salida(salida)
     if not plugins:
@@ -289,7 +289,7 @@ def main() -> int:
 
     for nombre in nombres:
         if nombre not in sitios:
-            fallos.append(f"FALLO {nombre}: sitio desconocido (validos: {', '.join(sitios) or 'ninguno'})")
+            fallos.append(f"FALLO {nombre}: sitio desconocido (válidos: {', '.join(sitios) or 'ninguno'})")
             continue
         host, ruta, usuario = sitios[nombre]
         try:

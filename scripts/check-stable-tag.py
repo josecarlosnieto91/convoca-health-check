@@ -11,7 +11,7 @@ Que comprueba, y por que asi:
 
   1. La version del repo: la cabecera del fichero principal del plugin (`Version:` en el que declara
      `Plugin Name:`) o, si es un tema, `Version:` de `style.css`. Es la misma vara que usa
-     check-pot-al-dia.py: buscar el fichero y no la posicion.
+     check-pot-al-dia.py: buscar el fichero y no la posición.
 
   2. El `Stable tag:` del readme.txt.
 
