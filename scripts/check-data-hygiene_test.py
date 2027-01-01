@@ -139,6 +139,31 @@ class GuardianDeHigieneTest(unittest.TestCase):
         self.assertEqual(0, codigo, salida)
         self.assertIn("OK:", salida)
 
+    def test_un_md_se_caza_y_con_marca_se_exenta(self) -> None:
+        # health-check#83: docs/ y los .md entran en el barrido.
+        os.makedirs(Path(self.dir) / "docs")
+        self.escribir(os.path.join("docs", "guia.md"), "El alias convoca_theme_acme_url se publica aquí.\n")
+
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+
+        self.assertEqual(2, codigo, salida)
+        self.assertIn("guia.md", salida)
+
+        self.escribir(
+            os.path.join("docs", "guia.md"),
+            "El alias convoca_theme_acme_url se publica aquí. <!-- convoca-hygiene-ignore: alias publicado -->\n",
+        )
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+        self.assertEqual(0, codigo, salida)
+
+    def test_el_changelog_queda_fuera(self) -> None:
+        # Historial de versiones pasadas: se excluye por nombre (health-check#83).
+        self.escribir("CHANGELOG.md", "- 2.0.0: migración desde el sitio acme.\n")
+
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+
+        self.assertEqual(0, codigo, salida)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

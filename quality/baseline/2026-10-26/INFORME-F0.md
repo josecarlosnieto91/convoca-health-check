@@ -94,5 +94,5 @@ gitleaks y Semgrep cubren sin ruido, Aikido no compensa una cuenta y 10 repos de
 
 ## Siguiente
 
-F1: SonarQube Community Build en Cassiopeia (podman, Postgres, digest fijo, token en `pass`) y los 11
+F1: SonarQube Community Build en Cassiopeia (podman, Postgres, digest fijo, token en `pass`) y los 11 <!-- convoca-hygiene-ignore: informe operativo interno; Cassiopeia es el host de desarrollo, no un cliente -->
 proyectos con la cobertura del clover cuando exista.
