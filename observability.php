@@ -3,7 +3,7 @@
  * Convoca Observability — Panel de estado en vivo.
  *
  * Consolida el estado de producción:
- *   - Cron programados (26 eventos)
+ *   - Cron programados (eventos `convoca*`)
  *   - Licencias (License_Manager)
  *   - Logs por nivel (Logger::get_stats)
  *   - Memoria PHP
@@ -12,6 +12,7 @@
  *
  * Uso:
  *   wp eval-file observability.php --path=/ruta/al/wp
+ *   CONVOCA_OBS_LOCAL=1 wp eval-file observability.php --path=/ruta/al/wp   (modo local)
  * Exit 0 = OK, 1 = hay errores críticos (para CI).
  *
  * Cada sección es una FUNCIÓN que devuelve cuántos problemas ha encontrado; el MAIN solo las suma y pinta el
@@ -52,6 +53,31 @@ function human_readable_diff( $seconds ) {
  */
 function hco_texto( $texto ) {
 	return (string) preg_replace( '/[\x00-\x08\x0A\x0B\x0C\x0D\x0E-\x1F\x7F]/', '', (string) $texto );
+}
+
+/**
+ * ¿Modo local? `CONVOCA_OBS_LOCAL=1` (o `--local` en argv) reescribe la dirección como la batería.
+ *
+ * @return bool
+ */
+function hco_es_local(): bool {
+	return getenv( 'CONVOCA_OBS_LOCAL' ) === '1'
+		|| in_array( '--local', $_SERVER['argv'] ?? array(), true );
+}
+
+/**
+ * La misma reescritura de URL que health-check.php en modo local: el contenedor escucha en el 80.
+ *
+ * @param string $url URL.
+ * @return string
+ */
+function hco_reescribe_direccion( $url ) {
+	return str_replace( 'localhost:8080', 'localhost', (string) $url );
+}
+
+if ( hco_es_local() ) {
+	add_filter( 'home_url', 'hco_reescribe_direccion' );
+	add_filter( 'site_url', 'hco_reescribe_direccion' );
 }
 
 /**
@@ -99,21 +125,25 @@ function hco_cron(): int {
 
 	foreach ( $convoca_events as $ev ) {
 		$delta = (int) $ev['delta'];
+		$nota  = '';
 
 		if ( $ev['unico'] && $delta < -3600 ) {
 			// Un único que debería haber corrido hace más de una hora y sigue en la lista.
-			$status = '❌ ÚNICO PERDIDO';
+			$status = 'FALLO';
+			$nota   = 'ÚNICO PERDIDO';
 			++$fails;
 		} elseif ( $delta < -3600 ) {
-			$status = '⚠️ ATRASADO';
+			$status = 'FALLO';
+			$nota   = 'ATRASADO';
 			++$fails;
 		} elseif ( $delta < 0 ) {
-			$status = '⚠️ retraso';
+			$status = 'AVISO';
+			$nota   = 'RETRASO';
 		} else {
 			$status = 'OK';
 		}
 
-		printf( "  [%s] %-42s next=%s\n", $status, hco_texto( $ev['hook'] ), human_readable_diff( $delta ) );
+		printf( "  [%s] %s%-42s next=%s\n", $status, '' !== $nota ? $nota . ' ' : '', hco_texto( $ev['hook'] ), human_readable_diff( $delta ) );
 	}
 
 	echo '  Total eventos cron Convoca: ' . count( $convoca_events ) . "\n";
@@ -180,8 +210,8 @@ function hco_logs(): int {
 
 	foreach ( (array) ( $stats['by_level'] ?? array() ) as $level => $count ) {
 		$nivel = hco_texto( $level );
-		$mark  = 'error' === $nivel ? '⚠️' : '';
-		echo "  {$mark} {$nivel}: " . (int) $count . "\n";
+		$mark  = 'error' === $nivel ? '[FALLO] ' : '';
+		echo "  {$mark}{$nivel}: " . (int) $count . "\n";
 
 		if ( 'error' === $nivel && (int) $count > 0 ) {
 			++$fails;
@@ -268,7 +298,7 @@ function hco_errores(): int {
 	$debug_log = ( defined( 'WP_CONTENT_DIR' ) ? WP_CONTENT_DIR : '' ) . '/debug.log';
 
 	if ( ! file_exists( $debug_log ) || filesize( $debug_log ) <= 0 ) {
-		echo "  debug.log: vacío o no existe ✅\n";
+		echo "  debug.log: vacío o no existe [OK]\n";
 		return 0;
 	}
 
@@ -302,19 +332,19 @@ function hco_errores(): int {
 
 	// Un fatal reciente es un problema, sin matices: la petición murió.
 	if ( $fatales > 0 ) {
-		echo "  ⚠️ {$fatales} error(es) fatal(es) en la cola del log\n";
+		echo "  [FALLO] {$fatales} error(es) fatal(es) en la cola del log\n";
 		$fails = 1;
 	}
 
 	// Los avisos cuentan, pero con umbral: un `Deprecated` suelto de un plugin de terceros no puede
 	// poner el sitio en rojo, y cinco en las últimas líneas sí dicen que algo está roto.
 	if ( $avisos >= 5 ) {
-		echo "  ⚠️ {$avisos} avisos en la cola del log\n";
+		echo "  [FALLO] {$avisos} avisos en la cola del log\n";
 		$fails = 1;
 	}
 
 	if ( $size_mb > 10 ) {
-		echo "  ⚠️ debug.log supera 10 MB ({$size_mb} MB)\n";
+		echo "  [AVISO] debug.log supera 10 MB ({$size_mb} MB)\n";
 		$fails = 1;
 	}
 
@@ -344,10 +374,10 @@ function hco_rest(): int {
 		$ms    = round( ( microtime( true ) - $start ) * 1000 );
 
 		// Un fallo de transporte no es «HTTP 0»: es que no hubo respuesta (health-check#57). Antes se
-		// pintaba un ⚠️ y **no** contaba como fallo, así que un endpoint inalcanzable dejaba la
+		// pintaba un aviso y **no** contaba como fallo, así que un endpoint inalcanzable dejaba la
 		// comprobación en verde.
 		if ( is_wp_error( $r ) ) {
-			printf( "  [❌] %-8s sin respuesta: %s  %d ms\n", hco_texto( $rt[0] ), hco_texto( $r->get_error_message() ), $ms );
+			printf( "  [FALLO] %-8s sin respuesta: %s  %d ms\n", hco_texto( $rt[0] ), hco_texto( $r->get_error_message() ), $ms );
 			++$fails;
 			continue;
 		}
@@ -368,14 +398,14 @@ function hco_rest(): int {
 
 		$detalle = $protegido_de_verdad ? ' (protegido)' : '';
 
-		printf( "  [%s] %-8s HTTP %s%s  %d ms\n", $ok ? 'OK' : '❌', hco_texto( $rt[0] ), $code, $detalle, $ms );
+		printf( "  [%s] %-8s HTTP %s%s  %d ms\n", $ok ? 'OK' : 'FALLO', hco_texto( $rt[0] ), $code, $detalle, $ms );
 
 		if ( ! $ok ) {
 			++$fails;
 		}
 
 		if ( $ms > 2000 ) {
-			echo "  ⚠️  Respuesta lenta (>2s)\n";
+			echo "  [AVISO] Respuesta lenta (>2s)\n";
 			++$fails;
 		}
 	}

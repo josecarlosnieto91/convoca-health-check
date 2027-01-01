@@ -147,7 +147,7 @@ final class ObservabilidadTest extends TestCase {
 		$salida    = (string) ob_get_clean();
 
 		$this->assertSame( 0, $problemas, 'dos minutos de retraso es normal' );
-		$this->assertStringContainsString( 'retraso', $salida );
+		$this->assertStringContainsString( '[AVISO] RETRASO', $salida );
 	}
 
 	/**
@@ -196,7 +196,7 @@ final class ObservabilidadTest extends TestCase {
 
 		$this->assertSame( 1, $problemas, 'un solo error ya cuenta' );
 		$this->assertStringContainsString( 'Total logs: 12', $salida );
-		$this->assertStringContainsString( '⚠️ error: 1', $salida );
+		$this->assertStringContainsString( '[FALLO] error: 1', $salida );
 		$this->assertStringContainsString( 'Tamaño tabla: 34 KB', $salida );
 		$this->assertStringContainsString( 'Enroll: 5', $salida, 'los contextos ayudan a distinguir pruebas de producción' );
 	}
@@ -402,6 +402,54 @@ final class ObservabilidadTest extends TestCase {
 
 
 	/**
+	 * El modo local se activa con CONVOCA_OBS_LOCAL=1 y reescribe la dirección como la batería (health-check#90).
+	 */
+	public function test_modo_local_por_entorno_y_reescritura(): void {
+		$previo = getenv( 'CONVOCA_OBS_LOCAL' );
+		putenv( 'CONVOCA_OBS_LOCAL=1' );
+		try {
+			$this->assertTrue( hco_es_local() );
+		} finally {
+			if ( false === $previo ) {
+				putenv( 'CONVOCA_OBS_LOCAL' );
+			} else {
+				putenv( 'CONVOCA_OBS_LOCAL=' . $previo );
+			}
+		}
+		$this->assertSame(
+			'http://localhost/wp-json/convoca-enroll/v1/actividades',
+			hco_reescribe_direccion( 'http://localhost:8080/wp-json/convoca-enroll/v1/actividades' )
+		);
+	}
+
+	/**
+	 * El docstring ya no clava un número de eventos cron, y los estados llevan palabra (health-check#90).
+	 */
+	public function test_docstring_y_veredictos_con_palabra(): void {
+		$fuente = (string) file_get_contents( dirname( __DIR__, 2 ) . '/observability.php' );
+
+		$this->assertStringNotContainsString( '26 eventos', $fuente );
+		$this->assertStringNotContainsString( '❌', $fuente );
+		$this->assertStringNotContainsString( '⚠️', $fuente );
+		$this->assertStringNotContainsString( '✅', $fuente );
+	}
+
+	/**
+	 * Un error de transporte REST se pinta con [FALLO] y el motivo.
+	 */
+	public function test_rest_sin_respuesta_lleva_palabra_de_estado(): void {
+		$GLOBALS['hc_test']['respuesta_http'] = new \WP_Error( 'http_request_failed', 'cURL error 7' );
+
+		ob_start();
+		$problemas = hco_rest();
+		$salida    = (string) ob_get_clean();
+
+		$this->assertGreaterThan( 0, $problemas );
+		$this->assertStringContainsString( '[FALLO]', $salida );
+		$this->assertStringContainsString( 'sin respuesta: cURL error 7', $salida );
+	}
+
+	/**
 	 * Los endpoints se miden y un 401 **con cuerpo REST** cuenta como vivo (health-check#57).
 	 *
 	 * Un 401 de WordPress REST viene con `Content-Type: application/json` y un `code`
@@ -441,7 +489,7 @@ final class ObservabilidadTest extends TestCase {
 		$salida    = (string) ob_get_clean();
 
 		$this->assertGreaterThan( 0, $problemas, 'un 401 sin cuerpo REST es un fallo' );
-		$this->assertStringContainsString( '[❌]', $salida );
+		$this->assertStringContainsString( '[FALLO]', $salida );
 	}
 
 	/**
@@ -455,7 +503,7 @@ final class ObservabilidadTest extends TestCase {
 		$salida    = (string) ob_get_clean();
 
 		$this->assertStringContainsString( 'HTTP 500', $salida );
-		$this->assertStringContainsString( '[❌]', $salida );
+		$this->assertStringContainsString( '[FALLO]', $salida );
 		$this->assertGreaterThan( 0, $problemas, 'un 500 tiene que contar como fallo' );
 		$this->assertSame( 10, $GLOBALS['hc_test']['http'][0]['args']['timeout'] );
 	}
