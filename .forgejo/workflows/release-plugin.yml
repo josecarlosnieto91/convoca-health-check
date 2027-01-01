@@ -92,7 +92,7 @@ jobs:
           # 3. `.distignore` del repo, salvo `vendor/` (el filtro protegería justo lo que hace falta).
           if [ -f "$TRABAJO/.distignore" ]; then
             grep -vE '^[[:space:]]*#' "$TRABAJO/.distignore" \
-              | grep -vE '^[[:space:]]*/?vendor/?[[:space:]]*$' \
+              | grep -vE '^[[:space:]]*/?vendor(/\*)?/?[[:space:]]*$' \
               | grep -vE '^[[:space:]]*$' > "$OUT/excluir.txt" || true
           else
             : > "$OUT/excluir.txt"
