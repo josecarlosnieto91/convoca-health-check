@@ -14,12 +14,22 @@ test.describe('Convoca E2E — funcionalidades públicas', () => {
     await expect(page).toHaveTitle(/Convoca Demo/);
   });
 
-  test('Página de actividades lista actividades', async ({ page }) => {
+  test('Página de actividades lista actividades o declara que no hay', async ({ page }) => {
     const resp = await page.goto(BASE + '/actividades/', { waitUntil: 'networkidle' });
     expect(resp.status()).toBe(200);
-    // Algún elemento de actividad (título, tarjeta, fecha)
-    const hasActivity = await page.locator('article, .convoca-card, [class*="actividad"], h2, h3').count();
-    expect(hasActivity).toBeGreaterThan(0);
+    // El archivo debe pintar la consulta de actividades: tarjetas o, si no hay publicadas,
+    // el bloque explícito de «sin resultados». Un titular cualquiera no basta (#78).
+    const consulta = page.locator('.wp-block-query');
+    await expect(consulta).toHaveCount(1);
+    const tarjetas = consulta.locator('.convoca-card, article.convoca-actividad, .wp-block-post-template > li');
+    const sinResultados = consulta.locator('.wp-block-query-no-results');
+    const total = await tarjetas.count();
+    if (total > 0) {
+      await expect(tarjetas.first()).toBeVisible();
+    } else {
+      await expect(sinResultados).toHaveCount(1);
+      await expect(sinResultados).toContainText(/no se ha publicado nada|No content has been published/i);
+    }
   });
 
   test('Página de alta de socio renderiza el formulario', async ({ page }) => {
@@ -64,17 +74,19 @@ test.describe('Convoca E2E — funcionalidades públicas', () => {
 
   test('Dark mode toggle funciona', async ({ page }) => {
     await page.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const toggle = page.locator('.dark-mode-toggle, [data-theme-toggle], button[class*="dark"]').first();
-    if (await toggle.count()) {
-      const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-      await toggle.click({ timeout: 5000, force: true });
-      const after = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-      // Debe cambiar de theme o al menos no romperse
-      expect(after === before || after !== null).toBe(true);
-    } else {
-      // El toggle puede no estar en el home si es solo en el header
-      expect(true).toBe(true);
-    }
+    const toggle = page.locator('.dark-mode-toggle').first();
+    await expect(toggle).toHaveCount(1);
+    const estado = () => page.evaluate(() => ({
+      clase: document.documentElement.classList.contains('dark-mode'),
+      pressed: document.querySelector('.dark-mode-toggle').getAttribute('aria-pressed'),
+    }));
+    const antes = await estado();
+    await toggle.click({ timeout: 5000, force: true });
+    const despues = await estado();
+    // Lo que cambia de verdad: la clase `dark-mode` en <html> y `aria-pressed` (#78).
+    expect(despues.clase).toBe(!antes.clase);
+    expect(despues.pressed).not.toBe(antes.pressed);
+    expect(despues.pressed).toBe(String(despues.clase));
   });
 
   test('REST API pública responde', async ({ request }) => {
