@@ -92,6 +92,8 @@ DOMINIOS_PERMITIDOS = {
     "developer.x.com",
     # El producto.
     "getconvoca.app", "www.getconvoca.app", "convoca.local",
+    # Documentación del ecosistema donde se construye: el README de license-generator enlaza a WooCommerce.
+    "woocommerce.com", "www.woocommerce.com",
     # Documentación, licencias y estándares.
     "wordpress.org", "es.wordpress.org", "developer.wordpress.org", "schemas.wp.org",
     "www.gnu.org", "gnu.org", "opensource.org", "github.com", "schema.org",
@@ -144,7 +146,7 @@ EXTENSIONES = (".php", ".js", ".css", ".json", ".html", ".txt", ".md")
 # `docs` SÍ entra (health-check#83): era la documentación publicada la que quedaba fuera del barrido.
 NOMBRES_FUERA = {".git", "vendor", "node_modules", "languages", ".github", ".forgejo", "dev-tools",
                  "playwright-report", "test-results", ".pytest_cache", ".ruff_cache",
-                 ".code-review-graph"}
+                 ".code-review-graph", ".hermes"}
 # El CHANGELOG es historial de cambios de todas las versiones (menciona instalaciones y clientes
 # pasados por diseño): no es producto ni documentación vigente (health-check#83).
 FICHEROS_FUERA = {"package-lock.json", "composer.lock", "CHANGELOG.md"}
@@ -265,7 +267,12 @@ def ficheros(raiz: str):
                 continue
             if n.endswith(EXTENSIONES):
                 ruta = os.path.join(base, n)
-                if any(c in ruta.replace(os.sep, "/") for c in CARPETAS_FUERA):
+                # La exclusión se mira sobre la ruta RELATIVA a la raíz del repo: con la
+                # absoluta, un clon dentro de una carpeta llamada como una excluida (p. ej.
+                # TMPDIR=~/.hermes/cache/scratch con .hermes en NOMBRES_FUERA) revisaba 0
+                # ficheros y daba «OK» en silencio.
+                relativa = "/" + os.path.relpath(ruta, raiz).replace(os.sep, "/")
+                if any(c in relativa for c in CARPETAS_FUERA):
                     continue
                 yield ruta
 

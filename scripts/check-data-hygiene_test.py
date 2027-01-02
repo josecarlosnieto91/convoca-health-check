@@ -206,6 +206,40 @@ class GuardianDeHigieneTest(unittest.TestCase):
         codigo, salida = ejecutar(self.dir, clientes="acme")
         self.assertEqual(2, codigo, salida)
 
+    def test_la_carpeta_hermes_del_puesto_no_se_escanea(self) -> None:
+        # .hermes/ es el taller local de un agente: está en .gitignore y no viaja en el
+        # producto. Medido 02/01/2027 en convoca-theme: un plan de septiembre dentro de
+        # .hermes/plans/ hizo saltar la higiene con el nombre de un servidor.
+        os.makedirs(Path(self.dir) / ".hermes" / "plans")
+        Path(self.dir, ".hermes", "plans", "plan.md").write_text(
+            "Volcado de acme antes de tocar nada\n", encoding="utf-8")
+        self.escribir("codigo.php", "<?php echo 'hola';\n")
+
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+        self.assertEqual(0, codigo, salida)
+
+    def test_woocommerce_es_dominio_permitido(self) -> None:
+        # El README de license-generator enlaza a la documentación de WooCommerce.
+        self.escribir("README.md", "Compatible con [WooCommerce](https://woocommerce.com)\n")
+
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+        self.assertEqual(0, codigo, salida)
+
+        self.escribir("otro.md", "Mira https://woocommerce.com.ajeno.com/x\n")
+        codigo, salida = ejecutar(self.dir, clientes="acme")
+        self.assertEqual(2, codigo, salida)
+
+    def test_una_exclusion_solo_cuenta_dentro_del_repo(self) -> None:
+        # La exclusión se medía sobre la ruta absoluta: con TMPDIR=~/.hermes/cache/scratch
+        # el guardián revisaba 0 ficheros y daba OK en silencio.
+        base = Path(tempfile.mkdtemp())
+        taller = base / ".hermes" / "proyecto"
+        taller.mkdir(parents=True)
+        (taller / "codigo.php").write_text("acme\n", encoding="utf-8")
+
+        codigo, salida = ejecutar(str(taller), clientes="acme")
+        self.assertEqual(2, codigo, salida)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
