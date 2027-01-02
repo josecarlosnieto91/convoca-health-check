@@ -100,11 +100,21 @@ jobs:
 
           # 4. Copia limpia: `.distignore` + exclusiones duras por nombre.
           command -v rsync >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq rsync)
+          # Las mismas exclusiones duras que release.yml (las de pack-plugin.py): los artefactos de
+          # desarrollo no pueden viajar en el ZIP (el guardián check-desplegado.py los caza servidos).
           rsync -a --exclude-from="$OUT/excluir.txt" \
-            --exclude='.git' --exclude='.github' --exclude='node_modules' \
+            --include='.env.example' --include='.env.dist' \
+            --exclude='.git' --exclude='.github' --exclude='.svn' --exclude='node_modules' \
+            --exclude='.DS_Store' --exclude='.distignore' --exclude='.htaccess' \
             --exclude='auth.json' --exclude='storageState.json' --exclude='.fixture.json' \
             --exclude='playwright-report' --exclude='test-results' \
             --exclude='.phpunit.result.cache' --exclude='__pycache__' \
+            --exclude='.code-review-graph' --exclude='.phpunit.cache' --exclude='.coverage-floor' \
+            --exclude='.commitlintrc.json' --exclude='cliff.toml' --exclude='deploy' \
+            --exclude='assets-wporg' --exclude='Makefile' \
+            --exclude='.ruff_cache' --exclude='.pytest_cache' --exclude='.mypy_cache' \
+            --exclude='.eslintcache' --exclude='.php-cs-fixer.cache' \
+            --exclude='.env' --exclude='.env.*' --exclude='*.pem' --exclude='*.key' \
             "$TRABAJO"/ "$OUT/$SLUG"/
 
           # 5. ZIP con el directorio del plugin en la raíz (como lo espera WordPress).

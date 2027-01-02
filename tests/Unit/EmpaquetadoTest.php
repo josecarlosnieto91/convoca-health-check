@@ -89,6 +89,33 @@ final class EmpaquetadoTest extends TestCase {
 	}
 
 	/**
+	 * Herramientas y artefactos internos dentro del ZIP: código 1.
+	 */
+	public function test_artefactos_de_herramientas_fallan(): void {
+		$zip = $this->zip(
+			array(
+				'convoca-core/convoca-core.php'        => '<?php',
+				'convoca-core/LICENSE'                 => 'GPL',
+				'convoca-core/cliff.toml'              => 'x',
+				'convoca-core/assets-wporg/leeme.txt'  => 'x',
+				'convoca-core/Makefile'                => 'x',
+				'convoca-core/.commitlintrc.json'      => '{}',
+			)
+		);
+		$this->assertSame( 1, $this->validar( $zip ) );
+	}
+
+	/**
+	 * El reusable release-plugin.yml aplica las mismas exclusiones duras que release.yml.
+	 */
+	public function test_el_reusable_excluye_artefactos(): void {
+		$wf = (string) file_get_contents( dirname( __DIR__, 2 ) . '/.forgejo/workflows/release-plugin.yml' );
+		foreach ( array( 'assets-wporg', 'cliff.toml', 'deploy', 'Makefile', '.code-review-graph', '.coverage-floor' ) as $a ) {
+			$this->assertStringContainsString( "--exclude='$a'", $wf, $a );
+		}
+	}
+
+	/**
 	 * Sin LICENSE tampoco se publica.
 	 */
 	public function test_sin_licencia_falla(): void {

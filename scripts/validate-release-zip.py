@@ -13,6 +13,11 @@ PROHIBIDOS = {
     "auth.json", "storageState.json", ".fixture.json", "playwright-report",
     "test-results", ".phpunit.result.cache", "__pycache__", ".env", ".env.local",
     "wp-tests-config.php", ".git", ".github", "tests", "node_modules",
+    # Herramientas y artefactos internos (misma lista que ARTEFACTOS del guardián
+    # check-desplegado.py): si viajan en el ZIP acaban servidos en el sitio.
+    ".code-review-graph", ".phpunit.cache", ".coverage-floor", ".commitlintrc.json",
+    "cliff.toml", "deploy", "assets-wporg", "Makefile", ".specify", ".quality",
+    ".ruff_cache", ".pytest_cache", ".mypy_cache", ".eslintcache", ".php-cs-fixer.cache",
 }
 OBLIGATORIOS = {"LICENSE"}
 
